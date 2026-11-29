@@ -1,0 +1,33 @@
+d 'MARGEFFX': module to compute Marginal effects after categorical and limited dependent variable models 
+d
+d      margeffx computes average marginal effects (AME), marginal
+d effects at means (MEM) or at representative values (MER), with
+d standard errors,    after binary, ordered, multinomial,
+d bivariate, count-data and other models. Continuous covariates
+d receive partial derivatives; 0/1 dummies    the discrete change
+d from 0 to 1; factor variables the discrete change from their base
+d level; count covariates optionally the change from x	  to x+1.  
+d  For ordered and multinomial models the effects on the
+d probability of every category are reported in one table, one
+d equation per category,    with the full covariance matrix across
+d categories, so cross-category tests are valid. Results can be
+d posted (replace) or stored (store())	  for test, lincom, nlcom,
+d estimates table, esttab or outreg2.	 The syntax follows margeff
+d (Bartus 2005), so old do-files run after renaming the command. 
+d
+d KW: margins
+d KW: average marginal efects (AME)
+d KW: categorical
+d KW: limited dependent variables
+d
+d Requires: Stata version 11
+d
+d Distribution-Date: 20261128
+d
+d Author:  Yusuf Toyin Yusuf,  Kwara State University
+d Support: email  YUSUF.YUSUF@@KWASU.EDU.NG
+d
+f margeffx.ado
+f margeffx.sthlp
+f margeffx_cert.do
+F margeffx_models.txt

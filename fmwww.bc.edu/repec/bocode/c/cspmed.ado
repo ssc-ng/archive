@@ -1,4 +1,4 @@
-*! version 1.2.1  15nov2026
+*! version 1.2.2  26nov2026
 *! cspmed: causal mediation analysis for cross-sectional and complex-survey
 *! data (weighted OLS, logit, probit, ordered and multinomial logit/probit,
 *! 2SLS, DML) with multiple mediators
@@ -341,6 +341,16 @@ program define cspmed, eclass sortpreserve
     ereturn local treatment   "`treatment'"
     ereturn local title       "Cross-sectional / survey causal mediation analysis"
     ereturn local cmdline     `"cspmed `0'"'
+    if "`weight'" != "" {
+        ereturn local wtype   "`weight'"
+        ereturn local wexp    "`exp'"
+    }
+    else if "`svy'" != "" & "`wlabel'" != "" {
+        ereturn local wtype   "pweight"
+        ereturn local wexp    "= `: word 2 of `wlabel''"
+    }
+    ereturn local predict     "cspmed_p"
+    ereturn local marginsok   "default PR XB EY Outcome(passthru) MEDiator(passthru)"
     ereturn local cmd         "cspmed"
     _cp_display, level(`level')
 end
@@ -352,10 +362,10 @@ program define _cp_display
     local lab_logit  "Logit outcome, counterfactual effects"
     local lab_probit "Probit outcome, counterfactual effects"
     local lab_iv     "Two-stage least squares"
-    local lab_ologit  "Ordered logit outcome, counterfactual effects"
-    local lab_oprobit "Ordered probit outcome, counterfactual effects"
-    local lab_mlogit  "Multinomial logit outcome, counterfactual effects"
-    local lab_mprobit "Multinomial probit outcome, counterfactual effects"
+    local lab_ologit  "Ordered logit outcome"
+    local lab_oprobit "Ordered probit outcome"
+    local lab_mlogit  "Multinomial logit outcome"
+    local lab_mprobit "Multinomial probit outcome"
     local catest = inlist("`est'", "ologit", "oprobit", "mlogit", "mprobit")
     local lab_dml    "DML partialling-out, cross-fitted"
     di
@@ -388,7 +398,7 @@ program define _cp_display
     di as txt "Causal mediation effects of moving `e(treatment)' from " as res %9.0g e(d0) as txt " to " as res %9.0g e(d1)
     if e(bootstrap) > 0 di as txt "Inference: PSU bootstrap within strata, " as res e(bootstrap) as txt " replications (percentile CI)"
     else di as txt "Inference: linearization, including the averaging over the sample"
-    di as txt "NDE natural direct, NIE natural indirect, TE total effect, PM proportion mediated"
+    di as txt "NDE natural direct, NIE natural indirect, TE total, PM proportion mediated"
     if `catest' di as txt "E[Y]: expected outcome; Pr(Y=k): probability of outcome category k"
     di as txt "{hline 13}{c TT}{hline 64}"
     di as txt %12s "Effect" " {c |}" "      Coef.   Std. Err.      z    P>|z|     [`level'% Conf. Interval]"

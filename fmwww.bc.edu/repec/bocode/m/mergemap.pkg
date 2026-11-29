@@ -1,0 +1,75 @@
+d 'MERGEMAP': module to map the merges, appends, and joins across a set of do-files
+d
+d  mergemap reads a sequence of do-files and records every merge,
+d append, joinby, cross, frlink, and frget, with the filtering and
+d reshaping steps around them, in a journal file and a numbered
+d receipt. By default it executes nothing. Run mode executes the
+d do-files with instrumentation and adds observed match counts,
+d duplicate keys, coverage on each side, and the most common
+d unmatched keys. The journal can be drawn in the Results window,
+d as self-contained HTML, as PNG or SVG Stata graphs, or as mermaid
+d and Graphviz DOT text. 
+d
+d KW: merge; append; joinby; data pipeline; do-file; diagram; data provenance
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261128
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f mergemap.ado
+f mergemap.sthlp
+f ../_/_mm_append.ado
+f ../_/_mm_clear.ado
+f ../_/_mm_collapse.ado
+f ../_/_mm_contract.ado
+f ../_/_mm_cross.ado
+f ../_/_mm_detail.ado
+f ../_/_mm_do.ado
+f ../_/_mm_draw.ado
+f ../_/_mm_dropif.ado
+f ../_/_mm_duplicates.ado
+f ../_/_mm_ex.ado
+f ../_/_mm_expand.ado
+f ../_/_mm_export.ado
+f ../_/_mm_fillin.ado
+f ../_/_mm_filter.ado
+f ../_/_mm_fold.ado
+f ../_/_mm_frget.ado
+f ../_/_mm_frlink.ado
+f ../_/_mm_import.ado
+f ../_/_mm_isabs.ado
+f ../_/_mm_isid.ado
+f ../_/_mm_jcut.ado
+f ../_/_mm_jload.ado
+f ../_/_mm_joinby.ado
+f ../_/_mm_jresolve.ado
+f ../_/_mm_keepif.ado
+f ../_/_mm_keys.ado
+f ../_/_mm_lbl.ado
+f ../_/_mm_list.ado
+f ../_/_mm_merge.ado
+f ../_/_mm_open.ado
+f ../_/_mm_opt.ado
+f ../_/_mm_pfx.ado
+f ../_/_mm_post.ado
+f ../_/_mm_pre.ado
+f ../_/_mm_rclear.ado
+f ../_/_mm_reg.ado
+f ../_/_mm_renderhtml.ado
+f ../_/_mm_rendersmcl.ado
+f ../_/_mm_rendertext.ado
+f ../_/_mm_rendertw.ado
+f ../_/_mm_reshape.ado
+f ../_/_mm_run.ado
+f ../_/_mm_rw.ado
+f ../_/_mm_save.ado
+f ../_/_mm_sev.ado
+f ../_/_mm_sql.ado
+f ../_/_mm_tag.ado
+f ../_/_mm_use.ado
+f ../_/_mm_using.ado
+f ../_/_mm_xpose.ado
+f mergemap_pkgtest.do

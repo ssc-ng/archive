@@ -11,7 +11,7 @@ d KW: cross-section
 d
 d Requires: Stata version 14
 d
-d Distribution-Date: 20261114
+d Distribution-Date: 20261128
 d
 d Author:  Yusuf Toyin Yusuf,  Kwara State University
 d Support: email  YUSUF.YUSUF@@KWASU.EDU.NG
@@ -20,6 +20,8 @@ d Author: Francis Baidoo, Koforidua Technical University
 d Support: email ytoyinyusuf@@gmail.com
 d
 f cspmed.ado
+f cspmed_p.ado
 f cspmed.sthlp
-f cspmed_cert_survey.dta
 f cspmed_cert.do
+f cspmed_example.do
+f ../m/mediation_survey.dta

@@ -315,6 +315,186 @@ set seed 5
 cspmed y [pw = wt], treatment(d) mediators(m1 m2) controls(x) cluster(psu) strata(stratum) bootstrap(50) nodots nodiag
 assert e(bootstrap) == 50 & el(e(effects),3,2) < .
 
+* ================================================================ ordered and multinomial outcomes (1.2.0)
+* Checks against Stata's own estimators on the same data:
+*  (a) log likelihood and coefficients of the outcome model,
+*  (b) mediation effects recomputed by brute force from -predict- after the
+*      official commands (one binary mediator: mu(d,d') is an exact two-point sum).
+capture program drop _cp_bf
+program define _cp_bf, rclass
+    syntax, ycmd(string) mcmd(string) ncat(integer)
+    tempvar dsave msave pm0 pm1 a10 a00 a11
+    quietly gen double `dsave' = d
+    quietly gen double `msave' = mb
+    quietly `mcmd'
+    quietly replace d = 0
+    quietly predict double `pm0', pr
+    quietly replace d = 1
+    quietly predict double `pm1', pr
+    quietly replace d = `dsave'
+    quietly `ycmd'
+    forvalues dd = 0/1 {
+        forvalues mm = 0/1 {
+            quietly replace d = `dd'
+            quietly replace mb = `mm'
+            local nv ""
+            forvalues k = 1/`ncat' {
+                tempvar p`dd'`mm'_`k'
+                local nv `nv' `p`dd'`mm'_`k''
+            }
+            quietly predict double `nv', pr
+        }
+    }
+    quietly replace d = `dsave'
+    quietly replace mb = `msave'
+    tempname R
+    matrix `R' = J(`ncat', 2, .)
+    forvalues k = 1/`ncat' {
+        capture drop `a10' `a00' `a11'
+        quietly gen double `a10' = `pm0'*`p11_`k'' + (1 - `pm0')*`p10_`k''
+        quietly gen double `a00' = `pm0'*`p01_`k'' + (1 - `pm0')*`p00_`k''
+        quietly gen double `a11' = `pm1'*`p11_`k'' + (1 - `pm1')*`p10_`k''
+        quietly summarize `a10', meanonly
+        local m10 = r(mean)
+        quietly summarize `a00', meanonly
+        local m00 = r(mean)
+        quietly summarize `a11', meanonly
+        local m11 = r(mean)
+        matrix `R'[`k', 1] = `m10' - `m00'
+        matrix `R'[`k', 2] = `m11' - `m10'
+    }
+    return matrix eff = `R'
+end
+
+use cspmed_cert_cat, clear
+
+* ---------------------------------------------------------------- ologit
+cspmed yo, treatment(d) mediators(m1 mb) controls(x) estimator(ologit)
+assert e(k_cat) == 4
+assert "`e(mlinks)'" == "0 1"
+matrix BC = e(b)
+matrix BC = BC[1, 1..7]
+local llc = e(ll)
+matrix E = e(effects)
+* internal identities: TE = NDE + NIE; category effects sum to zero; E[y] = sum_k c_k Pr(c_k)
+foreach t in EY c1 c2 c3 c4 {
+    assert reldif(el(E, rownumb(E, "`t':TE"), 1), el(E, rownumb(E, "`t':NDE"), 1) + el(E, rownumb(E, "`t':NIE"), 1)) < 1e-10
+}
+foreach nm in NDE NIE TE NIE_m1 NIE_mb {
+    local s = 0
+    local sy = 0
+    forvalues k = 1/4 {
+        local s = `s' + el(E, rownumb(E, "c`k':`nm'"), 1)
+        local sy = `sy' + `k' * el(E, rownumb(E, "c`k':`nm'"), 1)
+    }
+    assert abs(`s') < 1e-10
+    assert reldif(`sy', el(E, rownumb(E, "EY:`nm'"), 1)) < 1e-10
+}
+forvalues r = 1/`=rowsof(E)' {
+    assert el(E, `r', 2) < . & el(E, `r', 2) > 0
+}
+ologit yo d m1 mb x
+assert reldif(`llc', e(ll)) < 1e-6
+matrix BO = e(b)
+assert mreldif(BC, BO) < 1e-4
+
+cspmed yo, treatment(d) mediators(mb) controls(x) estimator(ologit) nodiag
+matrix E = e(effects)
+_cp_bf, ycmd(ologit yo d mb x) mcmd(logit mb d x) ncat(4)
+matrix BF = r(eff)
+forvalues k = 1/4 {
+    assert reldif(el(E, rownumb(E, "c`k':NDE"), 1), BF[`k', 1]) < 1e-4
+    assert reldif(el(E, rownumb(E, "c`k':NIE"), 1), BF[`k', 2]) < 1e-4
+}
+
+* ---------------------------------------------------------------- oprobit
+cspmed yo, treatment(d) mediators(m1 mb) controls(x) estimator(oprobit) nodiag
+assert "`e(mlinks)'" == "0 2"
+matrix BC = e(b)
+matrix BC = BC[1, 1..7]
+local llc = e(ll)
+oprobit yo d m1 mb x
+assert reldif(`llc', e(ll)) < 1e-6
+matrix BO = e(b)
+assert mreldif(BC, BO) < 1e-4
+
+cspmed yo, treatment(d) mediators(mb) controls(x) estimator(oprobit) nodiag
+matrix E = e(effects)
+_cp_bf, ycmd(oprobit yo d mb x) mcmd(probit mb d x) ncat(4)
+matrix BF = r(eff)
+forvalues k = 1/4 {
+    assert reldif(el(E, rownumb(E, "c`k':NDE"), 1), BF[`k', 1]) < 1e-4
+    assert reldif(el(E, rownumb(E, "c`k':NIE"), 1), BF[`k', 2]) < 1e-4
+}
+
+* ---------------------------------------------------------------- mlogit
+cspmed ym, treatment(d) mediators(m1 mb) controls(x) estimator(mlogit)
+assert e(k_cat) == 3
+matrix BC = e(b)
+local llc = e(ll)
+matrix E = e(effects)
+foreach nm in NDE NIE TE {
+    assert abs(el(E, rownumb(E, "c1:`nm'"), 1) + el(E, rownumb(E, "c2:`nm'"), 1) + el(E, rownumb(E, "c3:`nm'"), 1)) < 1e-10
+}
+mlogit ym d m1 mb x, baseoutcome(1)
+assert reldif(`llc', e(ll)) < 1e-6
+foreach k in 2 3 {
+    foreach v in _cons d m1 mb x {
+        assert reldif(el(BC, 1, colnumb(BC, "c`k':`v'")), [`k']_b[`v']) < 1e-4
+    }
+}
+
+cspmed ym, treatment(d) mediators(mb) controls(x) estimator(mlogit) nodiag
+matrix E = e(effects)
+_cp_bf, ycmd(mlogit ym d mb x, baseoutcome(1)) mcmd(logit mb d x) ncat(3)
+matrix BF = r(eff)
+forvalues k = 1/3 {
+    assert reldif(el(E, rownumb(E, "c`k':NDE"), 1), BF[`k', 1]) < 1e-4
+    assert reldif(el(E, rownumb(E, "c`k':NIE"), 1), BF[`k', 2]) < 1e-4
+}
+
+* ---------------------------------------------------------------- mprobit
+* likelihood and fitted probabilities do not depend on the scale normalisation,
+* so the checks use the log likelihood and the brute-force effects
+cspmed ym, treatment(d) mediators(m1 mb) controls(x) estimator(mprobit) nodiag
+assert "`e(mlinks)'" == "0 2"
+local llc = e(ll)
+mprobit ym d m1 mb x, baseoutcome(1)
+assert reldif(`llc', e(ll)) < 1e-4
+
+cspmed ym, treatment(d) mediators(mb) controls(x) estimator(mprobit) nodiag
+matrix E = e(effects)
+_cp_bf, ycmd(mprobit ym d mb x, baseoutcome(1)) mcmd(probit mb d x) ncat(3)
+matrix BF = r(eff)
+forvalues k = 1/3 {
+    assert abs(el(E, rownumb(E, "c`k':NDE"), 1) - BF[`k', 1]) < 1e-3
+    assert abs(el(E, rownumb(E, "c`k':NIE"), 1) - BF[`k', 2]) < 1e-3
+}
+
+* ---------------------------------------------------------------- survey design, weights, interaction, bootstrap
+svyset psu [pw = wt], strata(stratum)
+cspmed yo, treatment(d) mediators(m1 mb) controls(x) estimator(ologit) svy
+assert e(N_psu) == 60 & e(N_strata) == 4
+local llc = e(ll)
+matrix E = e(effects)
+assert el(E, rownumb(E, "EY:NIE"), 2) < .
+ologit yo d m1 mb x [pw = wt]
+assert reldif(`llc', e(ll)) < 1e-6
+cspmed ym, treatment(d) mediators(m1 mb) controls(x) estimator(mlogit) svy interaction nodiag
+matrix E = e(effects)
+assert el(E, rownumb(E, "c2:TE"), 2) < .
+set seed 7
+cspmed yo, treatment(d) mediators(mb) controls(x) estimator(oprobit) svy bootstrap(50) nodots nodiag
+assert e(bootstrap) == 50 & el(e(effects), 3, 2) < .
+svyset, clear
+
+* ---------------------------------------------------------------- errors for categorical estimators
+gen byte ybin = yo > 2
+rcof "cspmed ybin, treatment(d) mediators(m1) controls(x) estimator(ologit)" == 450
+gen int ymany = mod(_n, 25)
+rcof "cspmed ymany, treatment(d) mediators(m1) controls(x) estimator(mlogit)" == 450
+use cspmed_cert_survey, clear
+
 * ---------------------------------------------------------------- error checks
 rcof "cspmed y, treatment(d) mediators(m1) estimator(bogus)" == 198
 rcof "cspmed y, treatment(d) mediators(m1) controls(x) estimator(logit)" == 450

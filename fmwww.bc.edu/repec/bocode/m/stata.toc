@@ -25,6 +25,7 @@ p mapsm module to perform multiple arms propensity score matching
 p maptile module to map a variable
 p margdistfit module to check the distributional assumptions underlying a parametric regression model
 p margeff module to compute average marginal effects for categorical and limited dependent variable models
+p margeffx module to compute Marginal effects after categorical and limited dependent variable models 
 p margfx module to compute mean marginal effects with nonlinear models
 p margin module to compute average marginal effects for categorical and limited dependent variable models
 p margins_dynxteprobit module to compute Marginal effects for a dynamic xteprobit with attrition
@@ -108,6 +109,7 @@ p mequate module to calculate equating constants using the Mean/Mean and Mean/Si
 p meresc module to rescale the results of mixed nonlinear probability models 
 p mergeall module to merge multiple files
 p mergemany module to merge many files
+p mergemap module to map the merges, appends, and joins across a set of do-files
 p mergepoly module to merge adjacent polygons from a shapefile
 p merlin module to fit mixed effects regression for linear and non-linear models
 p meta_analysis module to perform subgroup and regression-type fixed- and random-effects meta-analyses

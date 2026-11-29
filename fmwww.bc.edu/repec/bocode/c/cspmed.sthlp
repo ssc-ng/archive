@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.2.1  15nov2026}{...}
+{* *! version 1.2.2  26nov2026}{...}
 {vieweralsosee "xtpmed" "help xtpmed"}{...}
 {vieweralsosee "tspmed" "help tspmed"}{...}
 {vieweralsosee "[SVY] svyset" "help svyset"}{...}
@@ -149,6 +149,34 @@ instruments.{p_end}
 {phang2}{cmd:. cspmed y, treatment(d) mediators(m1 m2) controls(x) svy bootstrap(199) seed(1) nodiag}{p_end}
 
 
+{title:Postestimation}
+
+{pstd}
+{cmd:predict} {newvar} [{it:if}] [{it:in}] [{cmd:,} {it:statistic}] is available after
+every estimator except {cmd:dml}:
+
+{p2colset 9 30 32 2}{...}
+{p2col:{cmd:pr}}Pr(y=1) after {cmd:logit}/{cmd:probit}{p_end}
+{p2col:{cmd:outcome(}{it:#}{cmd:)}}probability of category {it:#} after ordered and
+multinomial estimators ({it:#} is a value of y, or {cmd:#}{it:k} for the {it:k}th
+category){p_end}
+{p2col:{cmd:ey}}expected outcome E(y) after {cmd:ologit}/{cmd:oprobit}{p_end}
+{p2col:{cmd:xb}}linear prediction{p_end}
+{p2col:{cmd:mediator(}{it:m}{cmd:)}}prediction of the equation of mediator {it:m}:
+Pr(m=1) for a binary mediator, E(m) otherwise; add {cmd:xb} for the index{p_end}
+{p2colreset}{...}
+
+{pstd}
+Predictions hold the mediators at their observed values. {cmd:margeffx} (2.0 or later)
+uses them to report the marginal effects of the treatment, mediators and controls on
+Pr(y=1) or on the probability of each outcome category, and, with
+{cmd:mediator()}, on each mediator equation:
+
+{phang2}{cmd:. cspmed yo, treatment(d) mediators(m1 mb) controls(x) estimator(ologit)}{p_end}
+{phang2}{cmd:. margeffx}{p_end}
+{phang2}{cmd:. margeffx, mediator(mb)}{p_end}
+
+
 {title:Stored results}
 
 {pstd}
@@ -160,7 +188,8 @@ the matrix {cmd:e(cats)} of outcome values, and the rows of {cmd:e(effects)} car
 equation names: {cmd:EY} (ordered models) and {cmd:c1}, {cmd:c2}, ... for the
 category probabilities, for example {cmd:el(e(effects), rownumb(e(effects), "c2:NIE"), 1)};
 macros {cmd:e(estimator)}, {cmd:e(mlinks)} (0 linear, 1 logit, 2 probit for each
-mediator), {cmd:e(treatment)}, {cmd:e(mediators)}, {cmd:e(controls)}.
+mediator), {cmd:e(treatment)}, {cmd:e(mediators)}, {cmd:e(controls)}, {cmd:e(predict)}
+({cmd:cspmed_p}), and with weights {cmd:e(wtype)} and {cmd:e(wexp)}.
 
 
 {title:References}

@@ -1,7 +1,8 @@
 {smcl}
-{* *! version 2.0.0  26nov2026}{...}
+{* *! version 2.0.1  29nov2026}{...}
 {viewerjumpto "Syntax" "margeffx##syntax"}{...}
 {viewerjumpto "Description" "margeffx##description"}{...}
+{viewerjumpto "What margeffx adds" "margeffx##added"}{...}
 {viewerjumpto "Options" "margeffx##options"}{...}
 {viewerjumpto "Engines" "margeffx##engines"}{...}
 {viewerjumpto "Supported models" "margeffx##models"}{...}
@@ -108,6 +109,70 @@ matrix across categories, so cross-category tests are valid. Results can be post
 {pstd}
 The syntax follows {cmd:margeff} (Bartus 2005), so old do-files run after renaming
 the command.
+
+
+{marker added}{...}
+{title:What margeffx adds to margins}
+
+{pstd}
+{cmd:margeffx} is not a replacement for {helpb margins}: whenever {cmd:margins}
+supports a model, {cmd:margeffx} uses it as its computational engine, and its
+results agree with {cmd:margins} (see {cmd:margeffx selftest}). Its contribution lies
+in results that {cmd:margins} cannot produce, and in results that {cmd:margins} can
+produce only through several commands and additional programming.
+
+{p 4 4 2}
+{bf:1. Results that margins cannot produce}
+
+{p2colset 5 34 36 2}{...}
+{p2col:Situation}What {cmd:margeffx} does{p_end}
+{p2line}
+{p2col:{helpb mi estimate} with any official estimator ({cmd:logit}, {cmd:probit}, {cmd:ologit}, {cmd:oprobit}, {cmd:mlogit}, {cmd:poisson}, {cmd:nbreg}, ...)}{cmd:margins}
+cannot be used after {cmd:mi estimate}. {cmd:margeffx} detects
+{cmd:mi estimate} results, refits the model in each imputed dataset, computes the
+effects and their delta-method covariance matrix in each, and combines them by
+Rubin's rules, with degrees of freedom stored in {cmd:e(df_mi)}. (The
+community-contributed {cmd:mimrgns}, Klein 2014, is an alternative for
+{cmd:margins} itself.){p_end}
+{p2col:Estimators that {cmd:margins} refuses but that have a {cmd:predict} program}The
+internal engine needs only {cmd:predict} and {cmd:e(b)}, so it computes effects and
+delta-method standard errors after, for example, the community-contributed
+{cmd:cspmed} (version 1.2.2 or later), for the outcome equation and, with
+{opt mediator()}, for each mediator equation. Other commands are added with one line
+in {cmd:margeffx_models_user.txt}.{p_end}
+{p2col:Observation-level effects}{cmd:margins} reports averages only;
+{opt generate()} saves each observation's effect as a new variable and summarizes its
+distribution.{p_end}
+{p2line}
+{p2colreset}{...}
+
+{p 4 4 2}
+{bf:2. Results that margins can produce only with several commands}
+
+{p2colset 5 34 36 2}{...}
+{p2col:Result}With {cmd:margeffx}{p_end}
+{p2line}
+{p2col:Effects on every category of an ordered or multinomial outcome}One command,
+one table with one equation per category, the joint covariance matrix across
+categories, and the adding-up check {opt sumcheck}.{p_end}
+{p2col:Discrete changes for 0/1 variables not entered as factor variables}Detected
+automatically, as in {cmd:margeff}; sets of dummies through {opt dummies()}.{p_end}
+{p2col:Interaction effects in nonlinear models}{opt inteff()}: the average
+cross-partial derivative (Ai and Norton 2003) for two continuous covariates, or the
+double difference for two dummies, with standard errors.{p_end}
+{p2col:Subgroup comparisons}{opt by()}: effects within each group, a Wald test of
+equality across groups for every effect, and second differences ({opt sdiff};
+Mize 2019).{p_end}
+{p2col:Bootstrap standard errors of the effects}{opt bootstrap}: the original model
+is refitted in each replication (also the full {cmd:cspmed} mediation model), with
+cluster and strata resampling.{p_end}
+{p2col:Posting and reporting}{opt replace} and {opt store()} post all effects for
+{helpb test}, {helpb lincom}, {helpb nlcom} and table commands; {opt saving()} exports
+to Excel, CSV, Stata and LaTeX files; {opt graph} plots the effects.{p_end}
+{p2col:Old do-files}The syntax of {cmd:margeff}, which no longer works reliably in
+Stata 15 and later, is kept.{p_end}
+{p2line}
+{p2colreset}{...}
 
 
 {marker options}{...}
@@ -310,6 +375,10 @@ Please report problems with the log of {cmd:margeffx selftest}.
 {phang}
 Ai, C. and E. C. Norton. 2003. Interaction terms in logit and probit models.
 {it:Economics Letters} 80: 123-129.
+
+{phang}
+Klein, D. 2014. mimrgns: Stata module to run margins after mi estimate.
+Statistical Software Components S457795, Boston College Department of Economics.
 
 {phang}
 Bartus, T. 2005. Estimation of marginal effects using margeff.

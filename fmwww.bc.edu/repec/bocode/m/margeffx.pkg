@@ -22,7 +22,7 @@ d KW: limited dependent variables
 d
 d Requires: Stata version 11
 d
-d Distribution-Date: 20261128
+d Distribution-Date: 20261130
 d
 d Author:  Yusuf Toyin Yusuf,  Kwara State University
 d Support: email  YUSUF.YUSUF@@KWASU.EDU.NG
@@ -30,4 +30,5 @@ d
 f margeffx.ado
 f margeffx.sthlp
 f margeffx_cert.do
+f margeffx_example.do
 F margeffx_models.txt

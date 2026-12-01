@@ -1,4 +1,4 @@
-d 'IVONESAMPLEMR': module module for one-sample Mendelian randomization and instrumental variable analyses
+d 'IVONESAMPLEMR': module for one-sample Mendelian randomization and instrumental variable analyses
 d
 d   ivonesamplemr provides commands for one-sample Mendelian
 d randomization (MR) and other instrumental variable (IV) analyses,

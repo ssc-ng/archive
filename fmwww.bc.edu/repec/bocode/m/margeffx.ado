@@ -1,4 +1,4 @@
-*! version 2.0.0  26nov2026
+*! version 2.0.1  29nov2026
 *! margeffx: marginal effects after categorical and limited dependent variable models
 *! margeff-compatible syntax; official -margins- engine with an internal fallback engine
 *! Author: Dr. Yusuf Toyin Yusuf, Department of Economics and Development Studies,
@@ -2081,10 +2081,10 @@ program define _mgx_obsgen
 	}
 	di
 	di as txt "Observation-level marginal effects (new variables)"
-	di as txt "{hline 30}{c TT}{hline 66}"
-	di as txt _col(31) "{c |}" _col(37) "Mean" _col(48) "SD" _col(58) "p5" _col(67) "p25" ///
-		_col(76) "p50" _col(85) "p75" _col(94) "p95" _col(100) "%>0"
-	di as txt "{hline 30}{c +}{hline 66}"
+	di as txt "{hline 15}{c TT}{hline 62}"
+	di as txt _col(16) "{c |}" _col(20) "Mean" _col(30) "SD" _col(38) "p5" _col(45) "p25" ///
+		_col(53) "p50" _col(61) "p75" _col(69) "p95" _col(74) "%>0"
+	di as txt "{hline 15}{c +}{hline 62}"
 	foreach nv of local made {
 		qui summarize `nv' if `touse' `wt', detail
 		local m = r(mean)
@@ -2098,10 +2098,10 @@ program define _mgx_obsgen
 		local pos = r(N)
 		qui count if `touse' & `nv' < .
 		local sh = 100 * `pos' / r(N)
-		di as txt %29s abbrev("`nv'", 29) " {c |}" as res %9.4g `m' %9.4g `sd' %9.4g `q5' ///
-			%9.4g `q25' %9.4g `q50' %9.4g `q75' %9.4g `q95' %6.1f `sh'
+		di as txt %14s abbrev("`nv'", 14) " {c |}" as res %8.0g `m' %8.0g `sd' %8.0g `q5' ///
+			%8.0g `q25' %8.0g `q50' %8.0g `q75' %8.0g `q95' %6.1f `sh'
 	}
-	di as txt "{hline 30}{c BT}{hline 66}"
+	di as txt "{hline 15}{c BT}{hline 62}"
 end
 
 /* ========================================================================= */
@@ -2125,7 +2125,7 @@ program define _mgx_header
 	if e(percent) == 1 di as txt "Effects multiplied by 100 (percentage points)"
 	local vt "delta method"
 	if "`e(vce)'" == "bootstrap" local vt "bootstrap, `=e(N_reps)' replications"
-	if "`e(vce)'" == "mi" local vt "multiple imputation, `=e(M_mi)' imputations (Rubin's rules)"
+	if "`e(vce)'" == "mi" local vt "multiple imputation (M = `=e(M_mi)'), Rubin's rules"
 	di as txt "Engine: " as res "`e(engine)'" as txt "    Standard errors: " as res "`vt'"
 end
 
@@ -2149,24 +2149,33 @@ program define _mgx_table
 	local zc = invnormal(1 - (100 - `level') / 200)
 	di
 	di as txt `title'
-	di as txt "{hline 30}{c TT}{hline 64}"
-	di as txt _col(31) "{c |}" _col(37) "Effect" _col(46) "Std. Err." _col(61) "z" ///
-		_col(66) "P>|z|" _col(75) "[`level'% Conf. Interval]"
-	di as txt "{hline 30}{c +}{hline 64}"
+	di as txt "{hline 19}{c TT}{hline 58}"
+	di as txt _col(20) "{c |}" _col(24) "Effect" _col(33) "Std. err." _col(47) "z" ///
+		_col(51) "P>|z|" _col(58) "[`level'% conf. interval]"
+	di as txt "{hline 19}{c +}{hline 58}"
 	forvalues i = 1/`k' {
 		local nm : word `i' of `names'
 		local eq : word `i' of `eqs'
-		local lab = cond("`eq'" == "_" | "`eq'" == "", "`nm'", "`eq': `nm'")
-		local lab = abbrev("`lab'", 28)
+		local lab = cond("`eq'" == "_" | "`eq'" == "", "`nm'", "`eq':`nm'")
+		local lab = abbrev("`lab'", 18)
 		local bb = `b'[1, `i']
-		local ss = sqrt(`v'[`i', `i'])
-		local zz = `bb' / `ss'
-		local pp = 2 * normal(-abs(`zz'))
-		di as txt %28s "`lab'" _col(31) "{c |}" as res ///
-			_col(33) %10.0g `bb' _col(45) %10.0g `ss' _col(57) %7.2f `zz' ///
-			_col(66) %5.3f `pp' _col(74) %10.0g (`bb' - `zc' * `ss') _col(86) %10.0g (`bb' + `zc' * `ss')
+		local vv = `v'[`i', `i']
+		if `vv' < 1e-24 | `vv' >= . local vv = 0
+		local ss = sqrt(`vv')
+		if `ss' > 0 {
+			local zz = `bb' / `ss'
+			local pp = 2 * normal(-abs(`zz'))
+			di as txt %18s "`lab'" _col(20) "{c |}" as res ///
+				_col(21) %9.0g `bb' _col(32) %9.0g `ss' _col(43) %6.2f `zz' ///
+				_col(51) %5.3f `pp' _col(58) %9.0g (`bb' - `zc' * `ss') ///
+				_col(69) %9.0g (`bb' + `zc' * `ss')
+		}
+		else {
+			di as txt %18s "`lab'" _col(20) "{c |}" as res ///
+				_col(21) %9.0g `bb' _col(32) %9.0g 0
+		}
 	}
-	di as txt "{hline 30}{c BT}{hline 64}"
+	di as txt "{hline 19}{c BT}{hline 58}"
 end
 
 /* ========================================================================= */
@@ -2299,7 +2308,7 @@ program define _mgx_selftest, rclass
 	global MGXST_PASS 0
 	global MGXST_FAIL 0
 	di
-	di as txt "{bf:margeffx selftest}  (Stata " c(stata_version) ", margeffx 2.0.0)"
+	di as txt "{bf:margeffx selftest}  (Stata " c(stata_version) ", margeffx 2.0.1)"
 	di as txt "{hline 62}"
 
 	/* 1 logit: AME of continuous, factor and dummy covariates; SE */

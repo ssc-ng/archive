@@ -27177,6 +27177,7 @@ fmwww.bc.edu/repec/bocode/m/multif.ado
 fmwww.bc.edu/repec/bocode/m/metan7.sthlp
 fmwww.bc.edu/repec/bocode/m/mkproject_create.sthlp
 fmwww.bc.edu/repec/bocode/m/mi_impute_cmd_from_return.ado
+fmwww.bc.edu/repec/bocode/m/margeffx_example.do
 fmwww.bc.edu/repec/bocode/m/missingplot.pkg
 fmwww.bc.edu/repec/bocode/m/maxi_boot.ado
 fmwww.bc.edu/repec/bocode/m/mixrpred.ado

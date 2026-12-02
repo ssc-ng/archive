@@ -12,7 +12,7 @@ d KW: ARDL
 d
 d Requires: Stata version 14
 d
-d Distribution-Date: 20261114
+d Distribution-Date: 20261115
 d
 d Author:  Yusuf Toyin Yusuf,  Kwara State University
 d Support: email  YUSUF.YUSUF@@KWASU.EDU.NG
@@ -22,7 +22,6 @@ d Support: email ytoyinyusuf@@gmail.com
 d
 f xtpmed.ado
 f xtpmed.sthlp
-f xtpmed_cert_dynamic.dta
-f xtpmed_cert_static.dta
-f xtpmed_cert.do
 f xtpmed_example.do
+f ../m/mediation_panel.dta
+f ../m/mediation_dynpanel.dta

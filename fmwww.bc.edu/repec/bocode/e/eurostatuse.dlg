@@ -1,54 +1,67 @@
-VERSION 14.0
-POSITION           .     .   550   360   // x y w h
+/*
+	eurostatuse.dlg - version 5.0.0  17nov2026
+*/
 
-DIALOG main, title("eurostatuse") tabtitle("Series")
+VERSION 14.0
+POSITION           .     .   550   470   // x y w h
+
+DIALOG main, title("eurostatuse - Import Eurostat data") tabtitle("Main")
 BEGIN
 
-GROUPBOX serie             10    20   520   50, label("Table name (Eurostat code)")
-COMBOBOX seriename         20    40   180   20
+GROUPBOX serie             10    10   520   50, label("Table code (e.g. nama_10_gdp)")
+COMBOBOX seriename         20    30   250    .
 
-GROUPBOX options1          10    80   520   50, label("Formatting options (optional)")
-CHECKBOX ck_long           20   100   180    ., option(long) nomemory label(Reshape to long format)
-CHECKBOX ck_nolabel       200   100   180    ., option(nolabel) nomemory label(Do not add value labels)
-CHECKBOX ck_noflags       380   100   180    ., option(noflags) nomemory label(Remove flags)
+GROUPBOX options1          10    70   520   75, label("Main (optional)")
+CHECKBOX ck_long           20    90   160    ., option(long) nomemory label("Reshape to long format")
+CHECKBOX ck_nolabel       190    90   160    ., option(nolabel) nomemory label("No value labels")
+CHECKBOX ck_noflags       360    90   160    ., option(noflags) nomemory label("Remove flags")
+CHECKBOX ck_clear          20   115   160    ., option(clear) nomemory label("Clear data in memory")
+CHECKBOX ck_save          190   115   330    ., option(save) nomemory label("Save as table_code.dta")
 
-GROUPBOX options2          10   145   520   50, label("Saving options (optional)")
-CHECKBOX ck_clear          20   165   240    ., option(clear) nomemory label(Clear data in memory)
-CHECKBOX ck_save          200   165   240    ., option(save) nomemory label(Save output in Stata format)
+GROUPBOX dimension         10   155   520  130, label("Select data (optional)")
+TEXT country_lab           20   175   240    ., label("Countries (geo codes)")
+COMBOBOX country          270   175   250    ., dropdown contents(countrylist) values(countryvalues) append option(geo)
+TEXT start_lab             20   205   240    ., label("Time range (e.g. 2010, 2010Q1, 2010M01)")
+TEXT start_lab2           270   205    30    ., label("Start")
+EDIT start                305   205    85    ., option(start)
+TEXT end_lab              400   205    30    ., label("End")
+EDIT end                  435   205    85    ., option(end)
+TEXT dim3_lab              20   230   240    ., label("Other dimension(s):")
+TEXT dim3_lab2             30   245   230    ., label("separate values with spaces and")
+TEXT dim3_lab3             30   260   230    ., label("dimensions with a semicolon")
+EDIT dimension3           270   230   250    ., option(keepdim)
 
-GROUPBOX dimension         10   210   520   140, label("Select data (optional)")
-TEXT country_lab           20   230   180    15, label("Select geo dimension")
-TEXT start_lab             20   255   180    15, label("Select time range")
-TEXT start_lab2           270   255    30    15, label(Start)
-TEXT end_lab              405   255    30    15, label(End)
-COMBOBOX country          270   230   250    25, dropdown contents(countrylist) values(countryvalues) append
-COMBOBOX start            305   255    85    20
-COMBOBOX end              430   255    85    20
+GROUPBOX output           10   295   520   50, label("Output (optional)")
+TEXT stub_lab              20   315   150    ., label("Variable prefix (stub)")
+EDIT stub                 170   315    90    ., option(stub)
+CHECKBOX ck_fast          290   315   230    ., option(fast) nomemory label("Fast reshape with long (gtools)")
 
-TEXT dim3_lab              20   280   200    15, label("Select in other dimension(s)")
-TEXT dim3_lab2             30   295   200    15, label("separate values with spaces and")
-TEXT dim3_lab3             30   310   200    15, label("dimensions with a semicolon") 
-COMBOBOX dimension3       270   280   250    20, nomemory
+GROUPBOX download          10   355   520   75, label("Download and import (optional)")
+CHECKBOX ck_compressed     20   375   200    ., option(compressed) nomemory label("Compressed download")
+TEXT sevenzip_lab         220   375    90    ., label("7-zip (Windows):")
+EDIT sevenzip             320   375   200    ., option(7zip)
+CHECKBOX ck_altimport      20   400   500    ., option(altimport) nomemory label("Alternative import (shell command; use if the default import fails)")
 
 END
 
-OK      ok1, label("Ok")
+OK      ok1, label("OK")
 CANCEL  can1
 SUBMIT  sub1
+COPY    copy1
 HELP    hlp1, view("help eurostatuse")
 RESET   res1
 
 LIST countrylist
 BEGIN
-European Union (27 countries - 2020)
-European Union (28 countries - 2008/2019)
-European Union (27 countries - 2007)
+European Union (27 countries, from 2020)
+European Union (28 countries, 2013-2020)
 European Union (changing composition)
-Euro area (19 countries)
+Euro area (20 countries, from 2023)
+Euro area (19 countries, 2015-2022)
 Euro area (changing composition)
 Belgium
 Bulgaria
-Czech Republic
+Czechia
 Denmark
 Germany
 Estonia
@@ -73,13 +86,13 @@ Slovenia
 Slovakia
 Finland
 Sweden
-United Kingdom
 Iceland
 Liechtenstein
 Norway
 Switzerland
 Montenegro
-Turkey
+Türkiye
+United Kingdom
 United States
 END
 
@@ -87,8 +100,8 @@ LIST countryvalues
 BEGIN
 EU27_2020
 EU28
-EU27_2007
 EU
+EA20
 EA19
 EA
 BE
@@ -118,33 +131,35 @@ SI
 SK
 FI
 SE
-UK
 IS
 LI
 NO
 CH
 ME
 TR
+UK
 US
 END
 
 PROGRAM command
 BEGIN
-  put "eurostatuse "
-  put main.seriename
-    beginoptions
-      option main.ck_long
-      option main.ck_nolabel
-      option main.ck_noflags
-      option main.ck_clear
-      option main.ck_save
-      put " geo("main.country
-      put ") "
-      put " keepdim("main.dimension3
-      put ") "
-      put " start("main.start
-      put ") "
-      put " end("main.end
-      put ")
-    endoptions
+	require main.seriename
+	put "eurostatuse "
+	put main.seriename
+	beginoptions
+		option main.ck_long
+		option main.ck_nolabel
+		option main.ck_noflags
+		option main.ck_clear
+		option main.ck_save
+		optionarg main.country
+		optionarg main.start
+		optionarg main.end
+		optionarg main.dimension3
+		optionarg main.stub
+		option main.ck_fast
+		option main.ck_compressed
+		optionarg /quoted main.sevenzip
+		option main.ck_altimport
+	endoptions
 END

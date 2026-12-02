@@ -10,7 +10,7 @@ d KW: time series
 d
 d Requires: Stata version 14
 d
-d Distribution-Date: 20261114
+d Distribution-Date: 20261115
 d
 d Author:  Yusuf Toyin Yusuf,  Kwara State University
 d Support: email  YUSUF.YUSUF@@KWASU.EDU.NG
@@ -20,6 +20,5 @@ d Support: email ytoyinyusuf@@gmail.com
 d
 f tspmed.ado
 f tspmed.sthlp
-f tspmed_cert_coint.dta
-f tspmed_cert_stationary.dta
-f tspmed_cert.do
+f tspmed_example.do
+f ../m/mediation_ts.dta

@@ -140,6 +140,7 @@ p grcomb module to create and combine several single graphs into one
 p grcompare module to make group comparisons in binary regression models
 p grep module to search within your datasets for keywords 
 p grexport module to produce a resultset of graph contents
+p greyra module to perform grey relational analysis
 p grfreq module to plot proportion of one variable by categories of another
 p gridsearch module to optimize tuning parameter levels with a grid search
 p grinset module to add a graph as an inset to another graph

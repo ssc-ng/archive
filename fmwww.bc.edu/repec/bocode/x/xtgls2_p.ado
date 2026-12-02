@@ -1,4 +1,4 @@
-*! xtgls2_p version 2.1  predict after xtgls2
+*! xtgls2_p version 3.0  predict after xtgls2
 
 *  xb        : x*b on the regressors named in e(b)
 *              (for fd these are the first-differenced regressors D.x, so xb is the fitted
@@ -64,6 +64,11 @@ program define xtgls2_p
 			cond(inlist("`e(model)'", "fegls", "fe"), 3, 4)))
 	local scale 1
 	if "`e(wtype)'" != "" & !missing(e(wmean)) local scale = e(wmean)
+	// nmk with robust/cluster variance: multiply the scores by sqrt((N-1)/(N-k)) so that
+	// margins, vce(unconditional) reproduces the small-sample adjusted robust variance
+	if "`e(nmk)'" != "" & "`e(vcetype)'" == "Robust" {
+		local scale = `scale' / sqrt((e(N) - 1) / (e(N) - e(rank)))
+	}
 
 	tempname bm om td
 	matrix `bm' = e(b)

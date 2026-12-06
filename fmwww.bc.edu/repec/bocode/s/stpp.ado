@@ -1,4 +1,4 @@
-*! version 1.5.1 2026-11-18
+*! version 1.5.2 2026-11-30
   
 program define stpp, rclass sortpreserve
   version 16.0
@@ -1961,15 +1961,27 @@ void function PP_Write_list_results(struct stpp_info scalar   S)
     if(S.CP_calcother) asarray(S.CP_oth_list_matrix,k,CP_oth_tmplist)
     if(S.hascontrast) {
       if(S.contrasttype=="difference") {
-        asarray(S.RS_list_var,k,((asarray(S.RS_list_matrix,k)[,3]):^2):*RS_tmplist_var)
+        if(S.hasdeathprob) {
+          asarray(S.RS_list_var,k,((1:-asarray(S.RS_list_matrix,k)[,3]):^2):*RS_tmplist_var)
+        }
+        else {
+          asarray(S.RS_list_var,k,((asarray(S.RS_list_matrix,k)[,3]):^2):*RS_tmplist_var)
+        }
         if(S.hasallcause) {
-          asarray(S.AC_list_var,k,((asarray(S.AC_list_matrix,k)[,3]):^2):*AC_tmplist_var)
+          if(S.hasdeathprob) {
+            asarray(S.AC_list_var,k,((1:-asarray(S.AC_list_matrix,k)[,3]):^2):*AC_tmplist_var)
+          }
+          else {
+            asarray(S.AC_list_var,k,((asarray(S.AC_list_matrix,k)[,3]):^2):*AC_tmplist_var)
+          }
         }
         if(S.hascrudeprob)  {
-          asarray(S.CP_can_list_var,k,((asarray(S.CP_can_list_matrix,k)[,3]):^2):*CP_can_tmplist_var)          
+          //asarray(S.CP_can_list_var,k,((asarray(S.CP_can_list_matrix,k)[,3]):^2):*CP_can_tmplist_var)          
+          asarray(S.CP_can_list_var,k,CP_can_tmplist_var)          
         }
         if(S.CP_calcother)  {
-          asarray(S.CP_oth_list_var,k,((asarray(S.CP_oth_list_matrix,k)[,3]):^2):*CP_oth_tmplist_var)          
+          //asarray(S.CP_oth_list_var,k,((asarray(S.CP_oth_list_matrix,k)[,3]):^2):*CP_oth_tmplist_var)          
+          asarray(S.CP_oth_list_var,k,CP_oth_tmplist_var)          
         }        
       }
     } 

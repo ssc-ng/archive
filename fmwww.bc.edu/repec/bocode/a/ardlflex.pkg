@@ -1,0 +1,80 @@
+d 'ARDLFLEX': module for regularized, nonlinear, instrumental-variable, and spatial ARDL econometrics
+d
+d  ardlflex estimates unified time-series (tsset) and dynamic panel
+d (xtset) Autoregressive Distributed Lag (ARDL) and
+d Error-Correction Models (ECMs) with compiled Mata acceleration
+d (lardlflex.mlib). Core capabilities include adaptive Elastic-Net
+d lag shrinkage with automatic EBIC tuning, gap-safe
+d contiguous-spell lag construction for unbalanced panels,
+d endogenous Andrews Sup-Wald structural break scanning, Pooled
+d Mean Group (PMG), Dynamic Fixed Effects (DFE), and
+d Cross-Sectionally Augmented ARDL (CS-ARDL) panel estimators,
+d pre-NARDL large-shock screening, asymmetric NARDL and
+d multi-threshold Quantile-Decomposed ARDL, within-panel 2SLS and
+d Post-Lasso IV, Oster omitted-variable bias and reverse-causality
+d audits, Dynamic Spatial Panel ARDL (SLX/SAR/SDM) with
+d Kelejian-Prucha spatial IVs and cross-sectional dependence tests,
+d hybrid omnibus causality, three-standard combined effects,
+d dynamic Tapio decoupling, Jevons rebound and displacement ratios,
+d conformal forecasting with built-in IPCC AR5 RCP2.6-RCP8.5
+d pathways to 2100, historical no-break counterfactuals, and
+d publication-grade graphics (including dot-whisker coefficient and
+d panel group-comparison forest plots). 
+d
+d KW: ARDL
+d KW: error correction
+d KW: panel data
+d KW: time series
+d KW: elastic net
+d KW: structural breaks
+d KW: NARDL
+d KW: quantile decomposition
+d KW: instrumental variables
+d KW: spatial panel
+d KW: forecasting
+d KW: counterfactual
+d KW: IPCC RCP
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261205
+d
+d Author: Samuel Asumadu Sarkodie,  NA
+d Support: email  asumadusarkodiesamuel@@yahoo.com
+d
+f ardlflex.ado
+f ardlflex.dlg
+f ardlflex.sthlp
+f ../l/lardlflex.mlib
+f ardlflex_build.do
+f ardlflex_causality.ado
+f ardlflex_cf.ado
+f ardlflex_cf.sthlp
+f ardlflex_coefplot.ado
+f ardlflex_decompose.ado
+f ardlflex_decouple.ado
+f ardlflex_demo.ado
+f ardlflex_displace.ado
+f ardlflex_displace.sthlp
+f ardlflex_endog.ado
+f ardlflex_estat.ado
+f ardlflex_estat.sthlp
+f ardlflex_export.ado
+f ardlflex_export.sthlp
+f ardlflex_fcast.ado
+f ardlflex_fcast.sthlp
+f ardlflex_groupplot.ado
+f ardlflex_mata.mata
+f ardlflex_p.ado
+f ardlflex_plot.ado
+f ardlflex_plot.sthlp
+f ardlflex_policy.ado
+f ardlflex_rcp.ado
+f ardlflex_rebound.ado
+f ardlflex_rebound.sthlp
+f ardlflex_report.ado
+f ardlflex_shocks.ado
+f ardlflex_spillover.ado
+f ardlflex_spillover.sthlp
+f ardlflex_uroot.ado
+f ardlflex_uroot.sthlp

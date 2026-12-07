@@ -1,0 +1,96 @@
+d 'XTPTCOINT': module to perform Nonlinear panel unit-root and cointegration tests, error-correction models and regime-wise Granger causality
+d
+d      xtptcoint collects panel tests for nonlinear and threshold
+d adjustment that are not otherwise available in Stata. The first  
+d  subcommand, urt, tests the null of a linear unit root in every
+d series of a panel against nonlinear mean reversion:	     -
+d method(uo): the panel KSS test of Ucar and Omay (2009), a
+d nonlinear Im-Pesaran-Shin test against symmetric ESTAR;	 -
+d method(eo): the panel test of Emirmahmutoglu and Omay (2014),
+d built on Sollis (2009), against symmetric or asymmetric	   
+d  ESTAR, with a test of symmetry.    Both use the sieve bootstrap
+d of Chang (2004) for inference under cross-section dependence, and
+d the sequential panel selection    method of Chortareas and
+d Kapetanios (2009) to tell which units are stationary. Results are
+d shown in journal-style tables and    in the graphs of
+d xtptcointplot.    test tests for cointegration around
+d unit-specific smooth breaks (Omay and Iren 2021, Appendix B), or
+d with ESTAR adjustment    towards the long-run relation (Omay,
+d Hasanov and Ucar 2014). These are the ffips and uo tests applied
+d to first-stage    residuals, with a bootstrap that re-estimates
+d the first stage.    ecm models the adjustment once the variables
+d are cointegrated. The speed of error correction changes smoothly
+d with the past    misalignment (or another transition variable) in
+d the PSTR-ECM of Béreau, López-Villavicencio and Mignon (2010).
+d It needs     xtpstr.	  causality treats all the variables as
+d endogenous. It estimates the PSTRVEC of Omay, Hasanov and Ucar
+d (2014), in which every    equation switches between two regimes
+d with a common logistic function, and tests Granger causality in
+d each regime.	  The equations behind each step, the choices left
+d open by the papers, and the replication of the papers' tables are
+d in	 xtptcoint_methods. 
+d
+d KW: panel data
+d KW: nonlinear tests
+d KW: threshold adjustment tests
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261206
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f xtptcoint.ado
+f xtptcoint.sthlp
+f xtptcointplot.ado
+f xtptcointplot.sthlp
+f ../_/_xtptcointplot_bc.ado
+f ../_/_xtptcointplot_ch.ado
+f ../_/_xtptcointplot_cs.ado
+f ../_/_xtptcointplot_cv.ado
+f ../_/_xtptcointplot_ecm.ado
+f ../_/_xtptcointplot_ff.ado
+f ../_/_xtptcointplot_ls.ado
+f ../_/_xtptcointplot_nc.ado
+f ../_/_xtptcointplot_ps.ado
+f ../_/_xtptcointplot_run.ado
+f ../_/_xtptcointplot_sh.ado
+f xtptcoint_causality.ado
+f xtptcoint_causality.sthlp
+f xtptcoint_chengine.ado
+f xtptcoint_csardl.ado
+f xtptcoint_csardl.sthlp
+f xtptcoint_csengine.ado
+f xtptcoint_cvengine.ado
+f xtptcoint_ecengine.ado
+f xtptcoint_ecm.ado
+f xtptcoint_ecm.sthlp
+f xtptcoint_engine.ado
+f xtptcoint_estat.ado
+f xtptcoint_example.do
+f xtptcoint_ffengine.ado
+f xtptcoint_lsttengine.ado
+f xtptcoint_methods.sthlp
+f xtptcoint_ncengine.ado
+f xtptcoint_psengine.ado
+f xtptcoint_shengine.ado
+f xtptcoint_tarengine.ado
+f xtptcoint_test.ado
+f xtptcoint_test.sthlp
+f xtptcoint_urt.ado
+f xtptcoint_urt.sthlp
+f xtptcoint_urtbc.ado
+f xtptcoint_urtbc.sthlp
+f xtptcoint_urtch.ado
+f xtptcoint_urtch.sthlp
+f xtptcoint_urtff.ado
+f xtptcoint_urtff.sthlp
+f xtptcoint_urtlstt.ado
+f xtptcoint_urtlstt.sthlp
+f xtptcoint_urtnc.ado
+f xtptcoint_urtnc.sthlp
+f xtptcoint_urtps.ado
+f xtptcoint_urtps.sthlp
+f xtptcoint_urtsh.ado
+f xtptcoint_urtsh.sthlp

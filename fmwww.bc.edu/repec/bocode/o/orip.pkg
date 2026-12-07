@@ -1,0 +1,41 @@
+d 'ORIP': module to solve integer and mixed-integer linear programmes by branch and bound, shown step by step
+d
+d  orip solves pure integer, mixed-integer and 0-1 linear
+d programmes, for maximisation or minimisation with <=, >= and =
+d constraints, by the Land-Doig branch-and-bound algorithm, and
+d displays the search node by node: the bounds in force, the LP
+d relaxation solved by the two-phase simplex method, and whether
+d the node is fathomed by infeasibility, by bound or by
+d integrality, or branched on a fractional variable. The simplex
+d tableaux of every node can be printed. Depth-first, breadth-first
+d and best-bound search, four branching rules and either branching
+d direction are available. A rounding heuristic and bound rounding
+d for integer-valued objectives shorten the search, and node and
+d time limits return the best solution found together with the best
+d remaining bound. The output includes a summary of all nodes, the
+d integrality gap, a feasibility check of the solution and the
+d shadow prices of the root LP relaxation. A branch-and-bound tree
+d graph and a graphical solution for two-variable problems can be
+d drawn. Constraints may be supplied as matrices or as observations
+d in the dataset, and the node log can be saved to a dataset. 
+d
+d KW: integer programming
+d KW: mixed-integer programming
+d KW: binary programming
+d KW: branch and bound
+d KW: linear programming
+d KW: simplex method
+d KW: knapsack problem
+d KW: operations research
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261216
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orip.ado
+f orip.sthlp
+f orip_examples.do
+f orip_cert.do

@@ -1,0 +1,40 @@
+d 'XTPTQR': module to perform Multi-kink quantile regression for longitudinal and cross-section data:
+d
+d	 xtptqr estimates the multi-kink quantile regression	   
+d Q_tau(y_ij | x_ij, z_ij) = a + b_0 x_ij + b_1 (x_ij - t_1)+ + ...
+d + b_K (x_ij - t_K)+ + z_ij'g,    where (u)+ = max(u, 0), the kink
+d locations t_1 < ... < t_K and their number K are unknown and may
+d differ across quantiles, i	indexes units (subjects, firms,
+d countries) and j their repeated observations. The slope of x is
+d b_0 below t_1, b_0 + b_1    between t_1 and t_2, and so on; the
+d quantile function is continuous in x. The model and its
+d estimation follow Zhong, Wan and    Zhang (2022) for independent
+d data and Wan, Zhong, Zhang and Zou (2023) for longitudinal data,
+d where observations of the same    unit may be dependent. 
+d
+d KW: panel data
+d KW: quantile regression
+d KW: klnk models
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261206
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f xtptqr.ado
+f xtptqr.sthlp
+f xtptqrhp.ado
+f xtptqrhp.sthlp
+f xtptqrplot.ado
+f xtptqrplot.sthlp
+f xtptqrtest.ado
+f xtptqrtest.sthlp
+f xtptqr_engine.ado
+f xtptqr_estat.ado
+f xtptqr_example.do
+f xtptqr_invest.dta
+f xtptqr_methods.sthlp
+f xtptqr_p.ado
+f xtptqr_postestimation.sthlp

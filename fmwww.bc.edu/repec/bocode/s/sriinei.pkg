@@ -13,10 +13,14 @@ d KW: Peru
 d
 d Requires: Stata version 14 
 d
-d Distribution-Date: 20261126
+d Distribution-Date: 20261206
 d
 d Author: Andres Talavera Cuya,   Direccion Nacional de Censos y Encuestas -- INEI Peru
 d Support: email atalaveracuya@@gmail.com
 d
 f sriinei.ado
 f sriinei.sthlp
+f sriinei_es.sthlp
+f sriinei_dic.ado
+f sriinei_dic.sthlp
+f sriinei_dic_es.sthlp

@@ -1,7 +1,14 @@
-*! version 1.2.4 20261103 github.com/mdroste/stata-ctools
+*! version 1.5.3 20261203 github.com/mdroste/stata-ctools
+*! original: Stata's bsample (bsample.ado 2.0.8, January 17, 2025)
+*! original: see help cbsample for details
 
 program define cbsample
     version 14.1
+    * Legacy draws use bsample_7; parse the ctools-only options under 14.1.
+    if _caller() < 8 {
+        _cbsample_version7 `0'
+        exit
+    }
 
     * Check observation limit (Stata plugin API limitation)
     if _N > 2147483647 {
@@ -10,13 +17,13 @@ program define cbsample
         exit 920
     }
 
-    local __ct_elapsed90 = 0
-    if "`__ct_elapsed90'" == "" local __ct_elapsed90 = 0
-    quietly _ctools_clock __ct_start90
-
     * Parse syntax to match bsample exactly:
     * bsample [exp] [if] [in], [strata(varlist) cluster(varlist) idcluster(newvar) weight(varname)]
     syntax [anything(name=n)] [if] [in], [STRata(varlist) CLuster(varlist) IDcluster(string) Weight(varname) Verbose THReads(integer 0)]
+    * verbose: wall-clock stamps around the plugin call (shown by
+    * _cbsample_timing)
+    local __timing = "`verbose'" != ""
+    if `__timing' quietly _ctools_clock __ct_start
     local __wgtvar `weight'
     local weight
     _ctools_cleanup cbsample
@@ -24,8 +31,6 @@ program define cbsample
         di as error "threads() must be between 0 and 256"
         exit 198
     }
-
-    local __do_timing = ("`verbose'" != "")
 
     * With no rows, native bsample distinguishes its fast no-option path
     * from explicit count/if/strata/cluster syntax. Let it validate those
@@ -54,14 +59,22 @@ program define cbsample
 
     * A stratified draw with no eligible strata has zero weight. An empty
     * unstratified selection in nonempty data is an error instead.
-    marksample touse, novarlist
-    markout `touse' `strata', strok
-    * bsample leaves the caller's r() in place.
-    tempname __rhold
-    _return hold `__rhold'
-    quietly count if `touse'
-    local nobs_sample = r(N)
-    _return restore `__rhold'
+    * Without if, in, strata() and a resample size, the sample is every
+    * observation: there is no marker to fill and count.
+    if `"`if'`in'`strata'`n'"' == "" {
+        local touse
+        local nobs_sample = _N
+    }
+    else {
+        marksample touse, novarlist
+        markout `touse' `strata', strok
+        * bsample leaves the caller's r() in place.
+        tempname __rhold
+        _return hold `__rhold'
+        quietly count if `touse'
+        local nobs_sample = r(N)
+        _return restore `__rhold'
+    }
     * idcluster(), checked and an existing variable of that name dropped
     * before the draw, as bsample does. bsample has sorted the data by
     * sample, strata and cluster when it reports these errors.
@@ -96,7 +109,7 @@ program define cbsample
     * Sizes that differ across strata are stored by stratum in a variable.
     tempvar nsampvar
     if `"`n_exp'"' == "" | `nobs_sample' == 0 local n = 0
-    else _cbsample_size n : `"`n_exp'"' `touse' "`strata'" `nsampvar'
+    else _cbsample_size n : `"`n_exp'"' `touse' "`strata'" `nsampvar' "`cluster'"
     if `nobs_sample' == 0 {
         if "`strata'" == "" {
             di as error "cbsample: no observations in sampling sample"
@@ -139,6 +152,23 @@ program define cbsample
         local nstrata : word count `strata'
     }
 
+    * strL strata() and cluster() values the plugin cannot read (binary, or
+    * over 2,045 bytes) are grouped through stand-in ranks in their sort
+    * order; Stata's own steps below keep the variables themselves
+    local plugin_cluster `cluster'
+    local plugin_strata `strata'
+    foreach role in cluster strata {
+        if "``role''" != "" {
+            local stubs
+            foreach v of local `role' {
+                tempvar stub
+                local stubs `stubs' `stub'
+            }
+            _ctools_strlkey ``role'', generate(`stubs')
+            local plugin_`role' `__ctools_keys'
+        }
+    }
+
     * Create temporary frequency weight variable
     tempvar __cbsample_weight__
     quietly gen double `__cbsample_weight__' = 0
@@ -179,7 +209,7 @@ program define cbsample
     * Build cluster variable indices
     local cluster_indices ""
     if "`cluster'" != "" {
-        foreach cv of local cluster {
+        foreach cv of local plugin_cluster {
             local idx = 1
             foreach v of local allvars {
                 if ("`v'" == "`cv'") {
@@ -194,7 +224,7 @@ program define cbsample
     * Build strata variable indices
     local strata_indices ""
     if "`strata'" != "" {
-        foreach sv of local strata {
+        foreach sv of local plugin_strata {
             local idx = 1
             foreach v of local allvars {
                 if ("`v'" == "`sv'") {
@@ -220,25 +250,11 @@ program define cbsample
         local threads_opt "threads(`threads')"
     }
 
-    * Record pre-plugin time
-    quietly _ctools_clock __ct_now
-    local __ct_elapsed90 = `__ct_elapsed90' + (`__ct_now' - `__ct_start90')
-    * Elapsed seconds are held in caller-local timing state.
-    local __time_preplugin = `__ct_elapsed90'
-    if "`__ct_elapsed90'" == "" local __ct_elapsed90 = 0
-    quietly _ctools_clock __ct_start90
-
     * Call plugin with ALL variables
+    if `__timing' quietly _ctools_clock __ct_call
     plugin call ctools_plugin `allvars' `touse', ///
         "cbsample `threads_opt' `freq_idx' `ncluster' `nstrata' `cluster_indices' `strata_indices' `opts'"
-
-    * Record post-plugin time
-    quietly _ctools_clock __ct_now
-    local __ct_elapsed90 = `__ct_elapsed90' + (`__ct_now' - `__ct_start90')
-    * Elapsed seconds are held in caller-local timing state.
-    local __time_postplugin_start = `__ct_elapsed90'
-    if "`__ct_elapsed90'" == "" local __ct_elapsed90 = 0
-    quietly _ctools_clock __ct_start90
+    if `__timing' quietly _ctools_clock __ct_post
 
     * Handle output based on weight option (match bsample behavior exactly)
     if "`__wgtvar'" != "" {
@@ -247,69 +263,108 @@ program define cbsample
     }
     else {
         * No weight(): expand data to match bsample behavior
-        * Drop observations with zero weight first
-        quietly drop if `__cbsample_weight__' == 0
-        * Expand based on weight (creates duplicates for weight > 1)
-        quietly expand `__cbsample_weight__'
         if `"`idcluster'"' != "" {
-            * Stata's replace promotes bsample's byte id as its values grow
+            if scalar(_cbsample_total_weight) > 2147483647 {
+                di as error "cbsample: expanded data exceed the plugin observation limit"
+                exit 920
+            }
             local idmax = scalar(_cbsample_idmax)
             local idtype = cond(`idmax' <= 100, "byte", cond(`idmax' <= 32740, "int", "long"))
+            * (the temporary key first: if either variable cannot be added,
+            * no idcluster() variable is left behind)
+            quietly generate double `__cbsample_key__' = .
             quietly generate `idtype' `idcluster' = .
             format `idcluster' %8.0g
-            quietly generate double `__cbsample_key__' = .
-            local id_pass "seedhi=`seed_hi' seedlo=`seed_lo'"
-            if _caller() > 13 local id_pass "`id_pass' iduniq"
-            if scalar(_cbsample_idrandom) local id_pass "`id_pass' idrandom"
-            plugin call ctools_plugin `__cbsample_pos__' `__cbsample_cl__' `__cbsample_st__' ///
-                `idcluster' `__cbsample_key__', "cbsample idpass `id_pass'"
-            label variable `idcluster' "Bootstrap sample cluster id"
-            * bsample's row order: strata, id, then the observation order
-            sort `strata' `__cbsample_key__'
+        }
+        * No copy of the data is kept, as in bsample: an error from here on
+        * leaves the observations dropped or expanded so far. Break waits
+        * until the sample is complete.
+        nobreak {
+            * Drop observations with zero weight first
+            quietly drop if `__cbsample_weight__' == 0
+            * Expand based on weight (creates duplicates for weight > 1)
+            quietly expand `__cbsample_weight__'
+            if `"`idcluster'"' != "" {
+                local id_pass "seedhi=`seed_hi' seedlo=`seed_lo'"
+                if _caller() > 13 local id_pass "`id_pass' iduniq"
+                if scalar(_cbsample_idrandom) local id_pass "`id_pass' idrandom"
+                plugin call ctools_plugin `__cbsample_pos__' `__cbsample_cl__' `__cbsample_st__' ///
+                    `idcluster' `__cbsample_key__', "cbsample idpass `id_pass'"
+                label variable `idcluster' "Bootstrap sample cluster id"
+                * bsample's row order: strata, id, then the observation
+                * order. The variables of the draw are done with, so they
+                * need not move with the rows.
+                drop `__cbsample_weight__' `__cbsample_pos__' `__cbsample_cl__' `__cbsample_st__'
+                * The key tells the rows apart, so any sort by it gives one
+                * order. From about 300,000 rows csort is several times
+                * faster than sort; below that its setup costs more. If
+                * csort fails, it leaves the data as they were.
+                local sorted = 0
+                if _N >= 300000 {
+                    local thr
+                    if `threads' > 0 local thr ", threads(`threads')"
+                    tempname __rsort
+                    _return hold `__rsort'
+                    capture csort `strata' `__cbsample_key__' `thr'
+                    local sorted = _rc == 0
+                    _return restore `__rsort'
+                    _ctools_cleanup csort
+                }
+                if !`sorted' sort `strata' `__cbsample_key__'
+            }
         }
     }
 
-    * Finish timing
-    quietly _ctools_clock __ct_now
-    local __ct_elapsed90 = `__ct_elapsed90' + (`__ct_now' - `__ct_start90')
-
-    if `__do_timing' {
-        * Elapsed seconds are held in caller-local timing state.
-        local __time_total = `__ct_elapsed90'
-        local __time_postplugin = `__time_total' - `__time_postplugin_start'
-
-        di as text ""
-        di as text "{hline 60}"
-        di as text "cbsample timing breakdown:"
-        di as text "{hline 60}"
-        di as text "  Stata pre-plugin:         " as result %8.4f `__time_preplugin' " sec"
-        di as text "  {hline 58}"
-        di as text "  C plugin phases:"
-        di as text "    Data load:              " as result %8.4f _cbsample_time_load " sec"
-        if `ncluster' > 0 | `nstrata' > 0 {
-            di as text "    Sort groups:            " as result %8.4f _cbsample_time_sort " sec"
-        }
-        di as text "    Sampling:               " as result %8.4f _cbsample_time_sample " sec"
-        di as text "    Data store:             " as result %8.4f _cbsample_time_store " sec"
-        di as text "  {hline 58}"
-        di as text "    C plugin total:         " as result %8.4f _cbsample_time_total " sec"
-        di as text "  {hline 58}"
-        di as text "  Stata post-plugin:        " as result %8.4f `__time_postplugin' " sec"
-        if "`__wgtvar'" == "" {
-            di as text "    (drop zeros + expand)"
-        }
-        di as text "{hline 60}"
-        di as text "    Wall clock total:       " as result %8.4f `__time_total' " sec"
-        di as text "{hline 60}"
-        di as text ""
-        di as text "  Original obs: " as result `nobs_sample'
-        di as text "  Selected:     " as result %8.0f _cbsample_n_selected
-        di as text "  Total weight: " as result %8.0f _cbsample_total_weight
-        di as text "  Clusters:     " as result %8.0f _cbsample_nclusters
-        di as text "  Strata:       " as result %8.0f _cbsample_nstrata
-        di as text "  Threads:      " as result %8.0f _cbsample_threads
-        di as text "{hline 60}"
+    if `__timing' {
+        local note "(copy weights)"
+        if "`__wgtvar'" == "" local note "(drop zeros + expand)"
+        if "`__wgtvar'" == "" & `"`idcluster'"' != "" local note "(drop zeros, expand, ids)"
+        _cbsample_timing `__ct_start' `__ct_call' `__ct_post' `=`ncluster' + `nstrata'' "`note'"
     }
+end
+
+* verbose: the timing breakdown (_ctools_timing). The C rows are the
+* plugin's phases (the sort only with cluster() or strata()); the Stata rows
+* are the setup up to the plugin call, the call beyond the plugin's own
+* time, and the steps after it (with idcluster(), a second plugin call that
+* numbers the clusters). The stored counts and times stay; the scalars saved
+* for verbose alone are dropped. Not rclass.
+program define _cbsample_timing
+    version 14.1
+    args start call post ngroupvars note
+    quietly _ctools_clock now
+    foreach p in load sort sample store total {
+        local `p' = scalar(_cbsample_time_`p')
+    }
+    * (saved for verbose only: a plugin older than this ado saves none)
+    foreach s in time_parse time_cleanup threads_max openmp_enabled {
+        local `s' = cond(substr("`s'", 1, 5) == "time_", "0", "")
+        capture confirm scalar _cbsample_`s'
+        if !_rc {
+            local `s' = scalar(_cbsample_`s')
+            scalar drop _cbsample_`s'
+        }
+    }
+    local rows `""Argument parsing" `time_parse' "Data load" `load'"'
+    if `ngroupvars' local rows `"`rows' "Sort groups" `sort'"'
+    local rows `"`rows' "Sampling" `sample' "Data store" `store' "Counts and cleanup" `time_cleanup'"'
+    _ctools_timing cbsample, c(`rows') ctotal(`total') ///
+        stata("Pre-plugin setup" `=`call' - `start'' ///
+        "Plugin call overhead" `=`post' - `call' - `total'' ///
+        "Post-plugin cleanup" `=`now' - `post'' `"`note'"') wall(`=`now' - `start'') ///
+        info("Eligible obs" `=scalar(_cbsample_nobs)' ///
+        "Selected" `=scalar(_cbsample_n_selected)' ///
+        "Total weight" `=scalar(_cbsample_total_weight)' ///
+        "Clusters" `=scalar(_cbsample_nclusters)' "Strata" `=scalar(_cbsample_nstrata)' ///
+        "Threads used" `=scalar(_cbsample_threads)') ///
+        threads(`threads_max') openmp(`openmp_enabled')
+end
+
+* bsample_7, without the ctools-only options
+program define _cbsample_version7
+    syntax [anything(everything)] [, Verbose THReads(integer 0) *]
+    if `"`options'"' != "" local options `", `options'"'
+    bsample_7 `anything' `options'
 end
 
 * The resample size bsample takes from [exp]: constant (within each stratum
@@ -317,19 +372,25 @@ end
 * the sample (strata: in the stratum). Sizes that differ across strata are
 * stored by observation in the new variable sizevar and macname is "var".
 program define _cbsample_size
-    args macname colon exp touse strata sizevar
+    args macname colon exp touse strata sizevar cluster
     capture confirm number `exp'
     if !_rc {
         local values `exp'
         local constant 1
     }
     else if "`strata'" == "" {
-        tempvar nsamp
+        * bsample evaluates subscripts after moving eligible rows first.
+        * Preserve restores the caller's observation order on success or error.
+        preserve
+        tempvar nsamp eligible
+        quietly generate byte `eligible' = !`touse'
+        sort `eligible' `cluster', stable
         quietly generate double `nsamp' = (`exp') if `touse'
         mata: __cb_v = st_data(., st_local("nsamp"), st_local("touse")); ///
             st_local("constant", strofreal(all(__cb_v :== __cb_v[1]))); ///
             st_local("values", strofreal(__cb_v[1], "%21.0g"))
         mata: mata drop __cb_v
+        restore
     }
     else {
         * bsample evaluates the expression by stratum, the data sorted by
@@ -339,7 +400,7 @@ program define _cbsample_size
         tempvar nsamp first obs
         quietly generate double `obs' = _n
         quietly keep if `touse'
-        sort `strata', stable
+        sort `strata' `cluster', stable
         quietly by `strata': generate double `nsamp' = (`exp')
         quietly by `strata': generate byte `first' = _n == 1
         quietly by `strata': replace `first' = . if `nsamp' != `nsamp'[1]
@@ -390,3 +451,358 @@ program define _cbsample_size
     local value = round(`values')
     c_local `macname' `value'
 end
+
+* ctools-helpers:begin (generated by scripts/sync_release.py from src/ado; edit those files)
+* ctools: drop the scalars and matrices a command and its plugin leave behind
+* _ctools_cleanup <command> [<command> ...] drops every scalar and matrix
+* named __<command>_* or _<command>_*.
+program define _ctools_cleanup
+    version 14.1
+    foreach command of local 0 {
+        foreach pattern in __`command'_* _`command'_* {
+            local found : all scalars "`pattern'"
+            if "`found'" != "" capture scalar drop `found'
+            local found : all matrices "`pattern'"
+            if "`found'" != "" capture matrix drop `found'
+        }
+    }
+end
+
+* Private monotonic timestamp in seconds; no public Stata timer IDs.
+program define _ctools_clock
+    version 14.1
+    args target
+    tempname held
+    _return hold `held'
+    capture noisily {
+        * Once registered, this plugin stays loaded for the Stata session.
+        * Resolve its path and check its protocol only on first use (or
+        * after discard), rather than searching the ado-path at every lap.
+        capture plugin call ctools_clock_plugin, "clock"
+        if _rc {
+            _ctools_load
+            capture program ctools_clock_plugin, plugin using("`__ctools_plugin'")
+            if _rc != 0 & _rc != 110 exit _rc
+            plugin call ctools_clock_plugin, "clock"
+        }
+    }
+    local rc = _rc
+    _return restore `held'
+    if `rc' exit `rc'
+    c_local `target' `ctools_clock_value'
+end
+
+* Shared plugin loader and identity contract
+program define _ctools_load
+    version 14.1
+    * Not rclass, and findfile's r() is undone, so the caller's r() survives;
+    * identity comes back through c_local.
+    local __os = c(os)
+    local __machine = c(machine_type)
+    local __is_mac = 0
+    if "`__os'" == "MacOSX" {
+        local __is_mac = 1
+    }
+    else if strpos(lower("`__machine'"), "mac") > 0 {
+        local __is_mac = 1
+    }
+
+    local __plugin = ""
+    if "`__os'" == "Windows" {
+        local __plugin "ctools_windows.plugin"
+    }
+    else if `__is_mac' {
+        local __is_arm = 0
+        if strpos(lower("`__machine'"), "apple") > 0 | strpos(lower("`__machine'"), "arm") > 0 | strpos(lower("`__machine'"), "silicon") > 0 {
+            local __is_arm = 1
+        }
+        if `__is_arm' == 0 & !strpos(lower("`__machine'"), "intel") & !strpos(lower("`__machine'"), "x86") {
+            tempfile __archfile
+            quietly shell uname -m > "`__archfile'" 2>&1
+            tempname __fh
+            file open `__fh' using "`__archfile'", read text
+            file read `__fh' __archline
+            file close `__fh'
+            capture erase "`__archfile'"
+            if strpos("`__archline'", "arm64") > 0 {
+                local __is_arm = 1
+            }
+        }
+        if `__is_arm' {
+            local __plugin "ctools_mac_arm.plugin"
+        }
+        else {
+            local __plugin "ctools_mac_x86.plugin"
+        }
+    }
+    else if "`__os'" == "Unix" {
+        local __plugin "ctools_linux.plugin"
+    }
+    else {
+        local __plugin "ctools.plugin"
+    }
+
+    * The ado/plugin argument protocol, stamped from config/release.json.
+    local __ado_protocol "6"
+    local __reinstall `"net install ctools, from("https://raw.githubusercontent.com/mdroste/stata-ctools/main/build") replace"'
+
+    tempname __rhold
+    _return hold `__rhold'
+    capture findfile `__plugin'
+    local __found = (_rc == 0)
+    local __path `"`r(fn)'"'
+    _return restore `__rhold'
+    local __wanted "`__plugin'"
+    if !`__found' & "`__plugin'" != "ctools.plugin" local __plugin "ctools.plugin"
+    capture program ctools_plugin, plugin using("`__plugin'")
+    local __load_rc = _rc
+    if `__load_rc' != 0 & `__load_rc' != 110 {
+        di as error "ctools: could not load the plugin `__plugin'"
+        di as error `"  Stata reports c(os) "`__os'" and c(machine_type) "`__machine'"; ctools selected `__wanted'."'
+        if `__found' di as error `"  The plugin file is `__path'."'
+        else di as error "  `__wanted' was not found on the ado-path; reinstall ctools."
+        di as error "  Stata's plugin loader reported:"
+        capture noisily program ctools_plugin, plugin using("`__plugin'")
+        if "`__os'" == "Unix" & !`__is_mac' {
+            di as error "  The distribution Linux plugin needs x86-64 and glibc 2.17 or later; OpenMP is linked statically."
+            di as error "  Run ldd -r on the plugin to inspect missing libraries or symbols."
+        }
+        else if `__is_mac' {
+            di as error "  On macOS, check that the plugin is the notarized ctools release and is not quarantined."
+        }
+        di as error "  See https://github.com/mdroste/stata-ctools/blob/main/docs/INSTALLATION.md#troubleshooting"
+        exit `__load_rc'
+    }
+    local ctools_plugin_hdfe_screen
+    local ctools_plugin_hdfe_markout
+    local ctools_plugin_hdfe_fvlevels
+    capture plugin call ctools_plugin, "version"
+    local __id_rc = _rc
+    if `__id_rc' | "`ctools_plugin_protocol'" != "`__ado_protocol'" {
+        local __has = cond("`ctools_plugin_protocol'" == "", "none", "`ctools_plugin_protocol'")
+        di as error "ctools: the plugin `__plugin' does not match the installed ado files."
+        local __ident = cond("`ctools_plugin_version'" == "", "", " (plugin version `ctools_plugin_version', revision `ctools_plugin_revision')")
+        di as error "  The ado files need plugin protocol `__ado_protocol'; the loaded plugin reports `__has'`__ident'."
+        di as error "  Reinstall ctools so its ado files and plugins come from the same release:"
+        di as error `"    `__reinstall'"'
+        di as error "  Then restart Stata, because a plugin stays loaded until Stata exits."
+        exit 9
+    }
+    * Stata keeps a loaded plugin until it exits: ctools, update checks this
+    * (Windows cannot replace a loaded plugin file)
+    global CTOOLS_PLUGIN_LOADED 1
+    c_local __ctools_plugin "`__plugin'"
+    c_local __ctools_plugin_version "`ctools_plugin_version'"
+    c_local __ctools_plugin_revision "`ctools_plugin_revision'"
+    c_local __ctools_plugin_protocol "`ctools_plugin_protocol'"
+    c_local __ctools_plugin_hdfe_screen = ("`ctools_plugin_hdfe_screen'" == "1")
+    c_local __ctools_plugin_hdfe_markout = ("`ctools_plugin_hdfe_markout'" == "1")
+    c_local __ctools_plugin_hdfe_fvlevels = ("`ctools_plugin_hdfe_fvlevels'" == "1")
+    capture confirm number 0
+end
+
+* _ctools_strlkey — numeric stand-ins for strL keys the plugin cannot read
+* 
+* Usage:  _ctools_strlkey varlist, generate(namelist) [missing]
+* _ctools_strlkey varlist, check
+* 
+* The plugin reads strL text of at most 2,045 bytes and no binary values.
+* Each strL variable of varlist that holds another value anywhere in the
+* data gets a stand-in: the corresponding name of generate() becomes a long
+* holding the rank of the value among the variable's distinct values, in
+* Stata's sort order. Grouping by the ranks, ordering by them and counting
+* their distinct values give what the strL values give. With missing, ""
+* (a missing string) gets a missing rank, so that commands that leave out
+* missing keys still leave it out; otherwise "" ranks first, as it sorts.
+* 
+* Sets local __ctools_keys in the caller: varlist with each such variable
+* replaced by its stand-in. Variables the plugin can read stay as they are.
+* The order of the observations, the sort marker and r() are left alone.
+* check only sets local __ctools_strl_bad in the caller: the variables of
+* varlist that would get a stand-in.
+
+program define _ctools_strlkey
+    version 14.1
+    syntax varlist, [GENerate(namelist) MISSing CHECK]
+    if "`check'" == "" & `: word count `generate'' != `: word count `varlist'' exit 198
+
+    local strl
+    foreach v of local varlist {
+        if "`: type `v''" == "strL" local strl `strl' `v'
+    }
+    local strl : list uniq strl
+    if "`strl'" == "" | _N == 0 {
+        c_local __ctools_keys `varlist'
+        c_local __ctools_strl_bad
+        exit
+    }
+
+    * strlcheck reads lengths and binary flags only. If the plugin cannot
+    * answer, every strL key gets a stand-in, which is exact anyway.
+    local bad `strl'
+    capture _ctools_load
+    if !_rc {
+        capture program ctools_plugin, plugin using("`__ctools_plugin'")
+        if !_rc | _rc == 110 {
+            local ctools_strl_bad ""
+            capture plugin call ctools_plugin `strl', "strlcheck"
+            if !_rc & `: word count `ctools_strl_bad'' == `: word count `strl'' {
+                local bad
+                local i = 0
+                foreach v of local strl {
+                    local ++i
+                    if `: word `i' of `ctools_strl_bad'' local bad `bad' `v'
+                }
+            }
+        }
+    }
+
+    if "`check'" != "" {
+        c_local __ctools_strl_bad `bad'
+        exit
+    }
+
+    local keys
+    local made
+    local i = 0
+    foreach v of local varlist {
+        local ++i
+        if !`: list v in bad' {
+            local keys `keys' `v'
+            continue
+        }
+        * A variable named twice shares one stand-in
+        local at : list posof "`v'" in made
+        if `at' {
+            local keys `keys' `: word `at' of `madeid''
+            continue
+        }
+        local id : word `i' of `generate'
+        _ctools_strlkey_rank `v' `id' `missing'
+        local made `made' `v'
+        local madeid `madeid' `id'
+        local keys `keys' `id'
+    }
+    c_local __ctools_keys `keys'
+end
+
+* Rank the values of v in Stata's sort order (sortpreserve puts the
+* observations, and the sort marker, back; on Break as well).
+program define _ctools_strlkey_rank, sortpreserve
+    args v id missing
+    sort `v'
+    quietly by `v': generate long `id' = _n == 1
+    quietly replace `id' = sum(`id')
+    if "`missing'" != "" quietly replace `id' = . if `v' == ""
+end
+
+* ctools: the timing breakdown that verbose displays
+* _ctools_timing <title> [, C(rows) CTOTal(#) STata(rows) WALL(#) INFO(rows)
+*     THReads(#) OPENmp(#)]
+* draws the layout every ctools command uses for verbose:
+*
+*     -------------------------------------------------------
+*     <title> timing breakdown:
+*     -------------------------------------------------------
+*       C plugin internals:
+*         Data load:                0.0012 sec
+*       -----------------------------------------------------
+*         C plugin total:           0.0012 sec
+*
+*       Stata overhead:
+*         Pre-plugin setup:         0.0010 sec
+*       -----------------------------------------------------
+*         Stata overhead total:     0.0010 sec
+*     -------------------------------------------------------
+*         Wall clock total:         0.0022 sec
+*     -------------------------------------------------------
+*
+*       Observations:             2000
+*
+*       Thread diagnostics:
+*         OpenMP enabled:                1
+*         Max threads available:        16
+*     -------------------------------------------------------
+*
+* c() and stata() hold "label" seconds pairs; each seconds is one number
+* (empty or missing shows as 0), optionally followed by a note in
+* parentheses shown after it, as in "IRLS loop" 0.31 "(5 iterations)". A
+* label that starts with spaces is part of the row above it: it is indented
+* by those spaces and left out of the section total. ctotal() defaults to the sum of the C rows and wall() to the
+* two totals; give them when the rows do not add up to the measured total.
+* The C section is shown when c() or ctotal() is given, the Stata section
+* when stata() is. info() holds "label" "value" pairs shown below the totals,
+* and threads() (with openmp()) adds the thread diagnostics. Display only:
+* r(), s() and e() are left alone.
+program define _ctools_timing
+    version 14.1
+    syntax anything(name=title) [, C(string asis) CTOTal(string) STata(string asis) ///
+        WALL(string) INFO(string asis) THReads(string) OPENmp(string)]
+    local csum 0
+    local ssum 0
+    di as text ""
+    di as text "{hline 55}"
+    di as text `"`title' timing breakdown:"'
+    di as text "{hline 55}"
+    local hasc = `"`c'"' != "" | "`ctotal'" != ""
+    if `hasc' {
+        di as text "  C plugin internals:"
+        _ctools_timing_rows csum `c'
+        if "`ctotal'" == "" local ctotal `csum'
+        di as text "  {hline 53}"
+        _ctools_timing_rows csum "C plugin total" `ctotal'
+    }
+    if `"`stata'"' != "" {
+        if `hasc' di as text ""
+        di as text "  Stata overhead:"
+        _ctools_timing_rows ssum `stata'
+        di as text "  {hline 53}"
+        _ctools_timing_rows ssum "Stata overhead total" `ssum'
+    }
+    if "`wall'" == "" local wall = `csum' + `ssum'
+    di as text "{hline 55}"
+    _ctools_timing_rows wall "Wall clock total" `wall'
+    di as text "{hline 55}"
+    if `"`info'"' != "" {
+        di as text ""
+        while `"`info'"' != "" {
+            gettoken label info : info
+            gettoken value info : info
+            di as text `"  `label':"' _col(29) as result `"`value'"'
+        }
+    }
+    if "`threads'" != "" {
+        di as text ""
+        di as text "  Thread diagnostics:"
+        if "`openmp'" != "" di as text "    OpenMP enabled:" _col(29) as result %8.0f `openmp'
+        di as text "    Max threads available:" _col(29) as result %8.0f `threads'
+        di as text "{hline 55}"
+    }
+end
+
+* _ctools_timing_rows <total> ["label" seconds ["(note)"] ...] shows the rows
+* of one section and puts the sum of its top-level seconds in the caller's
+* <total>.
+program define _ctools_timing_rows
+    version 14.1
+    gettoken total 0 : 0
+    local sum 0
+    while `"`0'"' != "" {
+        gettoken label 0 : 0
+        gettoken value 0 : 0
+        if "`value'" == "" | "`value'" == "." local value 0
+        local note
+        gettoken next rest : 0
+        if substr(`"`next'"', 1, 1) == "(" {
+            local note `"  `next'"'
+            local 0 `"`rest'"'
+        }
+        local name = strltrim(`"`label'"')
+        local indent = strlen(`"`label'"') - strlen(`"`name'"')
+        if !`indent' local sum = `sum' + `value'
+        di as text _col(`=5 + `indent'') `"`name':"' _col(29) as result %8.4f `value' ///
+            " sec" as text `"`note'"'
+    }
+    c_local `total' `sum'
+end
+* ctools-helpers:end

@@ -71,6 +71,7 @@ p percentmatch module to calculate the highest percentage match (near duplicates
 p percom module to create permutations and combinations
 p personage module to calculate people's ages or similar daily date differences
 p persuasio module to estimate the effect of persuasion and conduct inference
+p pertcpm module for project scheduling with CPM and PERT, Monte Carlo risk analysis, minimum-cost crashing and resource levelling
 p perturb module to evaluate collinearity and ill-conditioning
 p pescadf module to perform Pesaran's CADF panel unit root test in presence of cross section dependence
 p petpoisson module to estimate an Endogenous Participation Endogenous Treatment Poisson model by MSL

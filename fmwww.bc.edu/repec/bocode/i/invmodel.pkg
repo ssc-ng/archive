@@ -1,0 +1,56 @@
+d 'INVMODEL': module to solve deterministic and stochastic inventory models for single items or for every item, firm or country in a dataset
+d
+d  invmodel solves the inventory models of operations research and
+d production management through eleven subcommands: the economic
+d order quantity (eoq), with pack-size rounding, the cost penalty
+d of any order size and sensitivity analysis; the economic
+d production quantity (epq); the EOQ with planned backorders
+d (backorder); all-units and incremental quantity discounts
+d (discount); the reorder point and safety stock for uncertain
+d demand and lead time, set by cycle service level or by fill rate
+d (rop); the (Q,R) continuous-review policy, optimised by the
+d Hadley-Whitin algorithm with a shortage cost or set for a target
+d fill rate (qr); the periodic-review order-up-to policy
+d (periodic); the single-period newsvendor model with normal,
+d uniform or Poisson demand (newsvendor); the multi-item EOQ under
+d a shared storage or budget constraint, solved by the Lagrangian
+d method with the shadow price of capacity reported for each group
+d (multiitem); and ABC and XYZ classification by usage value and
+d demand variability (abc, xyz). Each model can be solved for one
+d item, with a full report, cost curves and inventory profiles, or
+d for every observation of a dataset, such as the stock-keeping
+d units of a firm, the firms of an enterprise survey or the
+d countries of a panel. In dataset mode the parameters may be
+d numbers, variables or expressions; invalid inputs give missing
+d results without stopping the run, overall totals are reported,
+d and totals by firm, sector or country are written to a frame.
+d Computations are vectorised or written in Mata and scale to
+d hundreds of thousands of items. 
+d
+d KW: inventory management
+d KW: economic order quantity
+d KW: EOQ
+d KW: EPQ
+d KW: quantity discounts
+d KW: safety stock
+d KW: reorder point
+d KW: fill rate
+d KW: (Q,R) policy
+d KW: periodic review
+d KW: newsvendor
+d KW: ABC analysis
+d KW: XYZ analysis
+d KW: operations research
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261206
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f invmodel.ado
+f invmodel.sthlp
+f invmodel_examples.do
+f invmodel_cert.do
+f ../o/ortools_certify_all.do

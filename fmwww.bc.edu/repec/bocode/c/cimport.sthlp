@@ -1,17 +1,20 @@
 {smcl}
-{* *! version 1.2.4 20261103}{...}
+{* *! version 1.5.3 20261203}{...}
 {viewerjumpto "Syntax" "cimport##syntax"}{...}
 {viewerjumpto "Description" "cimport##description"}{...}
-{viewerjumpto "Options" "cimport##options"}{...}
-{viewerjumpto "Excel options" "cimport##exceloptions"}{...}
-{viewerjumpto "Other formats" "cimport##formats"}{...}
-{viewerjumpto "Remarks" "cimport##remarks"}{...}
+{viewerjumpto "Options for delimited text" "cimport##options"}{...}
+{viewerjumpto "Options for Excel" "cimport##exceloptions"}{...}
+{viewerjumpto "Parquet" "cimport##parquet"}{...}
+{viewerjumpto "Other file formats" "cimport##formats"}{...}
+{viewerjumpto "FRED and Haver" "cimport##fred"}{...}
+{viewerjumpto "Excel values and dates" "cimport##remarks"}{...}
 {viewerjumpto "Examples" "cimport##examples"}{...}
 {viewerjumpto "Stored results" "cimport##results"}{...}
+{viewerjumpto "Acknowledgments" "cimport##acknowledgments"}{...}
 {title:Title}
 
 {phang}
-{bf:cimport} {hline 2} C-accelerated text, Excel, and statistical file import
+{bf:cimport} {hline 2} C-accelerated text, Excel, Parquet, and statistical file import
 
 
 {marker syntax}{...}
@@ -51,7 +54,7 @@ variables is an error.
 
 {syntab:Variable types}
 {synopt:{opt asfloat}}use float for noninteger numeric columns{p_end}
-{synopt:{opt asdouble}}import all numeric variables as double{p_end}
+{synopt:{opt asdouble}}import noninteger numeric variables as double{p_end}
 {synopt:{opt numeric:cols(numlist)}}force specified columns to be numeric{p_end}
 {synopt:{opt string:cols(numlist)}}force specified columns to be string; {cmd:_all} selects all columns{p_end}
 {synopt:{opt favorstrfixed}}prefer fixed-width strings when values fit in 2,045 bytes{p_end}
@@ -62,11 +65,11 @@ variables is an error.
 {synopt:{opt enc:oding(encoding)}}file encoding; default is automatic detection; UTF-8/16/32 and named system encodings{p_end}
 {synopt:{opt rowr:ange([start][:end])}}range of rows to import{p_end}
 {synopt:{opt colr:ange([start][:end])}}range of columns to import{p_end}
-{synopt:{opt empty:lines(option)}}empty line handling; {opt skip} or {opt fill}{p_end}
+{synopt:{opt emptyl:ines(option)}}empty line handling; {opt skip} or {opt include}{p_end}
 
 {syntab:Number formats}
-{synopt:{opt decimalsep:arator(char)}}decimal point character; default is period{p_end}
-{synopt:{opt groupsep:arator(char)}}thousands grouping character; default is none{p_end}
+{synopt:{opt decimals:eparator(char)}}decimal point character; default is period{p_end}
+{synopt:{opt groups:eparator(char)}}thousands grouping character; default is none{p_end}
 {synopt:{opt parsel:ocale(name)}}locale for numeric parsing{p_end}
 {synopt:{opt maxquoted:rows(#)}}limit on lines in a strict quoted field{p_end}
 
@@ -74,8 +77,11 @@ variables is an error.
 {synopt:{opt snap:shot}}use {help preserve} to restore data after an error or interruption{p_end}
 {synopt:{opt fast}}skip data recovery after an error or interruption{p_end}
 
+{syntab:Speed}
+{synopt:{opt tempdta}}load strL-heavy data through a temporary .dta file{p_end}
+
 {syntab:Reporting}
-{synopt:{opt verbose}}display progress information{p_end}
+{synopt:{opt verbose}}display a timing breakdown{p_end}
 {synopt:{opt thr:eads(#)}}maximum number of threads to use{p_end}
 {synoptline}
 
@@ -92,30 +98,88 @@ variables is an error.
 {synopthdr:excel options}
 {synoptline}
 {syntab:Main}
-{synopt:{opt sheet(name)}}worksheet name to import{p_end}
+{synopt:{opt sh:eet(name)}}worksheet name to import{p_end}
 {synopt:{opt cellr:ange(range)}}cell range to import (e.g., A1:F100){p_end}
 {synopt:{opt first:row}}treat first row as variable names{p_end}
 {synopt:{opt allstring}[{cmd:(}{it:format}{cmd:)}]}import all columns as string, optionally using a numeric format{p_end}
 {synopt:{opt case(option)}}variable name case; {opt preserve}, {opt lower}, or {opt upper}{p_end}
 {synopt:{opt clear}}clear data in memory before loading{p_end}
 {synopt:{opt desc:ribe}}list worksheet names and ranges without loading data{p_end}
-{synopt:{opt v:erbose}}display progress information{p_end}
+{synopt:{opt v:erbose}}accepted; Excel import displays no timing details{p_end}
 {synopt:{opt snap:shot}}use {help preserve} to restore data after an error or interruption{p_end}
 {synopt:{opt fast}}skip data recovery after an error or interruption{p_end}
 {synoptline}
+
+{pstd}Import or describe a Parquet file (see {help cimport##parquet:Parquet}):
+
+{p 8 17 2}
+{cmdab:cimport}
+{cmd:parquet}
+[{cmd:using}]
+{it:filename}
+[{cmd:,} {it:parquet_options}]
+
+{p 8 17 2}
+{cmdab:cimport}
+{cmd:parquet}
+{it:columnlist}
+{cmd:using}
+{it:filename}
+[{cmd:,} {it:parquet_options}]
+
+{p 8 17 2}
+{cmdab:cimport}
+{cmd:parquet}
+[{cmd:using}]
+{it:filename}{cmd:,}
+{opt desc:ribe}
+
+{synoptset 32 tabbed}{...}
+{synopthdr:parquet options}
+{synoptline}
+{synopt:{opt clear}}replace data in memory{p_end}
+{synopt:{opt rowr:ange([start][:end])}}row range of data to load{p_end}
+{synopt:{opt favormemory}}accepted for compatibility; has no effect{p_end}
+{synopt:{opt snap:shot}}use {help preserve} to restore data after an error or interruption{p_end}
+{synopt:{opt fast}}skip data recovery after an error or interruption{p_end}
+{synoptline}
+
+{pstd}Import from FRED or Haver Analytics with Stata's own commands (see
+{help cimport##fred:FRED and Haver}):
+
+{p 8 17 2}
+{cmdab:cimport}
+{cmd:fred}|{cmd:haver}|{cmd:haverdirect}
+{it:...}
 
 
 {marker description}{...}
 {title:Description}
 
 {pstd}
-{cmd:cimport} reads delimited text, Excel (.xls and .xlsx), dBase, SAS7BDAT,
-SAS XPORT5/8, SPSS SAV/ZSAV, and ESRI shapefiles into Stata. It uses C readers
-for file parsing. Text longer than 2,045 bytes is stored as {cmd:strL}.
+{cmd:cimport} reads delimited text, Excel (.xls, .xlsx, .xlsm, .xltx), Parquet,
+dBase, SAS7BDAT, SAS XPORT5/8, SPSS SAV/ZSAV, and ESRI shapefiles into Stata.
+As with {cmd:import excel}, the workbook type is taken from the file's content,
+whatever its extension. Text longer than 2,045 bytes is stored as
+{cmd:strL}. {cmd:cimport fred}, {cmd:cimport haver} and {cmd:cimport haverdirect}
+run Stata's {help import fred} and {help import haver}.
 
+{* ctools-credit:begin (generated by scripts/sync_attribution.py; edit config/attribution.json)}{...}
+{pstd}
+See {help cimport##acknowledgments:Acknowledgments} for the authors and
+versions of {cmd:import delimited}, {cmd:import excel}, and
+{cmd:import (other formats)}.
+{* ctools-credit:end}{...}
 
 {marker options}{...}
 {title:Options for delimited text}
+
+{pstd}
+As with {cmd:import delimited} and {cmd:import excel}, a delimited or Excel
+file may be a URL ({cmd:http://}, {cmd:https://} or {cmd:ftp://});
+{cmd:r(filename)} then holds the URL. The other formats take local files only.
+A file name that starts with {cmd:~} names a file in your home directory, as it
+does for Stata's own file commands.
 
 {dlgtab:Main}
 
@@ -134,9 +198,9 @@ comma, then tab, pipe, colon, and semicolon.
 With several characters, each character is a delimiter. The suboption
 {opt collapse} treats consecutive delimiters as one; {opt asstring} treats the
 entire string as one delimiter. These suboptions cannot be combined. For
-example, {cmd:delimiters("::", asstring)} splits at a pair of colons. The
-top-level {opt collapsedelimiters} option is accepted but has no effect; use
-{cmd:delimiters(chars, collapse)} to treat consecutive delimiters as one.
+example, {cmd:delimiters("::", asstring)} splits at a pair of colons.
+{opt collapsedelimiters} is accepted and has no effect; use the {opt collapse}
+suboption instead.
 
 {dlgtab:Variable names}
 
@@ -153,9 +217,10 @@ characters; a header that leaves no valid name gives {cmd:v}{it:#}.
 {phang}
 {opt case(option)} specifies the case of variable names. Delimited import defaults
 to {opt lower}; Excel defaults to {opt preserve}. {opt lower} converts to lowercase.
-{opt upper} converts to uppercase. Both convert Unicode letters, after the
-32-character cut; a converted name longer than 32 characters falls back to
-{cmd:v}{it:#} ({cmd:V}{it:#} under {opt upper}).
+{opt upper} converts to uppercase. Both also convert Unicode letters. Case is
+converted after the name is cut to 32 characters; if the converted name is
+longer than 32 characters, the variable is named {cmd:v}{it:#} ({cmd:V}{it:#}
+with {opt upper}).
 
 {dlgtab:Variable types}
 
@@ -165,24 +230,24 @@ columns. Integer columns retain their inferred byte, int, or long storage. This 
 double but has less precision. Cannot be combined with {opt asdouble}.
 
 {phang}
-{opt asdouble} imports all numeric variables as Stata {help data types:double}
-type, regardless of whether a smaller type would suffice. This retains double precision for fractional values. Cannot be combined with {opt asfloat}.
+{opt asdouble} uses Stata {help data types:double} for noninteger numeric
+columns, as {cmd:import delimited} does. Integer columns retain their inferred
+byte, int, or long storage. Cannot be combined with {opt asfloat}.
 
 {phang}
 {opt numericcols(numlist)} forces the specified columns to be imported as
 numeric. Column numbers are 1-based. Values that cannot be parsed as numbers
-become missing. This overrides automatic type detection for these columns,
-and, as in {cmd:import delimited}, it takes precedence over {opt stringcols()}
-for a column named in both. A column holding text only is stored as
-{cmd:import delimited} stores it, by its string width (1 {cmd:byte}, 2
-{cmd:int}, 3 {cmd:long}, 4 {cmd:float}, 5 {cmd:double}, wider {cmd:byte}); a
-column with numbers takes the type its numbers need.
+become missing. As in {cmd:import delimited}, {opt numericcols()} takes
+precedence over {opt stringcols()} for a column named in both, and a column
+that holds only text gets a type set by its string width: {cmd:byte} for width
+1, {cmd:int} for 2, {cmd:long} for 3, {cmd:float} for 4, {cmd:double} for 5,
+and {cmd:byte} for anything wider. A column with numbers gets the type its
+numbers need.
 
 {phang}
 {opt stringcols(numlist)} forces the specified columns to be imported as
 string, even if they contain only numeric values. Column numbers are 1-based.
-Use {cmd:stringcols(_all)} for all columns. This overrides automatic type
-detection for these columns.
+Use {cmd:stringcols(_all)} for all columns.
 
 {phang}
 {opt favorstrfixed} uses fixed-width strings whenever the longest value fits
@@ -205,20 +270,26 @@ opens it, so {cmd: "x"} after a delimiter and a space is read as typed.
 Under {cmd:bindquotes(strict)}, a CRLF line ending inside quotes is kept as CR.
 
 {pmore}
-{cmd:NaN} and {cmd:Infinity}, in that case and with an optional sign, are
-numeric missing values, and {cmd:d} or {cmd:D} is accepted as the exponent
-marker ({cmd:1d3} is 1000), as in {cmd:import delimited}; {cmd:nan} and
-{cmd:NA} are text. Numeric display formats are selected using the same sampled
-lines as {cmd:import delimited}: the first 513 lines, blocks of 512 lines
-beginning at lines 1,026, 2,050, 4,098, and so on, and the final incomplete
-block. The format corresponds to the numeric storage type required by the
-sampled values. Rows of any width are read; more columns than {cmd:maxvar}
-allows fail with error 900, as in {cmd:import delimited}.
+{cmd:NaN} and {cmd:Infinity}, with that capitalization and an optional sign,
+are read as numeric missing values, and {cmd:d} or {cmd:D} is accepted as the
+exponent marker ({cmd:1d3} is 1000), as in {cmd:import delimited}; {cmd:nan}
+and {cmd:NA} are read as text. Display formats are set from the storage types
+needed by a sample of lines, the same sample {cmd:import delimited} uses: the
+first 513 lines, blocks of 512 lines beginning at lines 1,026, 2,050, 4,098,
+and so on, and the final incomplete block. With a file that has more columns
+than {cmd:maxvar} allows, {cmd:cimport} exits with error 900, as in
+{cmd:import delimited}.
 
 {phang}
-{opt encoding(encoding)} overrides automatic encoding detection. Supported encodings include UTF-8,
-UTF-16LE/BE, UTF-32LE/BE, ASCII, Latin-1/9, Windows code pages and Mac Roman.
-{opt charset()} is an alias for {opt encoding()}.
+{opt encoding(encoding)} overrides automatic encoding detection. As in
+{cmd:import delimited}, it accepts Java charset names and aliases, in any case:
+{cmd:latin1}, {cmd:cyrillic}, {cmd:windows-1251}, {cmd:cp1252}, {cmd:KOI8-U},
+{cmd:x-MacCyrillic}, {cmd:IBM037}, {cmd:windows-31j}, {cmd:Shift_JIS},
+{cmd:GB18030}, {cmd:UTF-16} and so on. A byte that a single-byte charset does
+not map is dropped, as in {cmd:import delimited}. On Windows, {cmd:cimport}
+uses native import for recognized charsets without an exact converter,
+including {cmd:Big5-HKSCS}, {cmd:x-EUC-TW}, {cmd:x-ISCII91} and
+{cmd:ISO-2022-JP-2}. Unknown charset names still return error 198.
 
 {phang}
 {opt rowrange([start][:end])} specifies a range of rows to import. As in
@@ -231,15 +302,24 @@ or a lone CR. Use
 {phang}
 {opt colrange([start][:end])} specifies a range of columns to import.
 Use {opt colrange(2:5)} to import columns 2-5, or {opt colrange(3:)}
-to import from column 3 to the last column. As in {cmd:import delimited}, the
-other columns play no part: the header is detected, generated names are
-numbered, and {opt numericcols()} and {opt stringcols()} count columns within
-the range.
+to import from column 3 to the last column. As in {cmd:import delimited},
+columns outside the range are ignored: the header is detected and generated
+names are numbered within the range, and {opt numericcols()} and
+{opt stringcols()} count columns within the range.
 
 {phang}
-{opt emptylines(option)} specifies how empty lines in the file are handled.
-{opt skip} (the default) ignores empty lines. {opt fill} includes empty
-lines as observations with all missing values.
+{opt emptylines(option)} specifies how empty lines in the file are handled:
+{opt skip} (the default) ignores them, and {opt include} imports each one as an
+observation with all values missing. As in {cmd:import delimited},
+{opt include} acts as {opt skip} under {help version} 16 or earlier.
+
+{pstd}
+Automatic delimiter and header detection can differ from {cmd:import delimited}
+when a file mixes several potential separators or has only reserved words in its
+first row. Specify {opt delimiters()} and {opt varnames()} for an unambiguous
+interpretation. Malformed UTF-16 surrogate sequences are rejected with r(459)
+before the data in memory change; native Stata may consume the following
+delimiter in such files.
 
 {dlgtab:Number formats}
 
@@ -261,9 +341,10 @@ Use {opt parselocale()} for delimited text; {opt locale()} is not accepted.
 
 {phang}
 {opt maxquotedrows(#)} limits the number of file lines that one quoted field
-may span with {cmd:bindquotes(strict)}. It accepts a nonnegative integer or
-{cmd:unlimited}. The default is 20; zero and {cmd:unlimited} remove the limit.
-Exceeding the limit returns error 5101.
+may span with {cmd:bindquotes(strict)}. It accepts an integer or
+{cmd:unlimited}. The default is 20; zero, a negative number and {cmd:unlimited}
+remove the limit, as in {cmd:import delimited}.
+When a field exceeds the limit, {cmd:cimport} exits with error 5101.
 
 {dlgtab:Data recovery}
 
@@ -282,15 +363,33 @@ otherwise clear the dataset before reading the input.
 {opt fast} skips recovery and reduces memory use. An error or interruption can
 leave an empty or incomplete import. It cannot be combined with {opt snapshot}.
 
+{dlgtab:Speed}
+
+{phang}
+{opt tempdta} speeds up files whose strL text outweighs their other data, such
+as job postings with long descriptions. The imported data are written to a
+temporary .dta file in {cmd:c(tmpdir)}, about the size of the imported data,
+which is loaded with {help use} and then erased. Because the file may be
+written to disk, the option is off by default; repeated imports of large files
+add writes to the drive holding {cmd:c(tmpdir)}. Without the option, strL
+values are passed to Stata in memory on Stata 16 or later; Stata 14 and 15, and
+input that {cmd:cimport} has to rewrite (re-encoded text, for example), use a
+short-lived temporary file. The result, including {cmd:c(filename)},
+{cmd:c(filedate)} and {cmd:c(changed)}, is the same as without the option. The
+option is ignored when the file has no strL column, when the other variables
+outweigh the strL text, when a column is named {cmd:_all} or {cmd:_skip}, and
+when {opt clear} is not specified and the empty dataset in memory has value
+labels, a data label or characteristics.
+
 
 {dlgtab:Reporting}
 
 {phang}
-{opt verbose} displays detailed progress information.
+{opt verbose} displays a timing breakdown after the import.
 
 {phang}
-{opt threads(#)} sets the maximum number of threads, from 1 to 256.
-The default follows the {help ctools##threads:ctools thread setting}.
+{opt threads(#)} sets the maximum number of threads (1–256).
+{cmd:threads(0)}, the default, uses the {help ctools##threads:ctools setting}.
 
 
 {marker exceloptions}{...}
@@ -319,9 +418,12 @@ labels; a numeric header cell's label is its {cmd:%18.0g} text.
 change variable-name case, including Unicode letters.
 
 {phang}
-{opt allstring} imports every column as text. {cmd:allstring(%12.2f)}, for
-example, specifies how numeric cells are converted to strings. Otherwise a
-number in a text column reads as its {cmd:%18.0g} text, as in {cmd:import excel}.
+{opt allstring} imports every column as text ({cmd:all} is enough, as in
+{cmd:import excel}). {cmd:allstring(%12.2f)}, for example, converts numeric
+cells to strings with that format. As in {cmd:import excel}, the format is used
+only when the option name is spelled out in full: {cmd:all(%12.2f)} applies
+neither the format nor {opt allstring}. Without a format, a number in a text
+column is converted with {cmd:%18.0g}, as in {cmd:import excel}.
 
 {phang}
 An Excel column list selects and names columns, for example
@@ -335,9 +437,88 @@ and non-worksheet tabs have no reported range.
 
 {phang}
 {opt clear}, {opt snapshot}, and {opt fast} have the meanings given above.
-{opt verbose} is accepted. Excel {opt locale()} and {opt detail} are accepted
-for compatibility and do not change the import. Excel import does not accept
-{opt threads()}; it uses the {help ctools##threads:ctools thread setting}.
+{opt verbose} is accepted and has no effect. {opt locale()} is accepted and has
+no effect; text is read as Unicode, using the workbook's code page for .xls
+files. {opt detail} is accepted and has no effect; the {cmd:r(N)} and
+{cmd:r(k)} it adds to {cmd:import excel}'s results are always returned.
+{opt threads()} is not allowed; Excel import uses the
+{help ctools##threads:ctools thread setting}.
+
+{marker parquet}{...}
+{title:Parquet}
+
+{pstd}
+{cmd:cimport parquet} reads Apache Parquet files without Java or the Arrow
+library. It has the syntax, messages, and stored results of StataNow's
+{cmd:import parquet} and creates the same variables.
+{it:filename} without an extension means {it:filename}{cmd:.parquet}; it may
+not be a URL.
+
+{pstd}
+{it:columnlist} names the columns to import, exactly as they are named in the
+file; an unknown name is noted and skipped, and a name given twice is read
+once. Without {opt clear}, the command exits with an error if the data in
+memory have changed since they were last saved. {opt describe} lists the
+columns and their types and stores the numbers of rows and columns; like
+{cmd:import parquet}, it reads the data and reports -1 rows for a file whose
+data cannot be read.
+
+{pstd}
+{opt rowrange(start:end)} loads rows {it:start} to {it:end}. {it:start} may be
+{cmd:f} (the first row) and {it:end} may be {cmd:l} (the last row) or omitted;
+a negative number counts from the end, so {cmd:rowrange(-10)} loads the last
+10 rows.
+
+{pstd}
+Column types are converted as {cmd:import parquet} converts them:
+
+{p2colset 9 40 42 2}{...}
+{p2col:Parquet type}Stata variable{p_end}
+{p2line}
+{p2col:boolean}{cmd:byte} 0/1{p_end}
+{p2col:int8, uint8}{cmd:byte}, or {cmd:int} when a value in the row range exceeds 100{p_end}
+{p2col:int16, uint16}{cmd:int}, or {cmd:long} past 32,740{p_end}
+{p2col:int32, uint32}{cmd:long}, or {cmd:double} past 2,147,483,620{p_end}
+{p2col:int64, uint64}{cmd:long}; when a value in the row range lies outside
+{cmd:long}'s range, {cmd:str16} holding each value's 64 bits in lowercase
+hexadecimal{p_end}
+{p2col:float, float16}{cmd:float}, or {cmd:double} past {cmd:c(maxfloat)}{p_end}
+{p2col:double}{cmd:double}{p_end}
+{p2col:date}{cmd:long}, {cmd:%td}{p_end}
+{p2col:time}{cmd:double}, milliseconds since midnight (finer units truncated){p_end}
+{p2col:timestamp, INT96}{cmd:double}, {cmd:%tc}, milliseconds (finer units
+truncated; UTC adjustment is ignored){p_end}
+{p2col:decimal}{cmd:str}{it:#} text, {it:#} the precision plus 2{p_end}
+{p2col:string, JSON}{cmd:str}{it:#}, {it:#} the longest value in the file
+(in bytes), or {cmd:strL} past 2,045{p_end}
+{p2col:binary, enum, BSON, fixed-length}{cmd:strL}{p_end}
+{p2col:Arrow dictionary}{cmd:byte}, {cmd:int} or {cmd:long} codes 0, 1, ...,
+labeled with the dictionary's entries{p_end}
+{p2line}
+
+{pstd}
+A value a type cannot hold is missing. Null values are missing ({cmd:.} or
+empty text). Nested columns (structs, lists, maps, repeated fields), null-type
+columns and Arrow durations are skipped with a note. Column names become valid
+Stata names: characters other than letters, digits and underscores are
+removed, leading digits are dropped and names are cut to 32 characters; an
+empty name becomes {cmd:v}{it:#}, {it:#} the column's position counting from
+0, and if two names would be the same, every variable is named that way. A
+variable whose name differs from its column is labeled with the column's
+name.
+
+{pstd}
+Data page versions 1 and 2 and the PLAIN, dictionary, RLE, BIT_PACKED,
+DELTA_BINARY_PACKED, DELTA_LENGTH_BYTE_ARRAY, DELTA_BYTE_ARRAY and
+BYTE_STREAM_SPLIT encodings are read, uncompressed or compressed with Snappy,
+Gzip, Brotli, Zstandard, LZ4 or LZ4_RAW. Like {cmd:import parquet},
+{cmd:cimport parquet} cannot read LZO. {opt favormemory} has no effect; only
+the selected columns are read.
+
+{pstd}
+By default, an import that fails restores the data in memory; {opt fast}
+skips that copy, and {opt snapshot} makes it with {help preserve}.
+
 
 {marker formats}{...}
 {title:Other file formats}
@@ -358,10 +539,16 @@ The following formats and options are available:
 {synopt:{cmd:shp}}.shp geometry files{p_end}
 
 {pstd}
-{cmd:sas} and {cmd:spss} also accept a variable list before {cmd:using} and
-{cmd:if}/{cmd:in} selectors evaluated on the imported data. Other formats
-in this table import the whole file. Variable-name case defaults to
-{cmd:preserve}, except XPORT5, which uses lowercase names.
+{cmd:sas} and {cmd:spss} also accept a list of variable names and
+{cmd:if} and {cmd:in} before {cmd:using}. As in {cmd:import sas} and
+{cmd:import spss}, the names are case sensitive, a hyphen separates names as a
+space does ({cmd:a-b} means {cmd:a} and {cmd:b}), and names not in the file
+are ignored; if no name matches, the import exits with error 111 ("no matching
+names found in data"). The variables and the {cmd:in} range are selected while
+the file is read, so only the selection is held in memory; {cmd:if} is applied
+afterward to the selected variables. The other formats in this table import
+the whole file. Variable names keep their case by default
+({cmd:case(preserve)}), except in XPORT5, which uses lowercase names.
 
 {pstd}
 {opt bcat(filename)} supplies a SAS7BCAT catalog containing value labels.
@@ -385,6 +572,17 @@ Shapefile import reads geometry into {cmd:_ID}, {cmd:_X}, {cmd:_Y},
 {cmd:rec_header}, and, for shapes that use them, {cmd:_Z} and {cmd:_M}.
 The dataset retains shape metadata needed by {help cexport}. Import associated
 dBase attributes separately with {cmd:cimport dbase}.
+
+{marker fred}{...}
+{title:FRED and Haver}
+
+{pstd}
+{cmd:cimport fred}, {cmd:cimport haver} and {cmd:cimport haverdirect} (and
+their abbreviations) pass their arguments to Stata's {help import fred},
+{help import haver} and {help import haverdirect}, so the results, messages,
+stored results and the data left in memory after an error are those of
+Stata's commands. Options {opt snapshot} and {opt fast} do not apply.
+
 
 {marker remarks}{...}
 {title:Excel values and dates}
@@ -416,14 +614,27 @@ the workbook; the importer does not recalculate formulas. Unicode text and
 cell text longer than 32,766 bytes are retained. A cell value that is not a
 number reads as 0, and one that begins with a number as that number, as in
 {cmd:import excel}. Values cached inside a chart embedded in an .xls worksheet
-are not read as cells.
+are not read as cells. In .xlsx files, a carriage return, or a carriage return
+followed by a line feed, is read as a line feed, as in {cmd:import excel}; a
+carriage return written as {cmd:_x000D_} or {cmd:&#13;} is kept.
 
 {pstd}
-An .xlsx file contains compressed files. Before extracting each one,
-{cmd:cimport} checks its reported size. An impossible reported size causes
-error 603, as in {cmd:import excel}. A file larger than half of physical
-memory, or than {cmd:c(max_memory)} when that is set, causes error 909. In
-either case, the data in memory are kept.
+As in {cmd:import excel}, {cmd:cimport} exits with error 603 when a
+compressed part of an .xlsx file reports an impossible size. When a part is
+larger than half of physical memory, or than {cmd:c(max_memory)} when that is
+set, it exits with error 909. In either case, the data in memory are kept.
+
+
+{pstd}
+If a recognized Java encoding has no exact converter on the current
+platform, {cmd:cimport delimited} delegates to {cmd:import delimited}
+before changing the data. This includes Windows {cmd:Big5-HKSCS},
+{cmd:x-EUC-TW}, {cmd:x-ISCII91} and {cmd:ISO-2022-JP-2}. The fallback
+retains native import options and returned metadata; it uses native speed.
+Unknown encoding names and malformed-input errors are not retried.
+Compiled platform converters can still replace invalid multibyte sequences
+where native import drops them; converter availability and malformed-input
+handling are separate compatibility questions.
 
 
 {marker examples}{...}
@@ -445,7 +656,7 @@ either case, the data in memory are kept.
 {pstd}Import only columns 1-3:{p_end}
 {phang2}{cmd:. cimport delimited using auto.csv, clear colrange(1:3)}{p_end}
 
-{pstd}Force all numerics to double precision:{p_end}
+{pstd}Import noninteger numeric columns as doubles:{p_end}
 {phang2}{cmd:. cimport delimited using auto.csv, clear asdouble}{p_end}
 
 {pstd}Import column 1 as a string:{p_end}
@@ -461,6 +672,11 @@ either case, the data in memory are kept.
 
 {pstd}{ul:Excel import examples}
 
+{pstd}Setup: a workbook with two sheets, made with Stata's {cmd:export excel}:{p_end}
+{phang2}{cmd:. sysuse auto, clear}{p_end}
+{phang2}{cmd:. export excel using mydata.xlsx, firstrow(variables) replace}{p_end}
+{phang2}{cmd:. export excel make price using mydata.xlsx, sheet("Sheet2") sheetmodify}{p_end}
+
 {pstd}Import an Excel file:{p_end}
 {phang2}{cmd:. cimport excel using mydata.xlsx, clear}{p_end}
 
@@ -472,6 +688,18 @@ either case, the data in memory are kept.
 
 {pstd}Import all columns as string:{p_end}
 {phang2}{cmd:. cimport excel using mydata.xlsx, clear allstring}{p_end}
+
+{pstd}{ul:Parquet import examples}
+
+{pstd}Setup: write the auto data as a Parquet file:{p_end}
+{phang2}{cmd:. sysuse auto, clear}{p_end}
+{phang2}{cmd:. cexport parquet using auto, replace}{p_end}
+
+{pstd}Describe the columns of a Parquet file:{p_end}
+{phang2}{cmd:. cimport parquet using auto, describe}{p_end}
+
+{pstd}Import rows 64 through 74 of columns make and price:{p_end}
+{phang2}{cmd:. cimport parquet make price using auto, rowrange(64:74) clear}{p_end}
 
 
 {marker results}{...}
@@ -498,6 +726,12 @@ Excel and the other file formats return {cmd:r(N)}, {cmd:r(k)}, {cmd:r(width)}
 {cmd:r(filename)}. They do not return {cmd:r(time)}.
 
 {pstd}
+{cmd:cimport parquet} returns {cmd:r(N)} and {cmd:r(k)}, and
+{cmd:cimport parquet, describe} returns {cmd:r(N_rows)} and
+{cmd:r(n_columns)}, as {cmd:import parquet} does. {cmd:cimport fred} and
+{cmd:cimport haver} return what Stata's commands return.
+
+{pstd}
 {cmd:cimport excel, describe} returns {cmd:r(N_worksheet)} and the macros
 {cmd:r(worksheet_1)}, {cmd:r(range_1)}, and corresponding names and ranges for
 subsequent tabs. XPORT5 {opt describe} returns {cmd:r(N)}, {cmd:r(k)}, and
@@ -511,11 +745,65 @@ Michael Droste{break}
 {browse "https://github.com/mdroste/stata-ctools":github.com/mdroste/stata-ctools}
 
 
+{* ctools-attribution:begin (generated by scripts/sync_attribution.py; edit config/attribution.json)}{...}
+{marker acknowledgments}{...}
+{title:Acknowledgments}
+
+{pstd}
+{cmd:cimport} reimplements Stata's official {cmd:import} commands:
+{cmd:import delimited}, {cmd:import excel}, {cmd:import parquet},
+{cmd:import dbase}, {cmd:import sas}, {cmd:import spss},
+{cmd:import sasxport5}, {cmd:import sasxport8}, and {cmd:import shp}.
+
+{pstd}
+{cmd:cimport} is pinned to these versions:
+
+{p2colset 9 27 29 2}{...}
+{p2col:Command}{cmd:import delimited} (official Stata){p_end}
+{p2col:Authors}StataCorp LLC{p_end}
+{p2col:Version}{cmd:import_delimited.ado} 1.3.5{p_end}
+{p2col:Date}April 18, 2022{p_end}
+{p2col:Header line}{cmd:*! version 1.3.5  18apr2022}{p_end}
+{p2col:Shipped with}StataNow 19.5 (revision 14 Oct 2026){p_end}
+{p2colreset}{...}
+
+{p2colset 9 27 29 2}{...}
+{p2col:Command}{cmd:import excel} (official Stata){p_end}
+{p2col:Authors}StataCorp LLC{p_end}
+{p2col:Version}{cmd:import_excel.ado} 1.0.15{p_end}
+{p2col:Date}September 20, 2019{p_end}
+{p2col:Header line}{cmd:*! version 1.0.15  20sep2019}{p_end}
+{p2col:Shipped with}StataNow 19.5 (revision 14 Oct 2026){p_end}
+{p2colreset}{...}
+
+{p2colset 9 27 29 2}{...}
+{p2col:Commands}Other official {cmd:import} commands{p_end}
+{p2col:Authors}StataCorp LLC{p_end}
+{p2col:Versions}import.ado 1.1.5 (14oct2025); import_parquet.ado 1.0.0
+(14oct2025); import_dbase.ado 1.0.7 (01sep2019); import_sas.ado 1.0.5
+(01sep2019); import_spss.ado 1.0.4 (01sep2019); import_sasxport8.ado 1.0.4
+(01sep2019); import_shp.ado 1.0.8 (01jan2019){p_end}
+{p2col:Shipped with}StataNow 19.5 (revision 14 Oct 2026){p_end}
+{p2colreset}{...}
+
+{pstd}
+{cmd:cimport} follows these commands as they behave in this Stata release.
+{help ctools##acknowledgments:help ctools} lists the pinned versions of all
+ctools commands.
+
+{pstd}
+Please report bugs and questions about {cmd:cimport} at
+{browse "https://github.com/mdroste/stata-ctools/issues":github.com/mdroste/stata-ctools/issues}.
+StataCorp does not support {cmd:cimport}. Undocumented differences between
+{cmd:cimport} and the original commands are bugs in {cmd:cimport}.
+{* ctools-attribution:end}{...}
+
+
 {title:Also see}
 
 {psee}
-Manual: {bf:[D] import delimited}, {bf:[D] import excel}
+Manual: {bf:[D] import delimited}, {bf:[D] import excel}, {bf:[D] import parquet}
 
 {psee}
-Online: {help import delimited}, {help import excel}, {help insheet}, {help cexport}, {help ctools}
+Online: {help import delimited}, {help import excel}, {help import parquet}, {help insheet}, {help cexport}, {help ctools}
 {p_end}

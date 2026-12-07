@@ -85,6 +85,7 @@ p invcise module to compute standard errors using the inverse confidence interva
 p invdesc module to change variable attributes using a describe or descsave resultsset
 p invgammafit module to fit a two-parameter inverse gamma distribution
 p invgaussfit module to fit a two-parameter inverse Gaussian distribution
+p invmodel module to solve deterministic and stochastic inventory models for single items or for every item, firm or country in a dataset
 p iop module to to compute different measures of inequality of opportunity for dichotomous, ordered and continuous outcome variables
 p iot module to estimate Leontief Input-Output Table
 p iota module to compute the iota coefficient of interrater agreement for interval or nominal multivariate observations

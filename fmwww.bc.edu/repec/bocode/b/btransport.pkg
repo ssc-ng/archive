@@ -1,0 +1,30 @@
+d 'BTRANSPORT': module to combining a survey with census data when a discrete variable is observed only in the survey
+d
+d      btransport combines a small survey that records a discrete
+d variable discvar (for example, an ability class) with a large   
+d census or administrative source that records the outcome but not
+d discvar. Within each cell observed in both sources, bounded	
+d transport allows the distribution of discvar at each rank of the
+d outcome distribution to differ between the census and the   
+d survey by at most delta in total variation. At delta = 0 the
+d survey's information carries over exactly; as delta grows, the   
+d identified set widens until it reaches the Cross-Manski bounds.
+d The share of each class within each cell is carried over   
+d exactly. 
+d
+d KW: data combination
+d KW: partial identification
+d KW: sensitivity analysis
+d KW: breakdown values
+d KW: linear programming
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261206
+d
+d Author: Fernando Borraz,  Universidad de la República
+d Support: email fernando.borraz@@cienciassociales.edu.uy
+d
+f btransport.ado
+f btransport.sthlp
+f btransport_example.do

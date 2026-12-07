@@ -1,0 +1,41 @@
+d 'ORGOAL': module to solve preemptive and weighted goal programming problems step by step
+d
+d  orgoal solves goal programming problems. Each goal is converted
+d into an equation with under- and over-achievement deviational
+d variables, and the user chooses which deviations are penalised;
+d hard (system) constraints are kept as they are. The preemptive
+d (lexicographic) method solves one linear programme per priority
+d level, holding the achievement of higher levels fixed, and the
+d weighted (Archimedean) method minimises the weighted sum of
+d penalised deviations. Deviations can be normalised as percentages
+d of their targets so that goals in different units can be weighted
+d against each other, and decision variables may be restricted to
+d integer or binary values, in which case each stage is solved by
+d branch and bound. Each stage is displayed with its objective,
+d solution and achievement level, optionally with the simplex
+d tableaux, followed by a goal-attainment table, the achievement
+d vector and the slack of each hard constraint. A graphical
+d solution is available for two-variable problems. Goals may be
+d supplied as matrices or as observations in the dataset, and the
+d goal table can be saved to a dataset. 
+d
+d KW: goal programming
+d KW: multi-objective optimisation
+d KW: preemptive goal programming
+d KW: lexicographic goal programming
+d KW: weighted goal programming
+d KW: deviational variables
+d KW: linear programming
+d KW: operations research
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261206
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orgoal.ado
+f orgoal.sthlp
+f orgoal_examples.do
+f orgoal_cert.do

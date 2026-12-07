@@ -1,0 +1,43 @@
+d 'ORGAME': module to solve two-player matrix games (saddle points, dominance, mixed strategies and Nash equilibria) step by step
+d
+d  orgame solves two-person games in normal (matrix) form and
+d displays each stage of the solution. For zero-sum games it
+d applies the maximin-minimax test for saddle points, removes
+d dominated strategies one at a time, uses the algebraic method for
+d 2 x 2 games, and solves any m x n game exactly by linear
+d programming, with the column player's problem as the primal and
+d the row player's optimal mixed strategy read from the dual
+d values; the simplex tableaux can be displayed, and the graphical
+d method is available for 2 x n and m x 2 games. For bimatrix
+d (non-zero-sum) games it reports best responses and pure-strategy
+d Nash equilibria, performs iterated elimination of dominated
+d strategies, and finds mixed-strategy equilibria by support
+d enumeration or, for large games, by the Lemke-Howson algorithm
+d with a lexicographic ratio test. Every reported equilibrium is
+d verified, payoffs may be supplied as matrices or as variables in
+d the dataset (read directly into Mata), and results can be saved
+d to a dataset. 
+d
+d KW: game theory
+d KW: zero-sum games
+d KW: bimatrix games
+d KW: Nash equilibrium
+d KW: mixed strategies
+d KW: saddle point
+d KW: dominance
+d KW: Lemke-Howson
+d KW: support enumeration
+d KW: linear programming
+d KW: operations research
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261206
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orgame.ado
+f orgame.sthlp
+f orgame_cert.do
+f orgame_examples.do

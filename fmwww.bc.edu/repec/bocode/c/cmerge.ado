@@ -1,9 +1,16 @@
-*! version 1.2.4 20261103 github.com/mdroste/stata-ctools
+*! version 1.5.3 20261203 github.com/mdroste/stata-ctools
+*! original: Stata's merge (merge.ado 3.2.13, September 12, 2023)
+*! original: see help cmerge for details
 
 * Mata helpers for optimized operations
 capture mata: mata drop _cmerge_shared_flags()
 capture mata: mata drop _cmerge_chars_record()
+capture mata: mata drop _cmerge_char_add()
 capture mata: mata drop _cmerge_chars_restore()
+capture mata: mata drop _cmerge_any_alias()
+capture mata: mata drop _cmerge_notes_append()
+capture mata: mata drop _cmerge_dta_meta_save()
+capture mata: mata drop _cmerge_dta_meta_restore()
 mata:
 void _cmerge_shared_flags(string rowvector keepusing, string rowvector master_vars)
 {
@@ -46,6 +53,11 @@ void _cmerge_chars_record(string scalar ev, string scalar p)
 
 /* Put back the characteristics _cmerge_chars_record kept: drop the ones added
    since and rewrite the ones whose values changed */
+void _cmerge_char_add(string scalar v, string scalar name, string scalar value)
+{
+    if (st_global(v+"["+name+"]")=="") st_global(v+"["+name+"]",value)
+}
+
 void _cmerge_chars_restore(string scalar ev, string scalar p)
 {
     string rowvector old
@@ -65,9 +77,134 @@ void _cmerge_chars_restore(string scalar ev, string scalar p)
         }
     }
 }
+
+/* Append the using notes of shared variable v, kept in locals <prefix>1 ..
+   <prefix>n, as merge does: a note whose text the master's own notes of v
+   already hold is left out (repeats among the using notes are kept) */
+void _cmerge_notes_append(string scalar v, string scalar prefix, real scalar n)
+{
+    real scalar n0, k, j, h
+    string colvector have
+    string scalar note
+
+    n0 = strtoreal(st_global(v + "[note0]"))
+    if (n0 >= . | n0 < 0 | n0 != trunc(n0)) n0 = 0
+    have = J(n0, 1, "")
+    for (h = 1; h <= n0; h++) have[h] = st_global(v + "[note" + strofreal(h) + "]")
+    k = n0
+    for (j = 1; j <= n; j++) {
+        note = st_local(prefix + strofreal(j))
+        if (anyof(have, note)) continue
+        k++
+        st_global(v + "[note" + strofreal(k) + "]", note)
+    }
+    if (k != n0) st_global(v + "[note0]", strofreal(k))
+}
+
+/* 1 in local __cm_alias when a variable is a frame alias (Stata 18), which a
+   .dta cannot hold */
+void _cmerge_any_alias()
+{
+    real scalar j, any
+
+    any = 0
+    for (j = 1; j <= st_nvar() & !any; j++) any = st_isalias(st_varname(j))
+    st_local("__cm_alias", strofreal(any))
+}
+
+/* Option tempdta: what use replaces besides the data. The display formats,
+   variable labels, value-label names, characteristics (notes included) and
+   value-label definitions of the dataset in memory, kept in externals for
+   _cmerge_dta_meta_restore */
+void _cmerge_dta_meta_save()
+{
+    real scalar k, j, i
+    string matrix V, C
+    string colvector cn, labs, text
+    string scalar owner
+    real colvector values
+    transmorphic A
+    pointer() scalar p
+
+    k = st_nvar()
+    V = J(k, 4, "")
+    for (j = 1; j <= k; j++) {
+        V[j, 1] = st_varname(j)
+        V[j, 2] = st_varformat(j)
+        V[j, 3] = st_varlabel(j)
+        V[j, 4] = st_varvaluelabel(j)
+    }
+    C = J(0, 3, "")
+    for (j = 0; j <= k; j++) {
+        owner = j ? V[j, 1] : "_dta"
+        cn = st_dir("char", owner, "*")
+        for (i = 1; i <= rows(cn); i++) {
+            C = C \ (owner, cn[i], st_global(owner + "[" + cn[i] + "]"))
+        }
+    }
+    stata("quietly label dir")
+    labs = tokens(st_global("r(names)"))'
+    A = asarray_create()
+    for (i = 1; i <= rows(labs); i++) {
+        st_vlload(labs[i], values, text)
+        asarray(A, labs[i], (strofreal(values, "%21.0g"), text))
+    }
+    rmexternal("__cmerge_meta_V")
+    rmexternal("__cmerge_meta_C")
+    rmexternal("__cmerge_meta_L")
+    rmexternal("__cmerge_meta_A")
+    p = crexternal("__cmerge_meta_V")
+    *p = V
+    p = crexternal("__cmerge_meta_C")
+    *p = C
+    p = crexternal("__cmerge_meta_L")
+    *p = labs
+    p = crexternal("__cmerge_meta_A")
+    *p = A
+}
+
+/* Put back what _cmerge_dta_meta_save kept, after use loaded the merged data
+   (the same variables, in the same order) */
+void _cmerge_dta_meta_restore()
+{
+    real scalar j, i
+    string matrix V, C, M
+    string colvector labs
+    transmorphic A
+
+    V = *findexternal("__cmerge_meta_V")
+    C = *findexternal("__cmerge_meta_C")
+    labs = *findexternal("__cmerge_meta_L")
+    A = *findexternal("__cmerge_meta_A")
+    if (rows(V) != st_nvar()) _error(3200, "cmerge: the merged data do not match")
+    for (i = 1; i <= rows(labs); i++) {
+        M = asarray(A, labs[i])
+        if (rows(M)) _cmerge_labels_define(labs[i], strtoreal(M[., 1]), M[., 2])
+    }
+    for (j = 1; j <= rows(V); j++) {
+        if (st_varname(j) != V[j, 1]) _error(3200, "cmerge: the merged data do not match")
+        st_varformat(j, V[j, 2])
+        st_varlabel(j, V[j, 3])
+        if (V[j, 4] != "") st_varvaluelabel(j, V[j, 4])
+    }
+    for (i = 1; i <= rows(C); i++) st_global(C[i, 1] + "[" + C[i, 2] + "]", C[i, 3])
+    rmexternal("__cmerge_meta_V")
+    rmexternal("__cmerge_meta_C")
+    rmexternal("__cmerge_meta_L")
+    rmexternal("__cmerge_meta_A")
+}
 end
 
 program define cmerge, rclass
+    * The pre-11 syntax (merge [varlist] using f1 [f2 ...], unique ...) has no
+    * match type: merge hands it to merge_10, its own implementation of that
+    * syntax, and so does cmerge, through merge, unchanged.
+    gettoken __cm_mtype : 0, parse(" ,")
+    if !strpos(`"`__cm_mtype'"', ":") & `"`__cm_mtype'"' != "" {
+        version `=_caller()': merge `0'
+        return add
+        exit
+    }
     * merge's behavior depends on the caller's version (strL fallback below)
     global CTOOLS_cmerge_caller = _caller()
     global CTOOLS_cmerge_assert_failed
@@ -179,6 +316,7 @@ program define _cmerge_record
         local ++i
         global CTOOLS_cmu_sv`i' `v'
         global CTOOLS_cmu_sl`i' : value label `v'
+        mata: st_global("CTOOLS_cmu_svl`i'", st_varlabel(st_local("v")))
         mata: _cmerge_chars_record("`v'", "CTOOLS_cmu_c`i'_")
     }
     global CTOOLS_cmu_ns = `i'
@@ -239,6 +377,7 @@ program define _cmerge_rollback
             if "`: value label `v''" != "${CTOOLS_cmu_sl`i'}" {
                 label values `v' ${CTOOLS_cmu_sl`i'}
             }
+            mata: st_varlabel(st_local("v"), st_global("CTOOLS_cmu_svl`i'"))
             mata: _cmerge_chars_restore("`v'", "CTOOLS_cmu_c`i'_")
         }
         mata: _cmerge_chars_restore("_dta", "CTOOLS_cmu_d_")
@@ -278,6 +417,7 @@ program define _cmerge_impl, rclass
 
     * Parse merge type and key variables
     gettoken merge_type 0 : 0, parse(" ")
+    local __cm_orig_type "`merge_type'"
     * merge's spellings with n for m
     if "`merge_type'" == "1:n" local merge_type "1:m"
     else if "`merge_type'" == "n:1" local merge_type "m:1"
@@ -298,9 +438,18 @@ program define _cmerge_impl, rclass
         local merge_code = 3
     }
     else {
-        di as error "cmerge: invalid merge type `merge_type'"
-        di as error "Must be one of: 1:1, m:1, 1:m, m:m"
-        exit 111
+        * merge's message and return code
+        di as smcl as error "{bf:merge `merge_type'}:  invalid merge type"
+        di as smcl as error "{p 4 4 2}"
+        if "`merge_type'" == "_n" {
+            di as smcl as error "for a sequential merge,specify {bf:1:1 _n}"
+        }
+        else {
+            di as smcl as error "merge types are {bf:1:1}, {bf:1:m},"
+            di as smcl as error "{bf:m:1}, or {bf:m:m}"
+        }
+        di as smcl as error "{p_end}"
+        exit 198
     }
 
     * Check for _n merge (merge by observation number)
@@ -309,7 +458,15 @@ program define _cmerge_impl, rclass
     if "`first_token'" == "_n" {
         * Validate: _n only valid with 1:1 merge
         if "`merge_type'" != "1:1" {
-            di as error "cmerge: _n may only be used with 1:1 merge"
+            * merge's message
+            local __cm_orig = cond("`__cm_orig_type'" != "", "`__cm_orig_type'", "`merge_type'")
+            di as smcl as err "{bf:`__cm_orig' _n} invalid"
+            di as smcl as err "{p 4 4 2}"
+            di as smcl as err ///
+            "the syntax for a sequential merge is {bf: merge 1:1 _n} ...{break}"
+            di as smcl as err "the syntax for a `__cm_orig' match merge is"
+            di as smcl as err "{bf:merge `__cm_orig'} {it:varlist} ..."
+            di as smcl as err "{p_end}"
             exit 198
         }
         local merge_by_n = 1
@@ -338,8 +495,15 @@ program define _cmerge_impl, rclass
             THReads(integer 0) ///
             SNAPshot ///
             FAST ///
+            TEMPdta ///
+            DEBUG ///
             ]
 
+        * As merge: a sequential merge needs a master with variables
+        if c(k) == 0 {
+            di as error "no dataset in use"
+            exit 3
+        }
         * No key variables for _n merge
         local nolabel = cond("`labels'" != "", "nolabel", "")
         local keyvars ""
@@ -365,6 +529,8 @@ program define _cmerge_impl, rclass
             THReads(integer 0) ///
             SNAPshot ///
             FAST ///
+            TEMPdta ///
+            DEBUG ///
             ]
 
         * Validate key variables exist in master
@@ -378,15 +544,30 @@ program define _cmerge_impl, rclass
         }
     }
 
-    * The sorted C join checks every group, including unmatched keys.
-    * Retain isid for an explicit sorted promise, which can bypass C sorting.
-    if !`merge_by_n' & "`sorted'" != "" & inlist(`merge_code', 0, 2) & _N > 0 {
-        capture isid `keyvars', missok
-        if _rc {
-            di as error "cmerge: key variables do not uniquely identify observations in master"
-            exit 459
-        }
+    * The native command handles exceptionally wide key tuples and empty
+    * masters, including sorted/assert metadata semantics.
+    if `nkeys' > 32 | _N == 0 {
+        _cmerge_native `"`macval(__cmdline)'"'
+        return add
+        exit
     }
+
+    * verbose: wall-clock timers for the timing breakdown, from here
+    local __do_timing = ("`verbose'" != "")
+    if `__do_timing' {
+        local __ct_elapsed91 = 0
+        local __ct_elapsed92 = 0
+        local __ct_elapsed93 = 0
+        local __ct_elapsed94 = 0
+        local __ct_elapsed95 = 0
+        quietly _ctools_clock __ct_start90
+        quietly _ctools_clock __ct_start91
+    }
+
+    * The C join checks the key order promised by sorted (r(5)) and the
+    * uniqueness of every key group, unmatched keys included (r(459)), so
+    * neither is checked here with isid, which costs a pass and a sort check
+    * of its own. Merges with an empty side bypass the C join; see below.
 
     * Default generate variable name
     if "`generate'" == "" & "`nogenerate'" == "" {
@@ -465,12 +646,24 @@ program define _cmerge_impl, rclass
         local master_storage_types `master_storage_types' `storage'
     }
 
-    * The plugin cannot write strL values: merges involving strL variables
-    * run through merge itself (checked before any data are changed).
+    * The plugin cannot write strL values through the SPI: merges involving
+    * strL variables run through merge itself (checked before any data are
+    * changed), or with option tempdta through a temporary .dta that the
+    * plugin writes and use loads. A frame alias variable (Stata 18) cannot go
+    * in a .dta.
+    local __dta 0
+    local __dta_ok = "`tempdta'" != ""
+    if `__dta_ok' & c(stata_version) >= 18 & c(k) > 0 {
+        mata: _cmerge_any_alias()
+        if `__cm_alias' local __dta_ok 0
+    }
     if `: list posof "strL" in master_storage_types' {
-        _cmerge_native `"`__cmdline'"'
-        return add
-        exit
+        if !`__dta_ok' {
+            _cmerge_native `"`__cmdline'"'
+            return add
+            exit
+        }
+        local __dta 1
     }
 
     * Allow empty master - will just add using-only observations
@@ -517,44 +710,6 @@ program define _cmerge_impl, rclass
         local master_sorted = 1
     }
 
-    * Display header if verbose
-    if "`verbose'" != "" {
-        di as text ""
-        di as text "{hline 60}"
-        di as text "cmerge: Optimized C-Accelerated Merge"
-        di as text "{hline 60}"
-        di as text "Merge type:  " as result "`merge_type'"
-        if `merge_by_n' {
-            di as text "Key vars:    " as result "_n (observation number)"
-        }
-        else {
-            di as text "Key vars:    " as result "`keyvars'"
-        }
-        di as text "Using file:  " as result `"`using'"'
-        di as text "Master obs:  " as result `master_nobs'
-        di as text "Master vars: " as result `master_nvars'
-        if `master_sorted' {
-            di as text "Master sort: " as result "already sorted on keys - skipping sort"
-        }
-        di as text "{hline 60}"
-        di ""
-    }
-
-    * Initialize timing (like csort)
-    local __do_timing = ("`verbose'" != "")
-    if `__do_timing' {
-        local __ct_elapsed90 = 0
-        local __ct_elapsed91 = 0
-        local __ct_elapsed92 = 0
-        local __ct_elapsed93 = 0
-        local __ct_elapsed94 = 0
-        local __ct_elapsed95 = 0
-        if "`__ct_elapsed90'" == "" local __ct_elapsed90 = 0
-        quietly _ctools_clock __ct_start90
-        if "`__ct_elapsed91'" == "" local __ct_elapsed91 = 0
-        quietly _ctools_clock __ct_start91
-    }
-
     * Load the platform-appropriate ctools plugin (cached after first load)
     _ctools_load
     * Stata scopes plugin registrations to the calling ado program.
@@ -568,16 +723,12 @@ program define _cmerge_impl, rclass
     * Phase 1: Load using dataset - ONLY key + keepusing vars
     * =========================================================================
 
-    if "`verbose'" != "" {
-        di as text "Phase 1: Loading using dataset (keys + keepusing only)..."
-    }
-
     * Use frames (Stata 16+) for faster context switching vs preserve/restore
     * Frames avoid copying the entire master dataset twice
     local __use_frames = 0
     tempname __using_frame
     local __master_frame ""
-    if c(stata_version) >= 16 {
+    if c(stata_version) >= 16 & "$CTOOLS_cmerge_noframes" != "1" {
         local __master_frame "`c(frame)'"
         capture frame create `__using_frame'
         if _rc == 0 {
@@ -625,7 +776,7 @@ program define _cmerge_impl, rclass
         }
 
         * Empty-master merges bypass the C join and still need uniqueness checks.
-        if inlist(`merge_code', 0, 1) & _N > 0 & (`master_nobs' == 0 | "`sorted'" != "") {
+        if inlist(`merge_code', 0, 1) & _N > 0 & `master_nobs' == 0 {
             capture isid `keyvars', missok
             if _rc {
                 di as error "cmerge: key variables do not uniquely identify observations in using"
@@ -669,7 +820,7 @@ program define _cmerge_impl, rclass
     foreach var of varlist _all {
         if "`: type `var''" == "strL" local __using_strl = 1
     }
-    if `__using_strl' {
+    if `__using_strl' & !`__dta_ok' {
         if `__use_frames' {
             frame change `__master_frame'
             frame drop `__using_frame'
@@ -679,6 +830,7 @@ program define _cmerge_impl, rclass
         return add
         exit
     }
+    if `__using_strl' local __dta 1
 
     * Build list of variables to keep: keys + keepusing (no keys for _n merge)
     local using_keep_vars "`keyvars'"
@@ -729,9 +881,16 @@ program define _cmerge_impl, rclass
     * while both input schemas are available. Recast master only after restore.
     local promote_names ""
     local promote_types ""
+    * merge's notes on the master's storage types, shown before the merge:
+    * first the force conversions, then the widened variables
+    local __cm_force_notes ""
+    local __cm_promote_notes ""
     local numeric_types "byte int long float double"
     local schema_vars `keyvars' `keepusing_names'
     local schema_vars : list uniq schema_vars
+    * In the using data's order, the order of merge's notes below
+    unab __cm_uorder : _all
+    local schema_vars : list __cm_uorder & schema_vars
     foreach var of local schema_vars {
         local master_pos : list posof "`var'" in master_varlist
         if `master_pos' {
@@ -767,6 +926,7 @@ program define _cmerge_impl, rclass
                 drop `var'
                 if `mstr' quietly generate `mt' `var' = ""
                 else quietly generate `mt' `var' = .
+                local __cm_force_notes `__cm_force_notes' `var' `ut' `mt'
                 local ut "`mt'"
             }
             local target "`mt'"
@@ -788,8 +948,21 @@ program define _cmerge_impl, rclass
             if "`target'" != "`mt'" {
                 local promote_names `promote_names' `var'
                 local promote_types `promote_types' `target'
+                local __cm_promote_notes `__cm_promote_notes' `var' `mt' `target'
             }
         }
+    }
+    while "`__cm_force_notes'" != "" {
+        gettoken __v __cm_force_notes : __cm_force_notes
+        gettoken __from __cm_force_notes : __cm_force_notes
+        gettoken __to __cm_force_notes : __cm_force_notes
+        di as txt "(note: variable `__v' was `__from' in the using data, but will be `__to' now)"
+    }
+    while "`__cm_promote_notes'" != "" {
+        gettoken __v __cm_promote_notes : __cm_promote_notes
+        gettoken __from __cm_promote_notes : __cm_promote_notes
+        gettoken __to __cm_promote_notes : __cm_promote_notes
+        di as txt "(variable `__v' was `__from', now `__to' to accommodate using data's values)"
     }
     * A force conversion may have changed the using-side storage metadata.
     local keepusing_types ""
@@ -829,214 +1002,19 @@ program define _cmerge_impl, rclass
         local using_sorted = 1
     }
 
-    if "`verbose'" != "" {
-        if `merge_by_n' {
-            di as text "  Using: " as result `using_nobs' as text " obs, keeping " as result `keepusing_count' as text " keepusing vars (merge by _n)"
-        }
-        else {
-            di as text "  Using: " as result `using_nobs' as text " obs, keeping " as result `nkeys' as text " keys + " as result `keepusing_count' as text " keepusing vars"
-            if `using_sorted' {
-                di as text "  Using data already sorted on keys - skipping sort"
-            }
-        }
-    }
-
     * =========================================================================
     * Special handling for empty datasets (handle entirely in Stata)
     * =========================================================================
 
     if `master_nobs' == 0 | `using_nobs' == 0 {
-        * Like merge, the sorted option is checked here too (r(5))
-        if "`sorted'" != "" & !`merge_by_n' & `using_nobs' > 1 {
-            _cmerge_keys_sorted `keyvars'
-            if !r(sorted) {
-                if `__use_frames' {
-                    frame change `__master_frame'
-                    frame drop `__using_frame'
-                }
-                else restore
-                di as error "using data not sorted"
-                exit 5
-            }
-        }
-        * Save using data if needed; with no using rows, save the new using
-        * variables (and their metadata) as a template instead
-        tempfile using_saved
-        if `using_nobs' > 0 {
-            * Like merge, put the using observations in key order
-            if !`merge_by_n' & "`sorted'" == "" & !`using_sorted' sort `keyvars', stable
-            qui save `using_saved', replace
-        }
-        else {
-            local new_vars ""
-            local i = 0
-            foreach v of local keepusing_names {
-                local ++i
-                if !`: word `i' of `shared_var_flags'' local new_vars `new_vars' `v'
-            }
-            * A placeholder keeps the using _dta metadata when no variable is new
-            local __meta_var ""
-            if "`new_vars'" == "" {
-                tempvar __meta_var
-                local new_vars `__meta_var'
-            }
-            _cmerge_template `"`using_saved'"' "`new_vars'" "`__meta_var'"
-        }
-
         if `__use_frames' {
             frame change `__master_frame'
             frame drop `__using_frame'
         }
-        else {
-            restore
-        }
-
-        if "`sorted'" != "" & !`merge_by_n' & `master_nobs' > 1 {
-            _cmerge_keys_sorted `keyvars'
-            if !r(sorted) {
-                di as error "master data not sorted"
-                exit 5
-            }
-        }
-
-        * Empty-using merges also bypass the C join.
-        if !`merge_by_n' & `using_nobs' == 0 & `master_nobs' > 0 & ///
-            inlist(`merge_code', 0, 2) & "`sorted'" == "" {
-            capture isid `keyvars', missok
-            if _rc {
-                di as error "cmerge: key variables do not uniquely identify observations in master"
-                exit 459
-            }
-        }
-
-        * By default this path is undone from a record, unless it drops master
-        * observations (keep()) or may reorder them (1:1 sort): then it keeps
-        * an in-memory snapshot frame (preserve before Stata 16)
-        local __preserved = 0
-        if "`snapshot'`fast'" == "" {
-            local __rows_lost = 0
-            if `master_nobs' > 0 & "`keep'" != "" {
-                local __rows_lost = !`: list posof "1" in keep_codes'
-            }
-            if `master_nobs' > 1 & !`merge_by_n' & !`preserve_order' & !`master_sorted' {
-                local __rows_lost = 1
-            }
-            if `__rows_lost' & c(stata_version) >= 16 {
-                frame copy `c(frame)' $CTOOLS_cmerge_snapframe
-            }
-            else if `__rows_lost' {
-                preserve
-                local __preserved = 1
-            }
-            else {
-                local __common `keyvars' `promote_names'
-                local __i = 0
-                foreach v of local keepusing_names {
-                    local ++__i
-                    if `: word `__i' of `shared_var_flags'' local __common `__common' `v'
-                }
-                local __common : list uniq __common
-                _cmerge_record, promote(`__common') shared(`__common')
-            }
-        }
-        if "$CTOOLS_cmerge_fault" == "record" exit 1
-
-        local p = 0
-        foreach var of local promote_names {
-            local ++p
-            local storage : word `p' of `promote_types'
-            quietly recast `storage' `var'
-        }
-
-        * Handle empty master: append using with _merge=2
-        if `master_nobs' == 0 & `using_nobs' > 0 {
-            qui append using `using_saved', `nolabel' `nonotes'
-            if "`nogenerate'" == "" {
-                qui gen byte `generate' = 2
-                _cmerge_label_mergevar `generate'
-            }
-            local merge_master = 0
-            local merge_using = `using_nobs'
-            local merge_matched = 0
-        }
-        * Handle empty using: keep master with _merge=1
-        else if `master_nobs' > 0 & `using_nobs' == 0 {
-            * Add the new using variables (no rows, with their metadata)
-            qui append using `using_saved', `nolabel' `nonotes'
-            if "`nogenerate'" == "" {
-                qui gen byte `generate' = 1
-                _cmerge_label_mergevar `generate'
-            }
-            local merge_master = `master_nobs'
-            local merge_using = 0
-            local merge_matched = 0
-        }
-        * Handle both empty
-        else {
-            qui append using `using_saved', `nolabel' `nonotes'
-            if "`nogenerate'" == "" {
-                qui gen byte `generate' = .
-                _cmerge_label_mergevar `generate'
-            }
-            local merge_master = 0
-            local merge_using = 0
-            local merge_matched = 0
-        }
-        if "`__meta_var'" != "" drop `__meta_var'
-
-        * Handle assert() option for empty datasets (a failure keeps the result)
-        if "`assert'" != "" {
-            capture noisily _cmerge_assert "`assert_codes'" `merge_master' `merge_using' 0 0 0
-            if _rc {
-                local rc = _rc
-                if `__preserved' restore, not
-                exit `rc'
-            }
-        }
-
-        * Handle keep() option for empty datasets
-        if "`keep'" != "" {
-            local empty_result = cond(`master_nobs' > 0, 1, 2)
-            if !`: list empty_result in keep_codes' quietly keep if 0
-        }
-
-        * Like merge, which sorts the master on the keys, a result without
-        * using-only rows is in key order
-        if !`merge_by_n' & !`preserve_order' & _N > 0 {
-            local kept_using = `merge_using'
-            if "`keep'" != "" & !`: list posof "2" in keep_codes' local kept_using = 0
-            if `kept_using' == 0 sort `keyvars', stable
-        }
-
-        * Display merge table for empty datasets
-        if "`noreport'" == "" {
-            * Counts of the categories kept by keep(), as on the main path
-            forvalues c = 1/3 {
-                local kept`c' = ("`keep'" == "" | `: list c in keep_codes')
-            }
-            _cmerge_table "`update'" `=`merge_master'*`kept1'' `=`merge_using'*`kept2'' ///
-                `=`merge_matched'*`kept3'' 0 0 "`generate'"
-        }
-        * Validation hook: fail as Break would once the result is in place
-        if "$CTOOLS_cmerge_fault" == "post" exit 1
-        * merge marks the data changed even when nothing changed
-        mata: st_updata(1)
-
-        * Return results for empty datasets
-        return scalar N = _N
-        return scalar N_1 = `merge_master'
-        return scalar N_2 = `merge_using'
-        return scalar N_3 = `merge_matched'
-        return scalar time = .
-        return local using `"`using'"'
-        if `merge_by_n' {
-            return local keyvars "_n"
-        }
-        else {
-            return local keyvars "`keyvars'"
-        }
-        if `__preserved' restore, not
-        exit 0
+        else restore
+        _cmerge_native `"`macval(__cmdline)'"'
+        return add
+        exit
     }
 
     * Get variable indices in the reduced using dataset using Mata
@@ -1075,6 +1053,7 @@ program define _cmerge_impl, rclass
     if `merge_by_n' {
         local plugin_args "`plugin_args' merge_by_n"
     }
+    if `__dta' local plugin_args "`plugin_args' strl"
 
     * Build threads option string
     local threads_code ""
@@ -1094,6 +1073,11 @@ program define _cmerge_impl, rclass
     _ctools_strw `using_varlist'
 
     * Call plugin Phase 1 with reduced varlist (using_varlist already computed)
+    * debug, as merge: the command that performs the merge
+    if "`debug'" != "" {
+        di as txt _n "command is"
+        di `"plugin call ctools_plugin `using_varlist', "cmerge `threads_code' `plugin_args'""' _n
+    }
     capture noisily plugin call ctools_plugin `using_varlist', "cmerge `threads_code' `plugin_args'"
     local plugin_rc = _rc
 
@@ -1112,6 +1096,17 @@ program define _cmerge_impl, rclass
         else {
             restore
         }
+        * merge reports duplicate keys in a sorted master before an unsorted
+        * using file. The plugin found the using file first, so the master
+        * is checked here, on the error path only.
+        if `plugin_rc' == 5 & "`sorted'" != "" & !`merge_by_n' & inlist(`merge_code', 0, 2) ///
+            & `master_sorted' & _N > 1 {
+            capture isid `keyvars', missok
+            if _rc {
+                di as error "cmerge: key variables do not uniquely identify observations in master"
+                exit 459
+            }
+        }
         exit `plugin_rc'
     }
 
@@ -1124,11 +1119,6 @@ program define _cmerge_impl, rclass
     * =========================================================================
     * Phase 2: Execute merge with streaming
     * =========================================================================
-
-    if "`verbose'" != "" {
-        di as text ""
-        di as text "Phase 2: Executing merge with streaming..."
-    }
 
     * Sub-timers for inter-plugin breakdown
     if `__do_timing' {
@@ -1179,20 +1169,47 @@ program define _cmerge_impl, rclass
     * master does not define (not only those of new variables), give shared
     * variables without a master label the using label under update, and
     * append the using notes of shared variables to the master's
+    * One observation of the using file, in a frame of its own, supplies
+    * merge's whole label set (keepusing() loaded only the labels of the kept
+    * variables) and the template the master appends: use in 1 without a
+    * varlist reads that observation alone, where cutting the template from
+    * the using frame drops variables and observations of the whole file.
+    local __one_frame ""
+    if `__use_frames' & !`is_url' {
+        tempname __one_frame
+        frame create `__one_frame'
+        capture frame `__one_frame': quietly use in 1 using `"`using'"', clear
+        if _rc {
+            frame drop `__one_frame'
+            local __one_frame ""
+        }
+    }
     tempfile __using_labels
     local __new_labels ""
     if "`nolabel'" == "" {
         * keepusing() loaded only the labels attached to the kept variables;
         * merge copies the using file's whole label set
         local __label_frame ""
-        if "`keepusing'" != "" & `__use_frames' {
+        local __label_reload 0
+        tempfile __label_subset
+        if "`keepusing'" != "" & "`__one_frame'" != "" local __label_frame `__one_frame'
+        else if "`keepusing'" != "" & `__use_frames' {
             tempname __label_frame
             frame create `__label_frame'
+            * One observation carries the whole label set; if 0 would read
+            * every observation of the file to keep none
             capture frame `__label_frame': quietly use in 1 using `"`using'"', clear
+            if _rc capture frame `__label_frame': quietly use if 0 using `"`using'"', clear
             if _rc {
                 frame drop `__label_frame'
                 local __label_frame ""
             }
+        }
+        if "`keepusing'" != "" & !`__use_frames' {
+            quietly save `"`__label_subset'"'
+            capture quietly use in 1 using `"`using'"', clear
+            if _rc quietly use if 0 using `"`using'"', clear
+            local __label_reload 1
         }
         if "`__label_frame'" != "" frame `__label_frame': quietly label dir
         else quietly label dir
@@ -1200,22 +1217,30 @@ program define _cmerge_impl, rclass
         local __new_labels : list __using_label_names - __master_labels
         if "`__new_labels'" != "" {
             if "`__label_frame'" != "" {
-                frame `__label_frame': quietly label save `__new_labels' using `"`__using_labels'"', replace
+                frame `__label_frame': mata: _cmerge_labels_write(st_local("__using_labels"), st_local("__new_labels"))
             }
-            else quietly label save `__new_labels' using `"`__using_labels'"', replace
+            else mata: _cmerge_labels_write(st_local("__using_labels"), st_local("__new_labels"))
         }
-        if "`__label_frame'" != "" frame drop `__label_frame'
+        if "`__label_frame'" != "" & "`__label_frame'" != "`__one_frame'" frame drop `__label_frame'
+        if `__label_reload' quietly use `"`__label_subset'"', clear
     }
     local __shared_i = 0
     local __shared_vars ""
     local __ki = 0
-    foreach v of local keepusing_names {
-        local ++__ki
-        if !`: word `__ki' of `shared_var_flags'' continue
+    local __metadata_vars : list keyvars | keepusing_names
+    foreach v of local __metadata_vars {
+        if !`: list v in master_varlist' continue
         local ++__shared_i
         local __shared_vars `__shared_vars' `v'
         local __sv_`__shared_i' `v'
         local __sv_lbl_`__shared_i' : value label `v'
+        mata: st_local("__sv_varlab_`__shared_i'", st_varlabel(st_local("v")))
+        local __sv_chars_`__shared_i' : char `v'[]
+        local __ch 0
+        foreach c of local __sv_chars_`__shared_i' {
+            local ++__ch
+            mata: st_local("__sv_char_`__shared_i'_`__ch'", st_global(st_local("v")+"["+st_local("c")+"]"))
+        }
         local __sv_nn_`__shared_i' = 0
         if "`nonotes'" == "" {
             local __n : char `v'[note0]
@@ -1234,16 +1259,20 @@ program define _cmerge_impl, rclass
     * Using data is already cached in plugin, so we can clear and reuse memory
     * Benchmark shows template+append is 3.5x faster than Mata st_addvar
     tempfile empty_vars_template
-    if `n_new_vars' > 0 {
-        _cmerge_template `"`empty_vars_template'"' "`new_var_names'" ///
-            "`generate' `temp_merge_var'"
-    }
-    else {
+    local __tpl_new `new_var_names'
+    local __tpl_merge `generate' `temp_merge_var'
+    if `n_new_vars' == 0 {
         * Without new variables, append a placeholder anyway: like merge, the
         * master then gains the using _dta notes and characteristics
         tempvar __meta_var
-        _cmerge_template `"`empty_vars_template'"' "`__meta_var'" "`__meta_var'"
+        local __tpl_new `__meta_var'
+        local __tpl_merge `__meta_var'
     }
+    if "`__one_frame'" != "" {
+        frame `__one_frame': _cmerge_template `"`empty_vars_template'"' "`__tpl_new'" "`__tpl_merge'"
+        frame drop `__one_frame'
+    }
+    else _cmerge_template `"`empty_vars_template'"' "`__tpl_new'" "`__tpl_merge'"
 
     if `__do_timing' {
         quietly _ctools_clock __ct_now
@@ -1278,11 +1307,26 @@ program define _cmerge_impl, rclass
     }
     * keep() drops observations, which the plugin's copy must then cover;
     * snapshot and fast need no copy at all
-    if "`keep'" != "" local plan_args "`plan_args' hold_undo"
+    * With the kept codes the plan can tell when keep() drops nothing (all
+    * rows kept), which needs no copy; update may split matches into 3/4/5.
+    if "`keep'" != "" {
+        local __keep_mask = 0
+        foreach __c of local keep_codes {
+            local __keep_mask = `__keep_mask' + 2^`__c'
+        }
+        local plan_args "`plan_args' hold_undo keep_mask `__keep_mask'"
+        if "`update'" != "" local plan_args "`plan_args' update_split"
+    }
     if "`snapshot'`fast'" != "" local plan_args "`plan_args' nocopy"
     if `merge_by_n' local plan_args "`plan_args' merge_by_n"
+    if `__dta' local plan_args "`plan_args' nocopy"
     local __ctools_strw ""
     if `master_nvars' > 0 _ctools_strw `master_varlist'
+    * debug, as merge: the command that performs the merge
+    if "`debug'" != "" {
+        di as txt _n "command is"
+        di `"plugin call ctools_plugin `master_varlist', "cmerge `threads_code' `plan_args'""' _n
+    }
     capture noisily plugin call ctools_plugin `master_varlist', "cmerge `threads_code' `plan_args'"
     local plugin_rc = _rc
     if `plugin_rc' {
@@ -1315,25 +1359,27 @@ program define _cmerge_impl, rclass
     * characteristics; like merge, a value-label name already defined in the
     * master keeps the master's definition.
     if "`__new_labels'" != "" {
-        quietly do `"`__using_labels'"'
+        mata: _cmerge_labels_read(st_local("__using_labels"))
     }
     qui append using `empty_vars_template', `nolabel' `nonotes'
     if `n_new_vars' == 0 drop `__meta_var'
     forvalues i = 1/`__n_shared' {
         local v `__sv_`i''
+        if "`update'" != "" & `"`: variable label `v''"' == "" {
+            mata: st_varlabel(st_local("v"), st_local("__sv_varlab_`i'"))
+        }
         if "`update'" != "" & "`nolabel'" == "" & "`__sv_lbl_`i''" != "" & ///
             "`: value label `v''" == "" {
             capture label values `v' `__sv_lbl_`i''
         }
+        local __ch 0
+        foreach c of local __sv_chars_`i' {
+            local ++__ch
+            if substr("`c'",1,4)=="note" continue
+            mata: _cmerge_char_add(st_local("v"), st_local("c"), st_local("__sv_char_`i'_`__ch'"))
+        }
         if `__sv_nn_`i'' > 0 {
-            local __n : char `v'[note0]
-            capture confirm integer number `__n'
-            if _rc local __n = 0
-            forvalues j = 1/`__sv_nn_`i'' {
-                local ++__n
-                char `v'[note`__n'] `"`macval(__sv_note_`i'_`j')'"'
-            }
-            char `v'[note0] `__n'
+            mata: _cmerge_notes_append("`v'", "__sv_note_`i'_", `__sv_nn_`i'')
         }
     }
 
@@ -1360,7 +1406,7 @@ program define _cmerge_impl, rclass
 
     * Expand the dataset to the planned output size
     local max_output = `__plan_N'
-    if `max_output' > _N {
+    if `max_output' > _N & !`__dta' {
         qui set obs `max_output'
     }
 
@@ -1406,6 +1452,24 @@ program define _cmerge_impl, rclass
     if `merge_by_n' {
         local plugin_args "`plugin_args' merge_by_n"
     }
+    * tempdta: the file, every variable's storage type and name, and where
+    * the sort variables are (an output in master order keeps the marker the
+    * data have now, as on the SPI path)
+    if `__dta' {
+        tempfile __cmerge_dta_path
+        local __cmerge_dta_types ""
+        local __cmerge_dta_names ""
+        foreach v of varlist _all {
+            local __cmerge_dta_types `__cmerge_dta_types' `: type `v''
+            local __cmerge_dta_names `__cmerge_dta_names' `v'
+        }
+        local __cmerge_dta_sort ""
+        local __cm_sortedby : sortedby
+        foreach v of local __cm_sortedby {
+            local __cmerge_dta_sort `__cmerge_dta_sort' `: list posof "`v'" in __cmerge_dta_names'
+        }
+        local plugin_args "`plugin_args' dta"
+    }
     if "$CTOOLS_cmerge_fault" == "schema" exit 1
     if "$CTOOLS_cmerge_fault" == "store" local plugin_args "`plugin_args' fault_store"
 
@@ -1422,6 +1486,11 @@ program define _cmerge_impl, rclass
     _ctools_strw `__all_phase2_vars'
 
     * Pass every current variable: SPI indices are relative to this varlist.
+    * debug, as merge: the command that performs the merge
+    if "`debug'" != "" {
+        di as txt _n "command is"
+        di `"plugin call ctools_plugin `__all_phase2_vars', "cmerge `threads_code' `plugin_args'""' _n
+    }
     capture noisily plugin call ctools_plugin `__all_phase2_vars', "cmerge `threads_code' `plugin_args'"
     local plugin_rc = _rc
 
@@ -1441,6 +1510,26 @@ program define _cmerge_impl, rclass
     * discards a Break pressed during a plugin call that returns 0, so a Break
     * can stop cmerge only between commands, as here.
     if "$CTOOLS_cmerge_fault" == "post" exit 1
+
+    * tempdta: the merged data replace the master in one step, use, with the
+    * formats, labels, characteristics and value labels put back as they are
+    * now. Until here a failure or Break leaves the master as it was; after
+    * it there is nothing to undo.
+    if `__dta' {
+        nobreak {
+            mata: _cmerge_dta_meta_save()
+            local __cm_dl : data label
+            mata: st_local("__cm_fn", st_global("S_FN")); st_local("__cm_fd", st_global("S_FNDATE"))
+            quietly use `"`__cmerge_dta_path'"', clear
+            capture erase `"`__cmerge_dta_path'"'
+            mata: _cmerge_dta_meta_restore()
+            if `: length local __cm_dl' label data `"`macval(__cm_dl)'"'
+            mata: st_global("S_FN", st_local("__cm_fn")); st_global("S_FNDATE", st_local("__cm_fd"))
+            macro drop CTOOLS_cmu_*
+        }
+    }
+    * Validation hook: an interruption after the merged data were used
+    if "$CTOOLS_cmerge_fault" == "dtaused" exit 1
 
     * Get merge results from scalars (with update, matched rows split into
     * 3 not updated, 4 missing updated, 5 nonmissing conflict)
@@ -1481,7 +1570,15 @@ program define _cmerge_impl, rclass
             local filter_var "`temp_merge_var'"
         }
         local keep_list : subinstr local keep_codes " " ",", all
-        qui keep if inlist(`filter_var', `keep_list')
+        * The counts tell whether any row has a code outside keep(); a keep
+        * if that drops nothing still passes over every observation.
+        local __keep_drops = 0
+        local __c 0
+        foreach __n in `merge_master' `merge_using' `merge_matched' `merge_updated' `merge_conflict' {
+            local ++__c
+            if !`: list posof "`__c'" in keep_codes' local __keep_drops = `__keep_drops' + `__n'
+        }
+        if `__keep_drops' qui keep if inlist(`filter_var', `keep_list')
 
         * Drop temp filter variable if we created one
         if "`temp_merge_var'" != "" {
@@ -1505,16 +1602,13 @@ program define _cmerge_impl, rclass
         nobreak _cmerge_clear_sortedby
     }
 
-    * End all timers
+    * End the post-plugin timer (the wall clock runs on to the breakdown)
     if `__do_timing' {
         quietly _ctools_clock __ct_now
         local __ct_elapsed95 = `__ct_elapsed95' + (`__ct_now' - `__ct_start95')
-        quietly _ctools_clock __ct_now
-        local __ct_elapsed90 = `__ct_elapsed90' + (`__ct_now' - `__ct_start90')
+        local __ct_post_end = `__ct_now'
 
         * Extract ado-file timer values
-        * Elapsed seconds are held in caller-local timing state.
-        local __time_total = `__ct_elapsed90'
         * Elapsed seconds are held in caller-local timing state.
         local __time_preplugin1 = `__ct_elapsed91'
         * Elapsed seconds are held in caller-local timing state.
@@ -1574,68 +1668,44 @@ program define _cmerge_impl, rclass
             `=`merge_conflict'*`kept5'' "`generate'"
     }
 
-    * Display comprehensive timing breakdown
+    * The timing breakdown (_ctools_timing): one C section, the using load
+    * and the merge with their steps indented under them; Stata's steps around
+    * and between the plugin calls, then the merge table
     if `__do_timing' {
-        di as text ""
-        di as text "{hline 55}"
-        di as text "cmerge timing breakdown:"
-        di as text "{hline 55}"
-        di as text "  C plugin internals (Phase 1: Load using data):"
-        di as text "    Load keys:              " as result %8.4f `__p1_load_keys' " sec"
-        di as text "    Load keepusing:         " as result %8.4f `__p1_load_keepusing' " sec"
-        di as text "    Sort using:             " as result %8.4f `__p1_sort' " sec"
-        di as text "    Apply permutation:      " as result %8.4f `__p1_apply_perm' " sec"
-        di as text "  {hline 53}"
-        di as text "    Phase 1 C total:        " as result %8.4f `__p1_total' " sec"
-        di as text "  {hline 53}"
-        di as text "  C plugin internals (Phase 2: Plan and execute merge):"
-        di as text "    Load master:            " as result %8.4f `__p2_load_master' " sec"
-        di as text "    Sort master:            " as result %8.4f `__p2_sort_master' " sec"
-        di as text "    Merge join:             " as result %8.4f `__p2_merge_join' " sec"
-        di as text "    Reorder output:         " as result %8.4f `__p2_reorder' " sec"
-        di as text "    Permute data:           " as result %8.4f `__p2_permute' " sec"
-        di as text "    Store to Stata:         " as result %8.4f `__p2_store' " sec"
-        di as text "    Write metadata:         " as result %8.4f `__p2_write_meta' " sec"
-        di as text "    Cleanup:                " as result %8.4f `__p2_cleanup' " sec"
-        di as text "  {hline 53}"
-        di as text "    Phase 2 C total:        " as result %8.4f `__p2_total' " sec"
-        di as text "  {hline 53}"
-        di as text "    C plugin total:         " as result %8.4f `__c_total' " sec"
-        di as text "  {hline 53}"
-        di as text "  Stata overhead:"
-        di as text "    Pre-plugin1 parsing:    " as result %8.4f `__time_preplugin1' " sec"
-        di as text "    Plugin1 call overhead:  " as result %8.4f `__p1_overhead' " sec"
-        di as text "    Inter-plugin work:      " as result %8.4f `__time_interplugin' " sec"
-        di as text "    Plugin2 call overhead:  " as result %8.4f `__p2_overhead' " sec"
-        di as text "    Post-plugin cleanup:    " as result %8.4f `__time_postplugin' " sec"
-        di as text "  {hline 53}"
-        di as text "    Stata overhead total:   " as result %8.4f (`__ado_total' + `__overhead_total') " sec"
-        di as text "{hline 55}"
-        di as text "    Wall clock total:       " as result %8.4f `__time_total' " sec"
-        di as text "{hline 55}"
-
-        * Display thread diagnostics
-        capture local __threads_max = _cmerge_threads_max
-        if _rc == 0 {
-            capture local __openmp_enabled = _cmerge_openmp_enabled
-            if _rc != 0 local __openmp_enabled = 0
-            di as text ""
-            di as text "  Thread diagnostics:"
-            di as text "    OpenMP enabled:         " as result %8.0f `__openmp_enabled'
-            di as text "    Max threads available:  " as result %8.0f `__threads_max'
-            di as text "{hline 55}"
+        quietly _ctools_clock __ct_now
+        local __time_display = `__ct_now' - `__ct_post_end'
+        local __time_total = `__ct_now' - `__ct_start90'
+        local __c `""Load using data" `__p1_total' "  Load keys" `__p1_load_keys'"'
+        local __c `"`__c' "  Load keepusing" `__p1_load_keepusing' "  Sort using" `__p1_sort'"'
+        local __c `"`__c' "  Apply permutation" `__p1_apply_perm'"'
+        local __c `"`__c' "Plan and execute merge" `__p2_total' "  Load master" `__p2_load_master'"'
+        local __c `"`__c' "  Sort master" `__p2_sort_master' "  Merge join" `__p2_merge_join'"'
+        local __c `"`__c' "  Reorder output" `__p2_reorder' "  Permute data" `__p2_permute'"'
+        local __c `"`__c' "  Store to Stata" `__p2_store' "  Write metadata" `__p2_write_meta'"'
+        local __c `"`__c' "  Cleanup" `__p2_cleanup'"'
+        local __stata `""Pre-plugin parsing" `__time_preplugin1'"'
+        local __stata `"`__stata' "Plugin call overhead" `__overhead_total'"'
+        local __stata `"`__stata' "  Load using data" `__p1_overhead' "  Plan and execute" `__p2_overhead'"'
+        local __stata `"`__stata' "Inter-plugin work" `__time_interplugin'"'
+        local __stata `"`__stata' "Post-plugin cleanup" `__time_postplugin' "Display output" `__time_display'"'
+        local __keys `keyvars'
+        if `merge_by_n' local __keys _n
+        local __info `""Merge type" "`merge_type'" "Key variables" "`__keys'""'
+        local __info `"`__info' "Master observations" "`master_nobs'" "Using observations" "`using_nobs'""'
+        local __info `"`__info' "Using variables kept" "`keepusing_count'""'
+        if !`merge_by_n' {
+            local __info `"`__info' "Master sorted on keys" "`=cond(`master_sorted', "yes", "no")'""'
+            local __info `"`__info' "Using sorted on keys" "`=cond(`using_sorted', "yes", "no")'""'
         }
-
-        * Clear timers
-        local __ct_elapsed90 = 0
-        local __ct_elapsed91 = 0
-        local __ct_elapsed92 = 0
-        local __ct_elapsed93 = 0
-        local __ct_elapsed94 = 0
-        local __ct_elapsed95 = 0
-        local __ct_elapsed96 = 0
-        local __ct_elapsed97 = 0
-        local __ct_elapsed98 = 0
+        local __threads
+        local __openmp
+        capture confirm scalar _cmerge_threads_max
+        if !_rc {
+            local __threads = scalar(_cmerge_threads_max)
+            local __openmp = scalar(_cmerge_openmp_enabled)
+        }
+        _ctools_timing cmerge, c(`__c') ctotal(`__c_total') stata(`__stata') ///
+            wall(`__time_total') info(`__info') threads(`__threads') openmp(`__openmp')
     }
 
     * merge marks the data changed even when nothing changed; plugin stores
@@ -1686,8 +1756,633 @@ end
 * merge's value and variable labels for the generated _merge variable
 
 * Run the merge with merge itself (strL variables are involved), passing the
-* options merge accepts; cmerge-only options (threads, verbose,
-* preserve_order) do not apply.
+* options merge accepts; threads and verbose do not apply, and the caller
+* restores the order preserve_order() asks for afterwards.
 
 * r(sorted) = 1 when the observations are in ascending order of varlist
 * (Stata's sort order: strings bytewise, missing values above numbers)
+
+* The programs below were separate ado files until ctools 1.3.2. Stata's
+* net install takes at most 100 files per package, so helpers that only
+* this file calls are kept here as its subprograms.
+
+* Private helper for cmerge.
+program define _cmerge_native, rclass
+    args cmdline
+    local 0 `"`cmdline'"'
+    gettoken mtype 0 : 0, parse(" ")
+    syntax [anything] using/ [, Keep(string) ASSert(string) GENerate(name) ///
+        NOGENerate KEEPUSing(string) SORTED FORCE NOREPort Verbose noLabels ///
+        NONotes UPDATE REPLACE PRESERVE_order(integer 0) THReads(integer 0) ///
+        SNAPshot FAST TEMPdta DEBUG]
+    local nolabel = cond("`labels'" != "", "nolabel", "")
+    local opts `sorted' `force' `noreport' `nolabel' `nonotes' `update' `replace' `debug'
+    local keep_codes
+    if "`keep'" != "" _cmerge_results keep_codes : `keep'
+    local drop_merge_label 0
+    if "`nogenerate'" != "" {
+        tempvar marker
+        local generate `marker'
+        * A private result marker is needed for cmerge's returned counts.
+        * merge labels it; remove that label only if neither input owned it.
+        mata: st_local("have_merge_label",strofreal(st_vlexists("_merge")))
+        if !`have_merge_label' {
+            local using_merge_label 0
+            if "`nolabel'" == "" {
+                if c(stata_version)>=16 {
+                    tempname label_frame
+                    frame create `label_frame'
+                    frame `label_frame': quietly use `"`using'"', clear
+                    frame `label_frame': mata: st_local("using_merge_label",strofreal(st_vlexists("_merge")))
+                    frame drop `label_frame'
+                }
+                else {
+                    preserve
+                    quietly use `"`using'"', clear
+                    mata: st_local("using_merge_label",strofreal(st_vlexists("_merge")))
+                    restore
+                }
+            }
+            local drop_merge_label = !`using_merge_label'
+        }
+    }
+    if "`assert'" != "" local opts `opts' assert(`assert')
+    if "`generate'" != "" local opts `opts' generate(`generate')
+    if "`keepusing'" != "" local opts `opts' keepusing(`keepusing')
+    * merge prints what it prints; verbose adds the timing breakdown below
+    if "`verbose'" != "" quietly _ctools_clock __ct_start
+    local caller = cond("$CTOOLS_cmerge_caller" != "", "$CTOOLS_cmerge_caller", "`c(stata_version)'")
+    * merge can fail after sorting the master, so by default this path keeps
+    * a snapshot: a frame in memory, which cmerge restores after a failure
+    * (preserve before Stata 16). Options snapshot (cmerge preserved already)
+    * and fast need none here.
+    local preserved = 0
+    if "`snapshot'`fast'" == "" {
+        if c(stata_version) >= 16 frame copy `c(frame)' $CTOOLS_cmerge_snapframe
+        else {
+            preserve
+            local preserved = 1
+        }
+    }
+    if "$CTOOLS_cmerge_fault" == "record" exit 1
+    * The native merge sorts by keys. Carry the master's original ordinal so
+    * this fallback honors the same order option as the plugin. Missing
+    * ordinals put using-only rows after the master, retaining their key order.
+    if `preserve_order' {
+        tempvar master_order
+        quietly gen double `master_order' = _n
+    }
+    if "`verbose'" != "" quietly _ctools_clock __ct_merge
+    capture noisily version `caller': merge `mtype' `anything' using `"`using'"', `opts'
+    local rc = _rc
+    if "`verbose'" != "" quietly _ctools_clock __ct_merged
+    if `preserve_order' & inlist(`rc', 0, 9) {
+        sort `master_order', stable
+        drop `master_order'
+    }
+    if `rc' {
+        * merge exits 9 only when assert() fails; its result stays in memory
+        if `rc' == 9 {
+            if `drop_merge_label' capture label drop _merge
+            global CTOOLS_cmerge_assert_failed 1
+            if `preserved' restore, not
+        }
+        exit `rc'
+    }
+    * Validation hook: fail as Break would once the result is in place
+    if "$CTOOLS_cmerge_fault" == "post" exit 1
+    local mvar = cond("`generate'" != "", "`generate'", "_merge")
+    forvalues c = 1/5 {
+        quietly count if `mvar' == `c'
+        local count`c' = r(N)
+    }
+    if "`keep'" != "" {
+        local keep_list : subinstr local keep_codes " " ",", all
+        quietly keep if inlist(`mvar', `keep_list')
+    }
+    if "`nogenerate'" != "" drop `mvar'
+    if `drop_merge_label' capture label drop _merge
+    * verbose: the timing breakdown (_ctools_timing); no plugin ran
+    if "`verbose'" != "" {
+        quietly _ctools_clock __ct_now
+        _ctools_timing cmerge, stata("Pre-merge setup" `=`__ct_merge' - `__ct_start'' ///
+            "Stata's merge" `=`__ct_merged' - `__ct_merge'' ///
+            "Post-merge counts" `=`__ct_now' - `__ct_merged'') ///
+            info("Mode" "merge (strL variables)" "Merge type" "`mtype'" ///
+            "Key variables" "`anything'")
+    }
+    return scalar N = _N
+    forvalues c = 1/5 {
+        return scalar N_`c' = `count`c''
+    }
+    return scalar time = .
+    return local using `"`using'"'
+    return local keyvars "`anything'"
+    if `preserved' restore, not
+end
+
+* Private helper for cmerge.
+program define _cmerge_results
+    gettoken macname 0 : 0
+    gettoken colon 0 : 0
+    local codes ""
+    foreach w of local 0 {
+        local l = strlen(`"`w'"')
+        local c ""
+        if inlist(`"`w'"', "1", "2", "3", "4", "5") local c `w'
+        else if substr("masters", 1, max(3, `l')) == `"`w'"' local c 1
+        else if substr("usings", 1, max(2, `l')) == `"`w'"' local c 2
+        else if substr("matches", 1, max(3, `l')) == `"`w'"' local c 3
+        else if substr("matched", 1, max(3, `l')) == `"`w'"' local c 3
+        else if substr("match_updates", 1, max(8, `l')) == `"`w'"' local c 4
+        else if substr("match_conflicts", 1, max(8, `l')) == `"`w'"' local c 5
+        else {
+            di as err `"`w':  invalid {it:resulttype}"'
+            di as err "{p 4 4 2}"
+            di as err "results, specified in options {bf:assert()} and {bf:keep()},"
+            di as err "are the integers 1 through 5, or"
+            di as err "{bf:master} (equivalent to 1),"
+            di as err "{bf:using} (2),"
+            di as err "{bf:match} (3),"
+            di as err "{bf:match_update} (4), or"
+            di as err "{bf:match_conflict} (5).  The last two arise only when"
+            di as err "option {cmd:update} is specified."
+            di as err "{p_end}"
+            exit 198
+        }
+        local codes `codes' `c'
+    }
+    local codes : list uniq codes
+    local codes : list sort codes
+    c_local `macname' "`codes'"
+end
+
+* Private helper for cmerge.
+program define _cmerge_template
+    args file newvars mergevars
+    local keepvars : list newvars - mergevars
+    if "`keepvars'" != "" keep `keepvars'
+    if _N > 0 {
+        quietly keep in 1
+        quietly drop in 1
+    }
+    foreach v of local mergevars {
+        quietly generate byte `v' = .
+    }
+    * keep, unlike drop _all, retains the _dta notes and characteristics
+    * that append passes on to the master
+    if "`keepvars'" == "" {
+        if "`mergevars'" != "" keep `mergevars'
+        else drop _all
+    }
+    quietly save `"`file'"', emptyok replace
+end
+
+* Private helper for cmerge.
+program define _cmerge_keys_sorted, rclass
+    syntax varlist
+    local n : word count `varlist'
+    local v : word `n' of `varlist'
+    local cond "(`v'[_n-1] <= `v')"
+    forvalues j = `=`n'-1'(-1)1 {
+        local v : word `j' of `varlist'
+        local cond "(`v'[_n-1] < `v' | (`v'[_n-1] == `v' & `cond'))"
+    }
+    capture assert `cond' in 2/l
+    return scalar sorted = (_rc == 0)
+end
+
+* Private helper for cmerge.
+program define _cmerge_label_mergevar
+    args mergevar
+    capture label list _merge
+    if _rc {
+        label define _merge 1 "Master only (1)" 2 "Using only (2)" ///
+            3 "Matched (3)" 4 "Missing updated (4)" 5 "Nonmissing conflict (5)"
+    }
+    label values `mergevar' _merge
+    label variable `mergevar' "Matching result from merge"
+end
+
+* Private helper for cmerge.
+program define _cmerge_assert
+    args codes n1 n2 n3 n4 n5
+    local failed = 0
+    forvalues c = 1/5 {
+        if !`: list c in codes' & `n`c'' > 0 local failed = 1
+    }
+    if !`failed' exit
+    local n : word count `codes'
+    local comma = cond(`n' > 2, ",", "")
+    di as err "{p 0 4 2}"
+    di as err "after {bf:merge}, not all observations"
+    local i = 0
+    foreach c of local codes {
+        local ++i
+        if `c' == 1 local text "from master"
+        else if `c' == 2 local text "from using"
+        else if `c' == 3 local text "matched"
+        else if `c' == 4 local text "matched and updated"
+        else local text "matched and conflicting"
+        if `i' == 1 di as err "`text'`comma'"
+        else if `i' < `n' di as err "`text'`comma'"
+        else di as err "or `text'"
+    }
+    di as err "{p_end}"
+    di as err "(merged result left in memory)"
+    global CTOOLS_cmerge_assert_failed 1
+    exit 9
+end
+
+* Private helper for cmerge.
+program define _cmerge_table
+    args isupdate m1 m2 m3 m4 m5 mergevar
+    if "`mergevar'" != "" {
+        forvalues c = 1/5 {
+            local v`c' "(`mergevar'==`c')"
+        }
+    }
+    di
+    di as txt _col(5) "Result" _col(33) "Number of obs"
+    di as txt _col(5) "{hline 41}"
+    di as txt _col(5) "Not matched" _col(30) as res %16.0fc (`m1'+`m2')
+    if (`m1' | `m2') {
+        di as txt _col(9) "from master" _col(30) as res %16.0fc `m1' as txt "  `v1'"
+        di as txt _col(9) "from using" _col(30) as res %16.0fc `m2' as txt "  `v2'"
+        di
+    }
+    if "`isupdate'" == "" {
+        di as txt _col(5) "Matched" _col(30) as res %16.0fc `m3' as txt "  `v3'"
+    }
+    else {
+        if (`m1' == 0 & `m2' == 0) di
+        di as txt _col(5) "Matched" _col(30) as res %16.0fc (`m3'+`m4'+`m5')
+        di as txt _col(9) "not updated" _col(30) as res %16.0fc `m3' as txt "  `v3'"
+        di as txt _col(9) "missing updated" _col(30) as res %16.0fc `m4' as txt "  `v4'"
+        di as txt _col(9) "nonmissing conflict" _col(30) as res %16.0fc `m5' as txt "  `v5'"
+    }
+    di as txt _col(5) "{hline 41}"
+end
+
+* Private helper for cmerge.
+program define _cmerge_clear_sortedby
+    local marked : sortedby
+    if "`marked'" == "" | _N == 0 exit
+    local v : word 1 of `marked'
+    * Stata drops the sort marker when a sort variable changes: change one
+    * value with replace, then put the original back through Mata (no copy
+    * of the variable is needed)
+    capture confirm string variable `v'
+    if _rc {
+        mata: __ctools_sb_hold = st_data(1, "`v'")
+        quietly replace `v' = cond(`v' == 0, 1, 0) in 1
+        mata: st_store(1, "`v'", __ctools_sb_hold)
+    }
+    else {
+        mata: __ctools_sb_hold = st_sdata(1, "`v'")
+        quietly replace `v' = cond(`v' == "", "x", "") in 1
+        mata: st_sstore(1, "`v'", __ctools_sb_hold)
+    }
+    mata: mata drop __ctools_sb_hold
+end
+
+
+capture mata: mata drop _cmerge_labels_define()
+capture mata: mata drop _cmerge_labels_write()
+capture mata: mata drop _cmerge_labels_read()
+mata:
+
+void _cmerge_labels_define(string scalar name, real colvector values, string colvector text)
+{
+    real scalar j
+    st_vlmodify(name,values,text)
+    // Mata deletes empty mappings. The native command creates them; only
+    // a validated label identifier, numeric code and literal empty text enter it.
+    for(j=1;j<=rows(values);j++) if(text[j]=="")
+        stata("label define "+name+" "+strofreal(values[j],"%21.0g")+" "+char(34)+char(34)+", modify")
+}
+
+// Labels are data: length-prefixed bytes never pass through Stata's parser.
+void _cmerge_labels_write(string scalar path, string scalar names)
+{
+    real scalar fh, i, j
+    real colvector values
+    string colvector labels, text
+    labels = tokens(names)'
+    fh = fopen(path, "w")
+    fput(fh, strofreal(rows(labels)))
+    for (i=1; i<=rows(labels); i++) {
+        st_vlload(labels[i], values, text)
+        fput(fh, labels[i])
+        fput(fh, strofreal(rows(values)))
+        for (j=1; j<=rows(values); j++) {
+            fput(fh, strofreal(values[j], "%21.0g"))
+            fput(fh, strofreal(strlen(text[j])))
+            fwrite(fh, text[j])
+        }
+    }
+    fclose(fh)
+}
+void _cmerge_labels_read(string scalar path)
+{
+    real scalar fh, n, i, j, k, bytes
+    real colvector values
+    string scalar name
+    string colvector text
+    fh = fopen(path, "r")
+    n = strtoreal(fget(fh))
+    for (i=1; i<=n; i++) {
+        name = fget(fh)
+        k = strtoreal(fget(fh))
+        values = J(k,1,.)
+        text = J(k,1,"")
+        for (j=1; j<=k; j++) {
+            values[j] = strtoreal(fget(fh))
+            bytes = strtoreal(fget(fh))
+            if (bytes) text[j] = fread(fh, bytes)
+        }
+        if (!st_vlexists(name)) _cmerge_labels_define(name, values, text)
+    }
+    fclose(fh)
+}
+end
+
+* ctools-helpers:begin (generated by scripts/sync_release.py from src/ado; edit those files)
+* Private monotonic timestamp in seconds; no public Stata timer IDs.
+program define _ctools_clock
+    version 14.1
+    args target
+    tempname held
+    _return hold `held'
+    capture noisily {
+        * Once registered, this plugin stays loaded for the Stata session.
+        * Resolve its path and check its protocol only on first use (or
+        * after discard), rather than searching the ado-path at every lap.
+        capture plugin call ctools_clock_plugin, "clock"
+        if _rc {
+            _ctools_load
+            capture program ctools_clock_plugin, plugin using("`__ctools_plugin'")
+            if _rc != 0 & _rc != 110 exit _rc
+            plugin call ctools_clock_plugin, "clock"
+        }
+    }
+    local rc = _rc
+    _return restore `held'
+    if `rc' exit `rc'
+    c_local `target' `ctools_clock_value'
+end
+
+* Shared plugin loader and identity contract
+program define _ctools_load
+    version 14.1
+    * Not rclass, and findfile's r() is undone, so the caller's r() survives;
+    * identity comes back through c_local.
+    local __os = c(os)
+    local __machine = c(machine_type)
+    local __is_mac = 0
+    if "`__os'" == "MacOSX" {
+        local __is_mac = 1
+    }
+    else if strpos(lower("`__machine'"), "mac") > 0 {
+        local __is_mac = 1
+    }
+
+    local __plugin = ""
+    if "`__os'" == "Windows" {
+        local __plugin "ctools_windows.plugin"
+    }
+    else if `__is_mac' {
+        local __is_arm = 0
+        if strpos(lower("`__machine'"), "apple") > 0 | strpos(lower("`__machine'"), "arm") > 0 | strpos(lower("`__machine'"), "silicon") > 0 {
+            local __is_arm = 1
+        }
+        if `__is_arm' == 0 & !strpos(lower("`__machine'"), "intel") & !strpos(lower("`__machine'"), "x86") {
+            tempfile __archfile
+            quietly shell uname -m > "`__archfile'" 2>&1
+            tempname __fh
+            file open `__fh' using "`__archfile'", read text
+            file read `__fh' __archline
+            file close `__fh'
+            capture erase "`__archfile'"
+            if strpos("`__archline'", "arm64") > 0 {
+                local __is_arm = 1
+            }
+        }
+        if `__is_arm' {
+            local __plugin "ctools_mac_arm.plugin"
+        }
+        else {
+            local __plugin "ctools_mac_x86.plugin"
+        }
+    }
+    else if "`__os'" == "Unix" {
+        local __plugin "ctools_linux.plugin"
+    }
+    else {
+        local __plugin "ctools.plugin"
+    }
+
+    * The ado/plugin argument protocol, stamped from config/release.json.
+    local __ado_protocol "6"
+    local __reinstall `"net install ctools, from("https://raw.githubusercontent.com/mdroste/stata-ctools/main/build") replace"'
+
+    tempname __rhold
+    _return hold `__rhold'
+    capture findfile `__plugin'
+    local __found = (_rc == 0)
+    local __path `"`r(fn)'"'
+    _return restore `__rhold'
+    local __wanted "`__plugin'"
+    if !`__found' & "`__plugin'" != "ctools.plugin" local __plugin "ctools.plugin"
+    capture program ctools_plugin, plugin using("`__plugin'")
+    local __load_rc = _rc
+    if `__load_rc' != 0 & `__load_rc' != 110 {
+        di as error "ctools: could not load the plugin `__plugin'"
+        di as error `"  Stata reports c(os) "`__os'" and c(machine_type) "`__machine'"; ctools selected `__wanted'."'
+        if `__found' di as error `"  The plugin file is `__path'."'
+        else di as error "  `__wanted' was not found on the ado-path; reinstall ctools."
+        di as error "  Stata's plugin loader reported:"
+        capture noisily program ctools_plugin, plugin using("`__plugin'")
+        if "`__os'" == "Unix" & !`__is_mac' {
+            di as error "  The distribution Linux plugin needs x86-64 and glibc 2.17 or later; OpenMP is linked statically."
+            di as error "  Run ldd -r on the plugin to inspect missing libraries or symbols."
+        }
+        else if `__is_mac' {
+            di as error "  On macOS, check that the plugin is the notarized ctools release and is not quarantined."
+        }
+        di as error "  See https://github.com/mdroste/stata-ctools/blob/main/docs/INSTALLATION.md#troubleshooting"
+        exit `__load_rc'
+    }
+    local ctools_plugin_hdfe_screen
+    local ctools_plugin_hdfe_markout
+    local ctools_plugin_hdfe_fvlevels
+    capture plugin call ctools_plugin, "version"
+    local __id_rc = _rc
+    if `__id_rc' | "`ctools_plugin_protocol'" != "`__ado_protocol'" {
+        local __has = cond("`ctools_plugin_protocol'" == "", "none", "`ctools_plugin_protocol'")
+        di as error "ctools: the plugin `__plugin' does not match the installed ado files."
+        local __ident = cond("`ctools_plugin_version'" == "", "", " (plugin version `ctools_plugin_version', revision `ctools_plugin_revision')")
+        di as error "  The ado files need plugin protocol `__ado_protocol'; the loaded plugin reports `__has'`__ident'."
+        di as error "  Reinstall ctools so its ado files and plugins come from the same release:"
+        di as error `"    `__reinstall'"'
+        di as error "  Then restart Stata, because a plugin stays loaded until Stata exits."
+        exit 9
+    }
+    * Stata keeps a loaded plugin until it exits: ctools, update checks this
+    * (Windows cannot replace a loaded plugin file)
+    global CTOOLS_PLUGIN_LOADED 1
+    c_local __ctools_plugin "`__plugin'"
+    c_local __ctools_plugin_version "`ctools_plugin_version'"
+    c_local __ctools_plugin_revision "`ctools_plugin_revision'"
+    c_local __ctools_plugin_protocol "`ctools_plugin_protocol'"
+    c_local __ctools_plugin_hdfe_screen = ("`ctools_plugin_hdfe_screen'" == "1")
+    c_local __ctools_plugin_hdfe_markout = ("`ctools_plugin_hdfe_markout'" == "1")
+    c_local __ctools_plugin_hdfe_fvlevels = ("`ctools_plugin_hdfe_fvlevels'" == "1")
+    capture confirm number 0
+end
+
+* _ctools_strw — set string width metadata for ctools flat buffer optimization
+* 
+* Usage:  _ctools_strw varlist
+* 
+* Sets local __ctools_strw in CALLER's scope containing comma-separated
+* string variable widths (0 = numeric, >0 = str width e.g. 17 for str17).
+* The ctools C plugin reads this local automatically via SF_macro_use
+* to enable flat buffer string I/O (eliminates per-string strlen, memcpy,
+* and arena atomic CAS overhead).
+* 
+* Example:
+* _ctools_strw `allvars'
+* plugin call ctools_plugin `allvars', "mycommand args"
+* * C plugin automatically detects __ctools_strw local
+
+program define _ctools_strw
+    syntax varlist
+
+    local __strw ""
+    local __sep ""
+    foreach v of local varlist {
+        local __type : type `v'
+        if substr("`__type'", 1, 3) == "str" {
+            local __w = real(substr("`__type'", 4, .))
+            if missing(`__w') local __w = 0
+        }
+        else {
+            local __w = 0
+        }
+        local __strw "`__strw'`__sep'`__w'"
+        local __sep ","
+    }
+    c_local __ctools_strw `__strw'
+end
+
+* ctools: the timing breakdown that verbose displays
+* _ctools_timing <title> [, C(rows) CTOTal(#) STata(rows) WALL(#) INFO(rows)
+*     THReads(#) OPENmp(#)]
+* draws the layout every ctools command uses for verbose:
+*
+*     -------------------------------------------------------
+*     <title> timing breakdown:
+*     -------------------------------------------------------
+*       C plugin internals:
+*         Data load:                0.0012 sec
+*       -----------------------------------------------------
+*         C plugin total:           0.0012 sec
+*
+*       Stata overhead:
+*         Pre-plugin setup:         0.0010 sec
+*       -----------------------------------------------------
+*         Stata overhead total:     0.0010 sec
+*     -------------------------------------------------------
+*         Wall clock total:         0.0022 sec
+*     -------------------------------------------------------
+*
+*       Observations:             2000
+*
+*       Thread diagnostics:
+*         OpenMP enabled:                1
+*         Max threads available:        16
+*     -------------------------------------------------------
+*
+* c() and stata() hold "label" seconds pairs; each seconds is one number
+* (empty or missing shows as 0), optionally followed by a note in
+* parentheses shown after it, as in "IRLS loop" 0.31 "(5 iterations)". A
+* label that starts with spaces is part of the row above it: it is indented
+* by those spaces and left out of the section total. ctotal() defaults to the sum of the C rows and wall() to the
+* two totals; give them when the rows do not add up to the measured total.
+* The C section is shown when c() or ctotal() is given, the Stata section
+* when stata() is. info() holds "label" "value" pairs shown below the totals,
+* and threads() (with openmp()) adds the thread diagnostics. Display only:
+* r(), s() and e() are left alone.
+program define _ctools_timing
+    version 14.1
+    syntax anything(name=title) [, C(string asis) CTOTal(string) STata(string asis) ///
+        WALL(string) INFO(string asis) THReads(string) OPENmp(string)]
+    local csum 0
+    local ssum 0
+    di as text ""
+    di as text "{hline 55}"
+    di as text `"`title' timing breakdown:"'
+    di as text "{hline 55}"
+    local hasc = `"`c'"' != "" | "`ctotal'" != ""
+    if `hasc' {
+        di as text "  C plugin internals:"
+        _ctools_timing_rows csum `c'
+        if "`ctotal'" == "" local ctotal `csum'
+        di as text "  {hline 53}"
+        _ctools_timing_rows csum "C plugin total" `ctotal'
+    }
+    if `"`stata'"' != "" {
+        if `hasc' di as text ""
+        di as text "  Stata overhead:"
+        _ctools_timing_rows ssum `stata'
+        di as text "  {hline 53}"
+        _ctools_timing_rows ssum "Stata overhead total" `ssum'
+    }
+    if "`wall'" == "" local wall = `csum' + `ssum'
+    di as text "{hline 55}"
+    _ctools_timing_rows wall "Wall clock total" `wall'
+    di as text "{hline 55}"
+    if `"`info'"' != "" {
+        di as text ""
+        while `"`info'"' != "" {
+            gettoken label info : info
+            gettoken value info : info
+            di as text `"  `label':"' _col(29) as result `"`value'"'
+        }
+    }
+    if "`threads'" != "" {
+        di as text ""
+        di as text "  Thread diagnostics:"
+        if "`openmp'" != "" di as text "    OpenMP enabled:" _col(29) as result %8.0f `openmp'
+        di as text "    Max threads available:" _col(29) as result %8.0f `threads'
+        di as text "{hline 55}"
+    }
+end
+
+* _ctools_timing_rows <total> ["label" seconds ["(note)"] ...] shows the rows
+* of one section and puts the sum of its top-level seconds in the caller's
+* <total>.
+program define _ctools_timing_rows
+    version 14.1
+    gettoken total 0 : 0
+    local sum 0
+    while `"`0'"' != "" {
+        gettoken label 0 : 0
+        gettoken value 0 : 0
+        if "`value'" == "" | "`value'" == "." local value 0
+        local note
+        gettoken next rest : 0
+        if substr(`"`next'"', 1, 1) == "(" {
+            local note `"  `next'"'
+            local 0 `"`rest'"'
+        }
+        local name = strltrim(`"`label'"')
+        local indent = strlen(`"`label'"') - strlen(`"`name'"')
+        if !`indent' local sum = `sum' + `value'
+        di as text _col(`=5 + `indent'') `"`name':"' _col(29) as result %8.4f `value' ///
+            " sec" as text `"`note'"'
+    }
+    c_local `total' `sum'
+end
+* ctools-helpers:end

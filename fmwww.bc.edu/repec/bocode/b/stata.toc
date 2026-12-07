@@ -108,6 +108,7 @@ p bsopm module to compute Black-Scholes European Option Pricing Model
 p bspline modules to compute B-splines parameterized by their values at reference points
 p bta2score module to generate beta to score
 p btobit module to produce a test of the tobit specification
+p btransport module to combining a survey with census data when a discrete variable is observed only in the survey
 p buckley module to implement Buckley-James method for analysing censored data
 p bugsdat module to convert a Stata datafile into the S-plus format used in Winbugs
 p bugwrite module to write data from Stata into a format compatible with WinBUGS 

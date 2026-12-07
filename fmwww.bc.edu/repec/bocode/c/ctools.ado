@@ -1,38 +1,167 @@
-*! version 1.2.4 20261103 github.com/mdroste/stata-ctools
+*! version 1.5.3 20261203 github.com/mdroste/stata-ctools
 
 program define ctools, rclass
     version 14.1
 
-    syntax [, Version ENVironment_check Verbose UPDATE THReads(string) PERManently]
+    syntax [, Version ENVironment_check Verbose UPDATE FORCE THReads(string) PERManently]
 
     if "`permanently'" != "" & `"`threads'"' == "" {
         di as error "option permanently requires threads()"
         exit 198
     }
-
-    if "`update'" != "" {
-        di as text ""
-        di as text "Checking for ctools updates..."
-        di as text ""
-
-        capture noisily net install ctools, from("https://raw.githubusercontent.com/mdroste/stata-ctools/main/build") replace
-        local update_rc = _rc
-
-        if `update_rc' == 0 {
-            di as text ""
-            di as text "{bf:ctools has been updated successfully.}"
-            di as text "Restart Stata so the new plugin is loaded."
-        }
-        else {
-            * r(631) is net's "host not found": the update could not be checked.
-            di as error ""
-            di as error "Update failed with error code `update_rc'."
-            di as error "Please check your internet connection and try again."
-        }
-        exit `update_rc'
+    if "`force'" != "" & "`update'" == "" {
+        di as error "option force requires update"
+        exit 198
     }
 
-    local __ado_version "1.2.4"
+    local __ado_version "1.5.3"
+    if "`update'" != "" {
+        if "`version'`environment_check'`verbose'`permanently'" != "" | `"`threads'"' != "" {
+            di as error "update may only be combined with force"
+            exit 198
+        }
+        quietly findfile ctools.ado
+        local __active_before `"`r(fn)'"'
+        * GitHub's latest release excludes drafts and prereleases. Each
+        * release tag holds the installable package in build/.
+        local __api "https://api.github.com/repos/mdroste/stata-ctools/releases/latest"
+        local __site "https://raw.githubusercontent.com/mdroste/stata-ctools"
+        di as text ""
+        di as text "Checking GitHub for the latest ctools release..."
+        tempfile __reply
+        capture copy "`__api'" "`__reply'"
+        local __rc = _rc
+        if `__rc' {
+            * r(2) after a timeout and r(631) for an unknown host mean GitHub
+            * could not be reached; r(601) includes GitHub refusing the request.
+            di as error "Could not read the latest ctools release from GitHub (error code `__rc')."
+            di as error "Check your internet connection and try again. GitHub limits how often one"
+            di as error "network address may ask, so a refused check may work again within an hour."
+            exit `__rc'
+        }
+        tempname __json
+        scalar `__json' = fileread("`__reply'")
+        local __tag
+        if ustrregexm(`__json', `""tag_name"[ ]*:[ ]*"([^"]*)""') local __tag = ustrregexs(1)
+        if !ustrregexm(`"`__tag'"', "^[vV]?[0-9]+\.[0-9]+\.[0-9]+$") {
+            di as error "GitHub's reply did not name a ctools release version."
+            exit 672
+        }
+        local __latest = ustrregexra("`__tag'", "^[vV]", "")
+
+        * Compare major, minor and patch; the most significant difference wins.
+        local __have = subinstr("`__ado_version'", ".", " ", .)
+        local __want = subinstr("`__latest'", ".", " ", .)
+        local __newer 0
+        forvalues __i = 3(-1)1 {
+            local __a : word `__i' of `__have'
+            local __b : word `__i' of `__want'
+            if `__b' > `__a' local __newer 1
+            else if `__b' < `__a' local __newer -1
+        }
+        di as text "  Installed version" _col(22) as result "`__ado_version'"
+        di as text "  Latest release" _col(22) as result "`__latest'"
+        local __install = `__newer' > 0 | "`force'" != ""
+        if !`__install' & `__newer' == 0 di as text "ctools is up to date."
+        else if !`__install' {
+            di as text "The installed ctools is newer than the latest release; nothing was installed."
+            di as text "Type {cmd:ctools, update force} to install release `__latest' instead."
+        }
+        else {
+            * Windows cannot overwrite a plugin this session has loaded: net
+            * install would stop after replacing the ado files, leaving them
+            * with the old plugin
+            if c(os) == "Windows" & "$CTOOLS_PLUGIN_LOADED" == "1" {
+                di as error "ctools: the plugin is loaded in this Stata session, and Windows cannot replace it."
+                di as error "  Restart Stata and run {cmd:ctools, update} before any other ctools command."
+                exit 498
+            }
+            di as text ""
+            di as text "Installing ctools `__latest'..."
+            local __from "`__site'/`__tag'/build"
+            capture noisily net install ctools, from("`__from'") replace
+            local __rc = _rc
+            if `__rc' {
+                di as error ""
+                di as error "Update failed with error code `__rc'."
+                * r(631)-r(633) are net's host and connection errors, r(2) and
+                * r(601) a file not found at the source
+                if inlist(`__rc', 2, 601, 631, 632, 633) {
+                    di as error "Please check your internet connection and try again."
+                }
+                else {
+                    di as error "The installed files could not all be replaced; restart Stata and run"
+                    di as error "  {cmd:ctools, update force} before any other ctools command."
+                }
+                exit `__rc'
+            }
+
+            * net keeps one package record per source address, so earlier
+            * installs from GitHub (main or another tag) stay listed by ado
+            * dir and make ado uninstall ctools ambiguous. Their records are
+            * removed once the new record exists. ado uninstall keeps files
+            * that another record lists, so only files a later release
+            * dropped are deleted. Without the new record (net found every
+            * file up to date and recorded nothing), nothing is removed.
+            * Record lines are read through Mata so that quotes in package
+            * descriptions are never parsed as Stata syntax. net records a
+            * local folder with backslashes, so sources compare with slashes.
+            local __stale
+            local __found 0
+            local __trk "`c(sysdir_plus)'stata.trk"
+            capture confirm file "`__trk'"
+            if !_rc {
+                local __n 0
+                tempname __fh
+                file open `__fh' using "`__trk'", read text
+                file read `__fh' __line
+                while r(eof) == 0 {
+                    mata: st_local("__key", substr(st_local("__line"), 1, 2))
+                    if "`__key'" == "S " {
+                        local ++__n
+                        mata: st_local("__src", subinstr(substr(st_local("__line"), 3, .), char(92), "/"))
+                    }
+                    else if "`__key'" == "N " {
+                        mata: st_local("__ours", strofreal(strtrim(st_local("__line")) == "N ctools.pkg" & strpos(st_local("__src"), "mdroste/stata-ctools") > 0))
+                        mata: st_local("__this", strofreal(st_local("__src") == subinstr(st_local("__from"), char(92), "/")))
+                        if `__ours' & `__this' local __found 1
+                        else if `__ours' local __stale `__n' `__stale'
+                    }
+                    file read `__fh' __line
+                }
+                file close `__fh'
+            }
+            * Highest number first, so the numbers still to remove stay valid.
+            if `__found' {
+                foreach __i of local __stale {
+                    capture ado uninstall [`__i']
+                }
+                if "`__stale'" != "" di as text "(records of earlier ctools installs from GitHub were removed from {cmd:ado dir})"
+            }
+            di as text ""
+            quietly findfile ctools.ado
+            local __active_after `"`r(fn)'"'
+            tempname __active_file
+            file open `__active_file' using `"`macval(__active_after)'"', read text
+            file read `__active_file' __active_header
+            file close `__active_file'
+            if !strpos(`"`macval(__active_header)'"', "version `__latest' ") {
+                di as error "The release was installed, but another ctools.ado still takes precedence:"
+                di as error `"`macval(__active_after)'"'
+                di as error "Remove that older copy from the adopath before using the update."
+                exit 498
+            }
+            di as text "{bf:ctools `__latest' has been installed.}"
+            di as text "Restart Stata so the new plugin is loaded."
+            di as text `"Release notes: {browse "https://github.com/mdroste/stata-ctools/releases/tag/`__tag'"}"'
+        }
+        * Returned last: commands run above may replace r().
+        return local version "`__ado_version'"
+        return local latest_version "`__latest'"
+        return scalar updated = `__install'
+        exit
+    }
+
     if "`environment_check'" != "" | "`version'" != "" | `"`threads'"' != "" {
         * Load the plugin if not already loaded
         _ctools_load
@@ -152,16 +281,24 @@ program define ctools, rclass
     di as result "╚██████╗   ██║   ╚██████╔╝╚██████╔╝███████╗███████║"
     di as result " ╚═════╝   ╚═╝    ╚═════╝  ╚═════╝ ╚══════╝╚══════╝"
     di as text ""
-    di as text "  {it:C-accelerated tools for Stata}{col 56}v1.2.4"
+    di as text "  {it:C-accelerated tools for Stata}{col 56}v1.5.3"
     di as text "{hline 60}"
     di as text ""
     di as text "{ul:Data Management}"
     di as text "  {help cimport:cimport}      Import delimited/Excel data"
     di as text "  {help cexport:cexport}      Export delimited/Excel data"
+    di as text "  {help csql:csql}         SQL on data, Parquet, CSV and .dta files"
     di as text "  {help cdistinct:cdistinct}    Report distinct values"
+    di as text "  {help cegen:cegen}        Extensions to generate"
+    di as text "  {help creplace:creplace}     Replace values (exploratory)"
+    di as text "  {help ccollapse:ccollapse}    Collapse to summary statistics"
+    di as text "  {help cineq:cineq}        Inequality and distributional statistics"
     di as text "  {help chdfe:chdfe}        Remove fixed effects from variables"
     di as text "  {help csort:csort}        Sort dataset"
     di as text "  {help cmerge:cmerge}       Merge datasets"
+    di as text "  {help cjoinby:cjoinby}      Join all pairs within groups"
+    di as text "  {help creshape:creshape}     Reshape wide to long and back"
+    di as text "  {help cfuzzyjoin:cfuzzyjoin}   Fuzzy joins and string groups"
     di as text "  {help csample:csample}      Sample without replacement"
     di as text "  {help cbsample:cbsample}     Sample with replacement"
     di as text "  {help cencode:cencode}      String to labeled numeric"
@@ -171,8 +308,10 @@ program define ctools, rclass
     di as text "  {help crangestat:crangestat}   Range statistics"
     di as text ""
     di as text "  {help cinterpolate:cinterpolate} Linear and cubic interpolation"
+    di as text "  {help ctsfill:ctsfill}      Fill in gaps in time series"
     di as text "  {help csplit:csplit}       Split strings into fields"
     di as text "  {help crangejoin:crangejoin}   Interval joins"
+    di as text "  {help cgeonear:cgeonear}     Nearest neighbors and distances"
     di as text ""
     di as text "{ul:Estimation}"
     di as text "  {help creghdfe:creghdfe}     OLS with multi-way FE"
@@ -187,8 +326,119 @@ program define ctools, rclass
     di as text "{ul:Utilities}"
     di as text "  {cmd:ctools, environment_check} - Check plugin status and threads"
     di as text "  {cmd:ctools, threads(#)}        - Set threads ({cmd:permanently} saves it)"
-    di as text "  {cmd:ctools, update}            - Update to latest version"
+    di as text "  {cmd:ctools, update}            - Install the latest GitHub release"
     di as text ""
     di as text "For help: {cmd:help} {it:command}    Source: {browse github.com/mdroste/stata-ctools}"
     di as text "{hline 60}"
 end
+
+* ctools-helpers:begin (generated by scripts/sync_release.py from src/ado; edit those files)
+* Shared plugin loader and identity contract
+program define _ctools_load
+    version 14.1
+    * Not rclass, and findfile's r() is undone, so the caller's r() survives;
+    * identity comes back through c_local.
+    local __os = c(os)
+    local __machine = c(machine_type)
+    local __is_mac = 0
+    if "`__os'" == "MacOSX" {
+        local __is_mac = 1
+    }
+    else if strpos(lower("`__machine'"), "mac") > 0 {
+        local __is_mac = 1
+    }
+
+    local __plugin = ""
+    if "`__os'" == "Windows" {
+        local __plugin "ctools_windows.plugin"
+    }
+    else if `__is_mac' {
+        local __is_arm = 0
+        if strpos(lower("`__machine'"), "apple") > 0 | strpos(lower("`__machine'"), "arm") > 0 | strpos(lower("`__machine'"), "silicon") > 0 {
+            local __is_arm = 1
+        }
+        if `__is_arm' == 0 & !strpos(lower("`__machine'"), "intel") & !strpos(lower("`__machine'"), "x86") {
+            tempfile __archfile
+            quietly shell uname -m > "`__archfile'" 2>&1
+            tempname __fh
+            file open `__fh' using "`__archfile'", read text
+            file read `__fh' __archline
+            file close `__fh'
+            capture erase "`__archfile'"
+            if strpos("`__archline'", "arm64") > 0 {
+                local __is_arm = 1
+            }
+        }
+        if `__is_arm' {
+            local __plugin "ctools_mac_arm.plugin"
+        }
+        else {
+            local __plugin "ctools_mac_x86.plugin"
+        }
+    }
+    else if "`__os'" == "Unix" {
+        local __plugin "ctools_linux.plugin"
+    }
+    else {
+        local __plugin "ctools.plugin"
+    }
+
+    * The ado/plugin argument protocol, stamped from config/release.json.
+    local __ado_protocol "6"
+    local __reinstall `"net install ctools, from("https://raw.githubusercontent.com/mdroste/stata-ctools/main/build") replace"'
+
+    tempname __rhold
+    _return hold `__rhold'
+    capture findfile `__plugin'
+    local __found = (_rc == 0)
+    local __path `"`r(fn)'"'
+    _return restore `__rhold'
+    local __wanted "`__plugin'"
+    if !`__found' & "`__plugin'" != "ctools.plugin" local __plugin "ctools.plugin"
+    capture program ctools_plugin, plugin using("`__plugin'")
+    local __load_rc = _rc
+    if `__load_rc' != 0 & `__load_rc' != 110 {
+        di as error "ctools: could not load the plugin `__plugin'"
+        di as error `"  Stata reports c(os) "`__os'" and c(machine_type) "`__machine'"; ctools selected `__wanted'."'
+        if `__found' di as error `"  The plugin file is `__path'."'
+        else di as error "  `__wanted' was not found on the ado-path; reinstall ctools."
+        di as error "  Stata's plugin loader reported:"
+        capture noisily program ctools_plugin, plugin using("`__plugin'")
+        if "`__os'" == "Unix" & !`__is_mac' {
+            di as error "  The distribution Linux plugin needs x86-64 and glibc 2.17 or later; OpenMP is linked statically."
+            di as error "  Run ldd -r on the plugin to inspect missing libraries or symbols."
+        }
+        else if `__is_mac' {
+            di as error "  On macOS, check that the plugin is the notarized ctools release and is not quarantined."
+        }
+        di as error "  See https://github.com/mdroste/stata-ctools/blob/main/docs/INSTALLATION.md#troubleshooting"
+        exit `__load_rc'
+    }
+    local ctools_plugin_hdfe_screen
+    local ctools_plugin_hdfe_markout
+    local ctools_plugin_hdfe_fvlevels
+    capture plugin call ctools_plugin, "version"
+    local __id_rc = _rc
+    if `__id_rc' | "`ctools_plugin_protocol'" != "`__ado_protocol'" {
+        local __has = cond("`ctools_plugin_protocol'" == "", "none", "`ctools_plugin_protocol'")
+        di as error "ctools: the plugin `__plugin' does not match the installed ado files."
+        local __ident = cond("`ctools_plugin_version'" == "", "", " (plugin version `ctools_plugin_version', revision `ctools_plugin_revision')")
+        di as error "  The ado files need plugin protocol `__ado_protocol'; the loaded plugin reports `__has'`__ident'."
+        di as error "  Reinstall ctools so its ado files and plugins come from the same release:"
+        di as error `"    `__reinstall'"'
+        di as error "  Then restart Stata, because a plugin stays loaded until Stata exits."
+        exit 9
+    }
+    * Stata keeps a loaded plugin until it exits: ctools, update checks this
+    * (Windows cannot replace a loaded plugin file)
+    global CTOOLS_PLUGIN_LOADED 1
+    c_local __ctools_plugin "`__plugin'"
+    c_local __ctools_plugin_version "`ctools_plugin_version'"
+    c_local __ctools_plugin_revision "`ctools_plugin_revision'"
+    c_local __ctools_plugin_protocol "`ctools_plugin_protocol'"
+    c_local __ctools_plugin_hdfe_screen = ("`ctools_plugin_hdfe_screen'" == "1")
+    c_local __ctools_plugin_hdfe_markout = ("`ctools_plugin_hdfe_markout'" == "1")
+    c_local __ctools_plugin_hdfe_fvlevels = ("`ctools_plugin_hdfe_fvlevels'" == "1")
+    capture confirm number 0
+end
+* ctools-helpers:end

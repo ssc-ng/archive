@@ -186,6 +186,9 @@ p xtpraisk module to perform Prais-Winsten regression with AR(k) errors and pane
 p xtpretest module to provide a Comprehensive Panel Data Pre-Testing Suite 
 p xtprobitunbal module to estimate Dynamic Probit Random Effects Models with Unbalanced Panels
 p xtpsse module to estimate a conditional fixed-effects Poisson panel regression
+p xtptcoint module to perform Nonlinear panel unit-root and cointegration tests, error-correction models and regime-wise Granger causality
+p xtptqr module to perform Multi-kink quantile regression for longitudinal and cross-section data:
+p xtptr module to perform Panel threshold and panel kink regression with fixed effects
 p xtpunitcoint module to compute panel cointegration and stationarity tests with structural breaks and common factors
 p xtpvarcoint module to perform Panel VAR Modeling with Cointegration, Structural Breaks, and Cross-Sectional Dependence
 p xtqptest module to perform Born & Breitung Bias-corrected LM-based test for serial correlation

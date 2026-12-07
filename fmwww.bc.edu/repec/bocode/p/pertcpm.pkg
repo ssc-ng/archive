@@ -1,0 +1,55 @@
+d 'PERTCPM': module for project scheduling with CPM and PERT, Monte Carlo risk analysis, minimum-cost crashing and resource levelling
+d
+d  pertcpm schedules projects in activity-on-node form by the
+d Critical Path Method (CPM) and PERT, for a single project or,
+d through by(), for thousands of projects at once, for example all
+d capital projects of a ministry, all sites of a firm or comparable
+d projects across states and countries. The forward and backward
+d passes give the earliest and latest start and finish times, total
+d float and free float of every activity; all critical paths are
+d listed, finish-to-start lags and leads are allowed, and cyclic or
+d incomplete precedence lists are reported clearly. In PERT mode
+d the command reports expected times, variances, the probability of
+d completion by a target date and the duration met with a chosen
+d probability; because the classical PERT approximation is
+d optimistic when paths merge, a Monte Carlo simulation of the
+d whole network (beta-PERT, triangular or uniform activity times)
+d gives the full distribution of project duration, simulated
+d completion probabilities and the criticality index of each
+d activity. The minimum-cost time-cost trade-off (crashing) is
+d solved exactly as a linear program, so the plan remains optimal
+d when several critical paths must be shortened together, and the
+d full trade-off curve can be traced. Resource-loading profiles,
+d Burgess-Killebrew resource levelling within float, budget
+d S-curves for the earliest- and latest-start schedules and
+d calendar or working-day dates are also provided. Graphs include
+d Gantt charts, activity-on-node network diagrams, the simulated
+d duration distribution, resource histograms, S-curves and the
+d time-cost trade-off curve. Activity-level results can be saved as
+d variables, and project-level results for many projects are
+d written to a frame and optionally to a dataset. 
+d
+d KW: project management
+d KW: critical path method
+d KW: CPM
+d KW: PERT
+d KW: Monte Carlo simulation
+d KW: criticality index
+d KW: project crashing
+d KW: time-cost trade-off
+d KW: resource levelling
+d KW: Gantt chart
+d KW: operations research
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261206
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f pertcpm.ado
+f pertcpm.sthlp
+f pertcpm_examples.do
+f pertcpm_cert.do
+f ../o/ortools_certify_all.do

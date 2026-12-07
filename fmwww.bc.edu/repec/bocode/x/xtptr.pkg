@@ -1,0 +1,31 @@
+d 'XTPTR': module to perform Panel threshold and panel kink regression with fixed effects
+d
+d      xtptr estimates the fixed-effects panel threshold regression
+d of Hansen (1999),	   y_it = u_i + x_it'b + r_it'd_1 1(q_it <
+d g_1) + r_it'd_2 1(g_1 ² q_it < g_2) + ... + r_it'd_(m+1) 1(q_it
+d ³ g_m) + e_it,    and the fixed-effects panel kink regression of
+d Zhang, Zhou and Jiang (2017),        y_it = u_i + b_-(x_it - g)_-
+d + b_+(x_it - g)_+ + z_it'c + e_it. 
+d
+d KW: panel data
+d KW: threshold models
+d KW: panel kink models
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261206
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f xtptr.ado
+f xtptr.sthlp
+f xtptrplot.ado
+f xtptrplot.sthlp
+f xtptr_engine.ado
+f xtptr_estat.ado
+f xtptr_example.do
+f xtptr_invest.dta
+f xtptr_methods.sthlp
+f xtptr_p.ado
+f xtptr_postestimation.sthlp

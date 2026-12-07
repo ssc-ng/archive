@@ -1,4 +1,4 @@
-*! version 1.2.4 20261103 github.com/mdroste/stata-ctools
+*! version 1.5.3 20261203 github.com/mdroste/stata-ctools
 
 program define creghdfe_p, rclass
     version 14.1
@@ -23,7 +23,9 @@ program define creghdfe_p, rclass
         local xb "xb"
     }
 
-    local fixed_effects "`e(absorb)'"
+    * As reghdfe labels d and xbd: the absorbed effects, or _cons without
+    * absorb()
+    local fixed_effects "`e(absvars)'"
 
     * Except for xb and stdp, we need the previously computed residuals
     if "`xb'" == "" & "`stdp'" == "" {
@@ -36,6 +38,15 @@ program define creghdfe_p, rclass
             di as error "residual variable `e(resid)' not found"
             exit 111
         }
+    }
+
+    local depvar `e(depvar)'
+    if "`d'`xbd'`dresiduals'" != "" {
+        * An absent y must not abbreviate to a different variable such as y_old.
+        local base = regexr("`depvar'", "^.*[.]", "")
+        confirm numeric variable `base', exact
+        quietly tsrevar `depvar'
+        local depvar `r(varlist)'
     }
 
     if "`xb'" != "" | "`stdp'" != "" {
@@ -54,20 +65,19 @@ program define creghdfe_p, rclass
         * d: y - xb - resid = fixed effects
         tempvar xbvar
         PredictXB `xbvar' `if' `in', xb
-        gen double `varlist' = `e(depvar)' - `xbvar' - `e(resid)' `if' `in'
+        gen double `varlist' = `depvar' - `xbvar' - `e(resid)' `if' `in'
         label var `varlist' "d[`fixed_effects']"
     }
     else if "`xbd'" != "" {
         * xbd: y - resid = xb + d = fitted values including FE
-        gen double `varlist' = `e(depvar)' - `e(resid)' `if' `in'
+        gen double `varlist' = `depvar' - `e(resid)' `if' `in'
         label var `varlist' "Xb + d[`fixed_effects']"
     }
     else if "`dresiduals'" != "" {
         * dresiduals: y - xb = d + resid
         tempvar xbvar
         PredictXB `xbvar' `if' `in', xb
-        gen double `varlist' = `e(depvar)' - `xbvar' `if' `in'
-        label var `varlist' "d + e"
+        gen double `varlist' = `depvar' - `xbvar' `if' `in'
     }
     else {
         error 100

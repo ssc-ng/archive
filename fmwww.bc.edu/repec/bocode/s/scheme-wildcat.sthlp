@@ -1,14 +1,16 @@
 {smcl}
 {* *! version 1.0.0  06nov2026}{...}
 {viewerjumpto "Syntax" "wildcat##syntax"}{...}
+{viewerjumpto "Installation" "wildcat##installation"}{...}
 {viewerjumpto "Description" "wildcat##description"}{...}
 {viewerjumpto "Colors" "wildcat##colors"}{...}
 {viewerjumpto "Relationship to R ggplot2" "wildcat##ggplot2"}{...}
 {viewerjumpto "Examples" "wildcat##examples"}{...}
-{viewerjumpto "Appendix: R ggplot2 Code Equivalents" "wildcat##appendix_r"}{...}
 {viewerjumpto "Customizing the Scheme" "wildcat##custom"}{...}
 {viewerjumpto "Palette Commands" "wildcat##palette"}{...}
 {viewerjumpto "Repository & Updates" "wildcat##repository"}{...}
+{viewerjumpto "Appendix: R & Python Twin Themes" "wildcat##twin_themes"}{...}
+{viewerjumpto "Author" "wildcat##author"}{...}
 {title:Title}
 
 {p2colset 5 18 20 2}{...}
@@ -32,11 +34,29 @@ Apply to an individual graph:
 {it:graph_command} {cmd:...} [{cmd:,} {it:...} {cmd:scheme(wildcat)}]
 
 
+{marker installation}{...}
+{title:Installation}
+
+{pstd}
+Install the scheme and color style files directly from SSC:
+
+{phang2}{stata "ssc install wildcat, replace":. ssc install wildcat, replace}{p_end}
+
+{pstd}
+Alternatively, to install the latest development version directly from GitHub:
+
+{phang2}{stata `"net from "https://raw.githubusercontent.com/aarondwolf/wildcat/main/scheme""':. net from "https://raw.githubusercontent.com/aarondwolf/wildcat/main/scheme"}{p_end}
+{phang2}{stata "net install wildcat, replace":. net install wildcat, replace}{p_end}
+
+
 {marker description}{...}
 {title:Description}
 
 {pstd}
-{cmd:wildcat} is a modern, publication-grade Stata graph scheme designed to align closely with the clean, minimalist aesthetic of R's {cmd:ggplot2} ({cmd:theme_minimal()} and companion {cmd:theme_wildcat()}). It is part of the {browse "https://github.com/aarondwolf/wildcat":Wildcat repository}, which also includes a companion Northwestern University Beamer presentation theme and matching R and Python graph themes.
+{cmd:wildcat} is a modern, publication-grade Stata graph scheme designed to align closely with the clean,
+minimalist aesthetic of R's {cmd:ggplot2} ({cmd:theme_minimal()} and companion {cmd:theme_wildcat()}).
+It is part of the {browse "https://github.com/aarondwolf/wildcat":Wildcat repository}, which also includes
+a companion Northwestern University Beamer presentation theme and matching R and Python graph themes.
 
 {pstd}
 Key design features include:
@@ -118,102 +138,65 @@ Click any underlined command below to run the example in Stata:
 {pstd}
 2. {bf:Scatter Plot with Linear Fit & Confidence Interval}
 
-{phang2}{stata `"twoway (lfitci mpg weight) (scatter mpg weight), title("{bf:Vehicle Fuel Economy}") subtitle("Miles per gallon vs. vehicle weight") xtitle("Weight (lbs)") ytitle("Mileage (mpg)") note("Source: 1978 Automobile Data")"':. twoway (lfitci mpg weight) (scatter mpg weight), title("{bf:Vehicle Fuel Economy}") ...}{p_end}
+{phang2}{cmd:. twoway (lfitci mpg weight) (scatter mpg weight), title("{bf:Vehicle Fuel Economy}")}
+{cmd:subtitle("MPG vs. vehicle weight") xtitle("Weight (lbs)") ytitle("Mileage (mpg)")}
+{cmd:note("Source: 1978 Automobile Data")}
+{break}
+{stata `"twoway (lfitci mpg weight) (scatter mpg weight), title("{bf:Vehicle Fuel Economy}") subtitle("MPG vs. vehicle weight") xtitle("Weight (lbs)") ytitle("Mileage (mpg)") note("Source: 1978 Automobile Data")"':(Click to run)}
+{p_end}
 
 {pstd}
 3. {bf:Multi-group Bar Chart}
 
-{phang2}{stata `"graph bar (mean) mpg, over(rep78) over(foreign) asyvars title("{bf:Average Mileage by Repair Record and Origin}") subtitle("Mean MPG across vehicle classes") ytitle("Mean Mileage (mpg)") legend(rows(1))"':. graph bar (mean) mpg, over(rep78) over(foreign) asyvars ...}{p_end}
+{phang2}{cmd:. graph bar (mean) mpg, over(rep78) over(foreign) asyvars}
+{cmd:title("{bf:Average Mileage by Repair Record and Origin}") subtitle("Mean MPG across vehicle classes")}
+{cmd:ytitle("Mean Mileage (mpg)") legend(rows(1))}
+{break}
+{stata `"graph bar (mean) mpg, over(rep78) over(foreign) asyvars title("{bf:Average Mileage by Repair Record and Origin}") subtitle("Mean MPG across vehicle classes") ytitle("Mean Mileage (mpg)") legend(rows(1))"':(Click to run)}
+{p_end}
 
 {pstd}
 4. {bf:Faceted (by-group) Scatter Plot}
 
-{phang2}{stata `"scatter mpg weight, by(foreign, title("{bf:Mileage vs. Weight by Origin}") subtitle("Domestic vs. Foreign Fleets") note("Source: 1978 Automobile Data"))"':. scatter mpg weight, by(foreign, title("{bf:Mileage vs. Weight by Origin}") ...)}{p_end}
+{phang2}{cmd:. scatter mpg weight, by(foreign, title("{bf:Mileage vs. Weight by Origin}")}
+{cmd:subtitle("Domestic vs. Foreign Fleets") note("Source: 1978 Automobile Data"))}
+{break}
+{stata `"scatter mpg weight, by(foreign, title("{bf:Mileage vs. Weight by Origin}") subtitle("Domestic vs. Foreign Fleets") note("Source: 1978 Automobile Data"))"':(Click to run)}
+{p_end}
 
 {pstd}
 5. {bf:Kernel Density Plot with Shaded Area}
 
-{phang2}{stata `"twoway (kdensity mpg if foreign==0, area color(nupurple%50)) (kdensity mpg if foreign==1, area color(nudarkorange%50)), title("{bf:Fuel Efficiency Distribution}") subtitle("Kernel density estimates by origin") xtitle("Mileage (mpg)") ytitle("Density") legend(order(1 "Domestic" 2 "Foreign") rows(1))"':. twoway (kdensity mpg if foreign==0, area color(nupurple%50)) ...}{p_end}
+{phang2}{cmd:. twoway (kdensity mpg if !foreign, recast(area) color(nupurple%50))}
+{cmd:(kdensity mpg if foreign, recast(area) color(nudarkorange%50)),}
+{cmd:title("{bf:Mileage Density}") legend(order(1 "Domestic" 2 "Foreign"))}
+{break}
+{stata `"twoway (kdensity mpg if !foreign, recast(area) color(nupurple%50)) (kdensity mpg if foreign, recast(area) color(nudarkorange%50)), title("{bf:Mileage Density}") legend(order(1 "Domestic" 2 "Foreign"))"':(Click to run)}
+{p_end}
 
 {pstd}
 6. {bf:Horizontal Dot Plot}
 
-{phang2}{stata `"graph dot (mean) mpg, over(make in 1/10) title("{bf:Selected Model Mileage}") ytitle("Miles per Gallon")"':. graph dot (mean) mpg, over(make in 1/10) ...}{p_end}
-
-
-{marker appendix_r}{...}
-{title:Appendix: R ggplot2 Code Equivalents}
-
-{pstd}
-The {cmd:wildcat} scheme has an official fraternal twin for R users: {cmd:theme_wildcat()}, provided in {cmd:r/theme_wildcat.R}.
+{phang2}{cmd:. graph dot (mean) mpg in 1/10, over(make) title("{bf:Selected Model Mileage}") ytitle("Miles per Gallon")}
+{break}
+{stata `"graph dot (mean) mpg in 1/10, over(make) title("{bf:Selected Model Mileage}") ytitle("Miles per Gallon")"':(Click to run)}
+{p_end}
 
 {pstd}
-{it:Note on visual alignment}: The R and Stata implementations share identical Northwestern brand color palettes, categorical sequences, typography scales, and gridline parameters. Because Stata's graph engine and R's grid/ggplot2 layout systems calculate margins, font metrics, and bounding boxes using different algorithms, the outputs are designed to be fraternal twins — extremely close in visual spirit, but not pixel-perfect.
-
-{pstd}
-Below are the equivalent R scripts for the examples above:
-
-{pstd}
-{bf:Setup in R}:{p_end}
-
-        {cmd:library(ggplot2)}
-        {cmd:source("r/theme_wildcat.R")}
-
-{pstd}
-{bf:R Example 1: Scatter Plot with Linear Fit & Confidence Ribbon}:{p_end}
-
-        {cmd:ggplot(mtcars, aes(x = wt * 1000, y = mpg)) +}
-        {cmd:  geom_smooth(method = "lm", color = "#4E2A84", fill = "#CCC4DF") +}
-        {cmd:  geom_point(color = "#4E2A84") +}
-        {cmd:  labs(title = "Vehicle Fuel Economy",}
-        {cmd:       subtitle = "Miles per gallon vs. vehicle weight",}
-        {cmd:       x = "Weight (lbs)", y = "Mileage (mpg)",}
-        {cmd:       caption = "Source: 1978 Automobile Data") +}
-        {cmd:  theme_wildcat()}
-
-{pstd}
-{bf:R Example 2: Grouped Bar Chart}:{p_end}
-
-        {cmd:ggplot(mtcars, aes(x = factor(gear), fill = factor(am, labels = c("Domestic", "Foreign")))) +}
-        {cmd:  geom_bar(position = position_dodge(0.8), width = 0.58) +}
-        {cmd:  scale_fill_wildcat() +}
-        {cmd:  labs(title = "Fleet Distribution by Transmission",}
-        {cmd:       subtitle = "Counts across forward gears",}
-        {cmd:       x = "Gears", y = "Count", fill = "Origin") +}
-        {cmd:  theme_wildcat()}
-
-{pstd}
-{bf:R Example 3: Faceted Multi-panel Plot}:{p_end}
-
-        {cmd:ggplot(mtcars, aes(x = wt * 1000, y = mpg)) +}
-        {cmd:  geom_point(color = "#4E2A84") +}
-        {cmd:  facet_wrap(~ factor(am, labels = c("Domestic", "Foreign"))) +}
-        {cmd:  labs(title = "Mileage vs. Weight by Origin",}
-        {cmd:       subtitle = "Domestic vs. Foreign Fleets",}
-        {cmd:       x = "Weight (lbs)", y = "Mileage (mpg)",}
-        {cmd:       caption = "Source: 1978 Automobile Data") +}
-        {cmd:  theme_wildcat()}
-
-{pstd}
-{bf:R Example 4: Kernel Density with Shaded Area}:{p_end}
-
-        {cmd:ggplot(mtcars, aes(x = mpg, fill = factor(am, labels = c("Domestic", "Foreign")))) +}
-        {cmd:  geom_density(alpha = 0.5, color = NA) +}
-        {cmd:  scale_fill_wildcat() +}
-        {cmd:  labs(title = "Fuel Efficiency Distribution",}
-        {cmd:       subtitle = "Kernel density estimates by origin",}
-        {cmd:       x = "Mileage (mpg)", y = "Density", fill = "Origin") +}
-        {cmd:  theme_wildcat()}
-
+You can see more examples in {browse "https://github.com/aarondwolf/wildcat/tree/main/scheme/stata":examples.do}.
 
 {marker custom}{...}
 {title:Customizing the Scheme / Creating Your Own Version}
 
 {pstd}
-You can easily create your own customized Stata scheme (e.g. for another university, organization, or personal aesthetic) using the generator script {cmd:stata/make_scheme.do}.
+You can easily create your own customized Stata scheme (e.g. for another university, organization,
+or personal aesthetic). A complete turnkey starter template is provided in
+{browse "https://github.com/aarondwolf/wildcat/tree/main/scheme/mytheme":scheme/mytheme/}
+(also available as {cmd:mytheme.zip}), containing {cmd:make_scheme_mytheme.do},
+package manifest files, and boilerplate custom colors.
 
 {pstd}
-The top of {cmd:stata/make_scheme.do} includes a dedicated user customization block:
+The top of {cmd:make_scheme_mytheme.do} (or {cmd:make_scheme.do}) includes a dedicated user configuration block:
 
         {cmd:local scheme_name       "wildcat"}        {it:// Compiles scheme-`scheme_name'.scheme}
         {cmd:local scheme_title      "Wildcat"}        {it:// Display title}
@@ -229,22 +212,26 @@ The top of {cmd:stata/make_scheme.do} includes a dedicated user customization bl
 
 {phang2}1. {bf:Change the Scheme Name}: Set {cmd:local scheme_name "mytheme"} to compile {cmd:scheme-mytheme.scheme}. You can then set it permanently via {cmd:set scheme mytheme, permanently}.{p_end}
 
-{phang2}2. {bf:Add Custom Brand Colors}: Un-comment the custom colors block and define your RGB values. When {cmd:make_color_styles} is 1, {cmd:make_scheme.do} generates standalone {cmd:color-*.style} files automatically (e.g. {cmd:color-myblue.style}), enabling you to use {cmd:mcolor(myblue)} or {cmd:lcolor(mygold)} in any graph command.{p_end}
+{phang2}2. {bf:Add Custom Brand Colors}: Un-comment the custom colors block and define your RGB values.
+When {cmd:make_color_styles} is 1, {cmd:make_scheme.do} generates standalone {cmd:color-*.style} files
+automatically (e.g. {cmd:color-myblue.style}), enabling you to use {cmd:mcolor(myblue)} or
+{cmd:lcolor(mygold)} in any graph command.{p_end}
 
 {phang2}3. {bf:Reorder Discrete Plot Series}: Reassign {cmd:color1} through {cmd:color12} in Section 3 to specify the sequence of colors for multi-series plots.{p_end}
 
-{phang2}4. {bf:Adjust Structural Canvas Elements}: In Section 2, modify {cmd:wc_bg} (canvas background), {cmd:wc_grid} (gridlines), {cmd:wc_axis} (axis lines), {cmd:wc_title} (heading charcoal), and {cmd:wc_body} (muted gray text).{p_end}
+{phang2}4. {bf:Adjust Structural Canvas Elements}: In Section 2, modify {cmd:wc_bg} (canvas background),
+{cmd:wc_grid} (gridlines), {cmd:wc_axis} (axis lines), {cmd:wc_title} (heading charcoal), and
+{cmd:wc_body} (muted gray text).{p_end}
 
 {phang2}5. {bf:Compile}: View or run the generator script directly from Stata:
-{break}{stata "view stata/make_scheme.do":. view stata/make_scheme.do}
-{break}{stata "do stata/make_scheme.do":. do stata/make_scheme.do}
+{break}{cmd:do make_scheme_mytheme.do}
 {p_end}
 
 {pstd}
 {bf:Packaging Your Custom Scheme in One Folder}:
 
 {pstd}
-To share or archive your scheme as a self-contained Stata package, place the following files into a single folder (e.g., {cmd:mytheme_pkg/}):
+To share or archive your scheme as a self-contained Stata package, place the following files into a single folder (e.g., {cmd:mytheme/}):
 
         {cmd:stata.toc}                  {it:// Package table of contents}
         {cmd:mytheme.pkg}                {it:// Package manifest}
@@ -281,10 +268,14 @@ Stata's {cmd:net} package manager can install packages directly from a local dir
 
 {pstd}
 {it:Why use net install from local?}
-Stata automatically routes scheme files into {cmd:ado/plus/s/}, color styles into {cmd:ado/plus/c/}, and help files into {cmd:ado/plus/m/}. This makes your scheme and custom colors universally accessible across all Stata sessions and projects on your machine, tracked under Stata's official package manager ({cmd:ado dir}).
+Stata automatically routes scheme files into {cmd:ado/plus/s/}, color styles into {cmd:ado/plus/c/},
+and help files into {cmd:ado/plus/m/}. This makes your scheme and custom colors universally accessible
+across all Stata sessions and projects on your machine, tracked under Stata's official package manager ({cmd:ado dir}).
 
 {pstd}
-{it:Quick manual alternative}: You can also simply copy {cmd:scheme-mytheme.scheme} and any {cmd:color-*.style} files directly into your Stata {cmd:PERSONAL} directory (click {stata sysdir:. sysdir} to see its exact path on your system).
+{it:Quick manual alternative}: You can also simply copy {cmd:scheme-mytheme.scheme} and any
+{cmd:color-*.style} files directly into your Stata {cmd:PERSONAL} directory
+(click {stata sysdir:. sysdir} to see its exact path on your system).
 
 
 {marker palette}{...}
@@ -294,6 +285,7 @@ Stata automatically routes scheme files into {cmd:ado/plus/s/}, color styles int
 If you have Ben Jann's {cmd:palettes} package installed, you can visualize the palette using:
 
 {phang2}{stata "colorpalette wildcat":. colorpalette wildcat}{p_end}
+{phang2}{stata "colorpalette nu":. colorpalette nu}{p_end}
 {phang2}{stata "colorpalette wildcat, title(Northwestern University Brand Colors)":. colorpalette wildcat, title(Northwestern University Brand Colors)}{p_end}
 
 
@@ -303,6 +295,29 @@ If you have Ben Jann's {cmd:palettes} package installed, you can visualize the p
 {pstd}
 The latest version of the scheme, full documentation, issue tracker, and companion Beamer presentation and R/Python themes are hosted on GitHub:{break}
 {browse "https://github.com/aarondwolf/wildcat":https://github.com/aarondwolf/wildcat}
+
+
+{marker twin_themes}{...}
+{title:Appendix: R & Python Twin Themes}
+
+{pstd}
+The {cmd:wildcat} scheme has companion fraternal twins for R ({cmd:ggplot2}) and Python ({cmd:matplotlib}):
+
+{phang2}o {bf:R (ggplot2)}:
+{browse "https://github.com/aarondwolf/wildcat/tree/main/scheme/r":theme_wildcat.R} provides
+{cmd:theme_wildcat()} with matching Northwestern brand palettes, typography scales, flush titles,
+unshaded facet headers, and minimalist horizontal gridlines. See examples in
+{browse "https://github.com/aarondwolf/wildcat/tree/main/scheme/r":examples.R}.{p_end}
+
+{phang2}o {bf:Python (matplotlib)}:
+{browse "https://github.com/aarondwolf/wildcat/tree/main/scheme/py":theme_wildcat.py} and the
+{browse "https://github.com/aarondwolf/wildcat/tree/main/scheme/py":wildcat.mplstyle} stylesheet bring
+identical brand colors, minimalist grid styling, and legend formatting to matplotlib and seaborn
+workflows. See examples in
+{browse "https://github.com/aarondwolf/wildcat/tree/main/scheme/py":examples.py}{p_end}
+
+{pstd}
+For full documentation, example scripts, and installation instructions for R and Python, visit the GitHub repository at {browse "https://github.com/aarondwolf/wildcat":https://github.com/aarondwolf/wildcat}.
 
 
 {marker author}{...}

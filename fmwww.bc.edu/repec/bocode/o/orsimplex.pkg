@@ -1,0 +1,40 @@
+d 'ORSIMPLEX': module to solve linear programming problems with step-by-step simplex tableaux, sensitivity analysis and the dual problem
+d
+d  orsimplex solves maximisation and minimisation linear
+d programming problems with less-than, greater-than and equality
+d constraints, entered either as matrices or as a dataset with one
+d observation per constraint. It uses the standard simplex method,
+d the Big-M method (with M kept symbolic) or the two-phase method,
+d and displays the simplex tableaux with entering and leaving
+d variables and pivot elements; small problems show every tableau,
+d and the iterate() option requests the tableaux for larger ones.
+d Values can be shown as fractions for teaching. The output
+d includes a sensitivity report (shadow prices, reduced costs,
+d objective coefficient and right-hand-side ranging), the dual
+d problem and a complementary slackness check, and it explains
+d infeasible, unbounded, degenerate and alternative-optimum cases.
+d Bland's rule prevents cycling. Tableaux can be exported to LaTeX
+d and results saved as a dataset. For very large problems an
+d optional Python engine (HiGHS through SciPy) is available. 
+d
+d KW: linear programming
+d KW: simplex method
+d KW: Big-M
+d KW: two-phase
+d KW: sensitivity analysis
+d KW: duality
+d KW: shadow price
+d KW: operations research
+d
+d Requires: Stata version 14 Stata 16 with NumPy and SciPy) and orstata from SSC (q.v.)(
+d
+d Distribution-Date: 20261208
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orsimplex.ado
+f orsimplex.sthlp
+f orsimplex_engine.py
+f orsimplex_examples.do
+f orsimplex_cert.do

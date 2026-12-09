@@ -7071,6 +7071,7 @@ fmwww.bc.edu/repec/bocode/b/bcib.ado
 fmwww.bc.edu/repec/bocode/b/byvar.ado
 fmwww.bc.edu/repec/bocode/b/backup.pkg
 fmwww.bc.edu/repec/bocode/b/brewthemedata.do
+fmwww.bc.edu/repec/bocode/b/betark_methods.pdf
 fmwww.bc.edu/repec/bocode/b/brrmean.ado
 fmwww.bc.edu/repec/bocode/b/bunching.pkg
 fmwww.bc.edu/repec/bocode/b/beamplot.ado
@@ -9532,6 +9533,7 @@ fmwww.bc.edu/repec/bocode/p/pnrcheck.ado
 fmwww.bc.edu/repec/bocode/p/plotplain.sthlp
 fmwww.bc.edu/repec/bocode/p/presentacion_cuentacot.pdf
 fmwww.bc.edu/repec/bocode/p/pperron2.ado
+fmwww.bc.edu/repec/bocode/p/poissark_methods.pdf
 fmwww.bc.edu/repec/bocode/p/parseloc.ado
 fmwww.bc.edu/repec/bocode/p/pddami.ado
 fmwww.bc.edu/repec/bocode/p/predxcat.sthlp
@@ -13351,6 +13353,7 @@ fmwww.bc.edu/repec/bocode/_/_cwfcn_isco08_to_kldb10_2plus5.sthlp
 fmwww.bc.edu/repec/bocode/_/_tden.ado
 fmwww.bc.edu/repec/bocode/_/_gdistinct.ado
 fmwww.bc.edu/repec/bocode/_/_cwfcn_isco88_to_oesch5.sthlp
+fmwww.bc.edu/repec/bocode/_/_or_noopts.ado
 fmwww.bc.edu/repec/bocode/_/_svm_model2stata.ado
 fmwww.bc.edu/repec/bocode/_/_cmerge_clear_sortedby.ado
 fmwww.bc.edu/repec/bocode/_/_gcorr.ado
@@ -14032,6 +14035,7 @@ fmwww.bc.edu/repec/bocode/_/_gprod.pkg
 fmwww.bc.edu/repec/bocode/_/_gvar_bdic.ado
 fmwww.bc.edu/repec/bocode/_/_mm_detail.ado
 fmwww.bc.edu/repec/bocode/_/_tvtie_expand.ado
+fmwww.bc.edu/repec/bocode/_/_or_fileopt.ado
 fmwww.bc.edu/repec/bocode/_/_tvpc_score.ado
 fmwww.bc.edu/repec/bocode/_/_regtab_fvparent.ado
 fmwww.bc.edu/repec/bocode/_/_fjcoint_cv_lambda.ado
@@ -14399,6 +14403,7 @@ fmwww.bc.edu/repec/bocode/_/_fmvardlurt_display.ado
 fmwww.bc.edu/repec/bocode/_/_quasicoint_plot.ado
 fmwww.bc.edu/repec/bocode/_/_regtab_activeb.ado
 fmwww.bc.edu/repec/bocode/_/_cwfcn_isco88_to_esec.sthlp
+fmwww.bc.edu/repec/bocode/_/_or_engine.ado
 fmwww.bc.edu/repec/bocode/_/_cureregr_gen.ado
 fmwww.bc.edu/repec/bocode/_/_svm_dlopenable_WIN64A.plugin
 fmwww.bc.edu/repec/bocode/_/__wbod_api_read_indicators.ado
@@ -17153,6 +17158,7 @@ fmwww.bc.edu/repec/bocode/l/logout.ado
 fmwww.bc.edu/repec/bocode/l/lclogitpr.ado
 fmwww.bc.edu/repec/bocode/l/labascii.ado
 fmwww.bc.edu/repec/bocode/l/lstack.pkg
+fmwww.bc.edu/repec/bocode/l/lxtdpthresh.mlib
 fmwww.bc.edu/repec/bocode/l/lasrol.mlib
 fmwww.bc.edu/repec/bocode/l/local_inlist.sthlp
 fmwww.bc.edu/repec/bocode/l/lunitchg.mata
@@ -24707,6 +24713,7 @@ fmwww.bc.edu/repec/bocode/o/opl_best_treat.ado
 fmwww.bc.edu/repec/bocode/o/opendf_example_data.zip
 fmwww.bc.edu/repec/bocode/o/orip.sthlp
 fmwww.bc.edu/repec/bocode/o/ordaxaca_examples.do
+fmwww.bc.edu/repec/bocode/o/orqueue_examples.do
 fmwww.bc.edu/repec/bocode/o/ordcatsampsi.ado
 fmwww.bc.edu/repec/bocode/o/opl_plot_best.sthlp
 fmwww.bc.edu/repec/bocode/o/open.ado
@@ -24720,6 +24727,7 @@ fmwww.bc.edu/repec/bocode/o/opl.sthlp
 fmwww.bc.edu/repec/bocode/o/outdisp.sthlp
 fmwww.bc.edu/repec/bocode/o/ord2bindata.dta
 fmwww.bc.edu/repec/bocode/o/oeratio.ado
+fmwww.bc.edu/repec/bocode/o/orgamen_cert.do
 fmwww.bc.edu/repec/bocode/o/omamatv3.plugin.x86_64
 fmwww.bc.edu/repec/bocode/o/outreg.pkg
 fmwww.bc.edu/repec/bocode/o/oaxaca8.zip
@@ -24791,11 +24799,13 @@ fmwww.bc.edu/repec/bocode/o/overid.ado
 fmwww.bc.edu/repec/bocode/o/odkexport.pkg
 fmwww.bc.edu/repec/bocode/o/oib_lf.ado
 fmwww.bc.edu/repec/bocode/o/outreg.ado
+fmwww.bc.edu/repec/bocode/o/ortransport_cert.do
 fmwww.bc.edu/repec/bocode/o/ocmt.pkg
 fmwww.bc.edu/repec/bocode/o/outsum.hlp
 fmwww.bc.edu/repec/bocode/o/onespell.hlp
 fmwww.bc.edu/repec/bocode/o/odk2doc.sthlp
 fmwww.bc.edu/repec/bocode/o/oddsrisk.ado
+fmwww.bc.edu/repec/bocode/o/orassign.pkg
 fmwww.bc.edu/repec/bocode/o/outtab.ado
 fmwww.bc.edu/repec/bocode/o/orthog.ado
 fmwww.bc.edu/repec/bocode/o/outseries.ado
@@ -24803,6 +24813,7 @@ fmwww.bc.edu/repec/bocode/o/oppincidence.ado
 fmwww.bc.edu/repec/bocode/o/open2_cn.sthlp
 fmwww.bc.edu/repec/bocode/o/oglm.sthlp
 fmwww.bc.edu/repec/bocode/o/opchar_curtailed.sthlp
+fmwww.bc.edu/repec/bocode/o/orstata_certify_all.do
 fmwww.bc.edu/repec/bocode/o/onewplot.hlp
 fmwww.bc.edu/repec/bocode/o/oglm.pkg
 fmwww.bc.edu/repec/bocode/o/oaxaca9.zip
@@ -24817,12 +24828,14 @@ fmwww.bc.edu/repec/bocode/o/output_plssem2.do
 fmwww.bc.edu/repec/bocode/o/opl_ma_vf.ado
 fmwww.bc.edu/repec/bocode/o/opchar_fixed.sthlp
 fmwww.bc.edu/repec/bocode/o/opplot.pkg
+fmwww.bc.edu/repec/bocode/o/ortransport_examples.do
 fmwww.bc.edu/repec/bocode/o/outfix2.pkg
 fmwww.bc.edu/repec/bocode/o/oplabdata.sthlp
 fmwww.bc.edu/repec/bocode/o/ocratio.hlp
 fmwww.bc.edu/repec/bocode/o/open_cn.sthlp
 fmwww.bc.edu/repec/bocode/o/oeratio.sthlp
 fmwww.bc.edu/repec/bocode/o/ordvar.hlp
+fmwww.bc.edu/repec/bocode/o/or_examples.do
 fmwww.bc.edu/repec/bocode/o/outputstold.ado
 fmwww.bc.edu/repec/bocode/o/outtex.ado
 fmwww.bc.edu/repec/bocode/o/omav.sthlp
@@ -24843,6 +24856,7 @@ fmwww.bc.edu/repec/bocode/o/optvtam.txt
 fmwww.bc.edu/repec/bocode/o/outreg_update.sthlp
 fmwww.bc.edu/repec/bocode/o/outfix2.hlp
 fmwww.bc.edu/repec/bocode/o/oeratio.pkg
+fmwww.bc.edu/repec/bocode/o/ortransport.sthlp
 fmwww.bc.edu/repec/bocode/o/outreg5.ado
 fmwww.bc.edu/repec/bocode/o/ordplot.ado
 fmwww.bc.edu/repec/bocode/o/outdat.hlp
@@ -24870,15 +24884,18 @@ fmwww.bc.edu/repec/bocode/o/outdetect.pkg
 fmwww.bc.edu/repec/bocode/o/opencagegeoi.ado
 fmwww.bc.edu/repec/bocode/o/oga.ado
 fmwww.bc.edu/repec/bocode/o/openall.ado
+fmwww.bc.edu/repec/bocode/o/orsimplex.sthlp
 fmwww.bc.edu/repec/bocode/o/omninorm.pkg
 fmwww.bc.edu/repec/bocode/o/outreg.txt
 fmwww.bc.edu/repec/bocode/o/oaxaca_rif_old.ado
 fmwww.bc.edu/repec/bocode/o/ovbd_illustrator.do
 fmwww.bc.edu/repec/bocode/o/overid9.hlp
 fmwww.bc.edu/repec/bocode/o/outreg.hlp
+fmwww.bc.edu/repec/bocode/o/orsimplex_cert.do
 fmwww.bc.edu/repec/bocode/o/ordplot.hlp
 fmwww.bc.edu/repec/bocode/o/opl_frontier_tb.sthlp
 fmwww.bc.edu/repec/bocode/o/oglm9_ll.ado
+fmwww.bc.edu/repec/bocode/o/orqueue.pkg
 fmwww.bc.edu/repec/bocode/o/opl_tb_c.ado
 fmwww.bc.edu/repec/bocode/o/omamatv3.linux64.plugin
 fmwww.bc.edu/repec/bocode/o/ocratio.ado
@@ -24887,6 +24904,7 @@ fmwww.bc.edu/repec/bocode/o/outshee2.ado
 fmwww.bc.edu/repec/bocode/o/oaxaca9.pkg
 fmwww.bc.edu/repec/bocode/o/opendf_write.ado
 fmwww.bc.edu/repec/bocode/o/overid.sthlp
+fmwww.bc.edu/repec/bocode/o/orassign.sthlp
 fmwww.bc.edu/repec/bocode/o/oplabdata.ado
 fmwww.bc.edu/repec/bocode/o/opplot_demo.do
 fmwww.bc.edu/repec/bocode/o/osort.pkg
@@ -24904,9 +24922,11 @@ fmwww.bc.edu/repec/bocode/o/opencagegeo.pdf
 fmwww.bc.edu/repec/bocode/o/osort.ado
 fmwww.bc.edu/repec/bocode/o/ovfplot.ado
 fmwww.bc.edu/repec/bocode/o/oaxaca_rif.sthlp
+fmwww.bc.edu/repec/bocode/o/orassign_cert.do
 fmwww.bc.edu/repec/bocode/o/oaxaca.hlp
 fmwww.bc.edu/repec/bocode/o/omninorm8.ado
 fmwww.bc.edu/repec/bocode/o/onetext.pkg
+fmwww.bc.edu/repec/bocode/o/orgamen.sthlp
 fmwww.bc.edu/repec/bocode/o/outdat_sql.ado
 fmwww.bc.edu/repec/bocode/o/outdat.ado
 fmwww.bc.edu/repec/bocode/o/opl.pkg
@@ -24914,6 +24934,7 @@ fmwww.bc.edu/repec/bocode/o/oglm9.hlp
 fmwww.bc.edu/repec/bocode/o/orgame_cert.do
 fmwww.bc.edu/repec/bocode/o/oparallel.ado
 fmwww.bc.edu/repec/bocode/o/open.sthlp
+fmwww.bc.edu/repec/bocode/o/orassign_examples.do
 fmwww.bc.edu/repec/bocode/o/osgen.ado
 fmwww.bc.edu/repec/bocode/o/ocsb_ndiff.ado
 fmwww.bc.edu/repec/bocode/o/ocrpred.ado
@@ -24926,10 +24947,13 @@ fmwww.bc.edu/repec/bocode/o/onefrenchsurvey.dta
 fmwww.bc.edu/repec/bocode/o/overlay.hlp
 fmwww.bc.edu/repec/bocode/o/outtex6.ado
 fmwww.bc.edu/repec/bocode/o/obsofint.ado
+fmwww.bc.edu/repec/bocode/o/orqueue.ado
 fmwww.bc.edu/repec/bocode/o/outreg2e.pkg
 fmwww.bc.edu/repec/bocode/o/opchar_gs.sthlp
 fmwww.bc.edu/repec/bocode/o/oprobpr.ado
 fmwww.bc.edu/repec/bocode/o/oaxaca8.hlp
+fmwww.bc.edu/repec/bocode/o/orgamen.pkg
+fmwww.bc.edu/repec/bocode/o/orstata.ado
 fmwww.bc.edu/repec/bocode/o/overid.hlp
 fmwww.bc.edu/repec/bocode/o/opchar_gs.ado
 fmwww.bc.edu/repec/bocode/o/ocsb.sthlp
@@ -24938,12 +24962,14 @@ fmwww.bc.edu/repec/bocode/o/opl_budget.ado
 fmwww.bc.edu/repec/bocode/o/onespell.pkg
 fmwww.bc.edu/repec/bocode/o/outtex6.hlp
 fmwww.bc.edu/repec/bocode/o/ovbd.pkg
+fmwww.bc.edu/repec/bocode/o/orsimplex.ado
 fmwww.bc.edu/repec/bocode/o/odi.html
 fmwww.bc.edu/repec/bocode/o/oaxaca.pkg
 fmwww.bc.edu/repec/bocode/o/omodel.ado
 fmwww.bc.edu/repec/bocode/o/outfixt.hlp
 fmwww.bc.edu/repec/bocode/o/oppincidence.sthlp
 fmwww.bc.edu/repec/bocode/o/odkexport.sthlp
+fmwww.bc.edu/repec/bocode/o/orstata_engine.py
 fmwww.bc.edu/repec/bocode/o/outwrite.pkg
 fmwww.bc.edu/repec/bocode/o/oprobpr.pkg
 fmwww.bc.edu/repec/bocode/o/pdc.sthlp
@@ -24968,8 +24994,10 @@ fmwww.bc.edu/repec/bocode/o/oglm9_p.ado
 fmwww.bc.edu/repec/bocode/o/opendf_docu.ado
 fmwww.bc.edu/repec/bocode/o/optaspect.sthlp
 fmwww.bc.edu/repec/bocode/o/overdisp.ado
+fmwww.bc.edu/repec/bocode/o/orsimplex_examples.do
 fmwww.bc.edu/repec/bocode/o/opendf_read.ado
 fmwww.bc.edu/repec/bocode/o/onewplot.ado
+fmwww.bc.edu/repec/bocode/o/orstata.pkg
 fmwww.bc.edu/repec/bocode/o/ordaxaca.sthlp
 fmwww.bc.edu/repec/bocode/o/overfit.ado
 fmwww.bc.edu/repec/bocode/o/opl_tb.ado
@@ -24979,6 +25007,7 @@ fmwww.bc.edu/repec/bocode/o/odksplit.sthlp
 fmwww.bc.edu/repec/bocode/o/oda.pkg
 fmwww.bc.edu/repec/bocode/o/ordaxaca_cert.do
 fmwww.bc.edu/repec/bocode/o/outtable7.hlp
+fmwww.bc.edu/repec/bocode/o/orqueue.sthlp
 fmwww.bc.edu/repec/bocode/o/odk_validate.sthlp
 fmwww.bc.edu/repec/bocode/o/outdat_stata.ado
 fmwww.bc.edu/repec/bocode/o/opendf_dta2csv.sthlp
@@ -25000,6 +25029,7 @@ fmwww.bc.edu/repec/bocode/o/outshee2.hlp
 fmwww.bc.edu/repec/bocode/o/opendf_csv2zip.ado
 fmwww.bc.edu/repec/bocode/o/opplot.sthlp
 fmwww.bc.edu/repec/bocode/o/outtable7.ado
+fmwww.bc.edu/repec/bocode/o/orgamen.ado
 fmwww.bc.edu/repec/bocode/o/overfit.pkg
 fmwww.bc.edu/repec/bocode/o/opacity.ado
 fmwww.bc.edu/repec/bocode/o/outfixt.pkg
@@ -25008,15 +25038,19 @@ fmwww.bc.edu/repec/bocode/o/opchar_fixed.ado
 fmwww.bc.edu/repec/bocode/o/odkrepeatmerge.sthlp
 fmwww.bc.edu/repec/bocode/o/orse.ado
 fmwww.bc.edu/repec/bocode/o/outopt.sthlp
+fmwww.bc.edu/repec/bocode/o/ortransport.ado
 fmwww.bc.edu/repec/bocode/o/overid9.ado
 fmwww.bc.edu/repec/bocode/o/oaxaca_rif.ado
 fmwww.bc.edu/repec/bocode/o/ortools_certify_all.do
 fmwww.bc.edu/repec/bocode/o/onedrive.pkg
+fmwww.bc.edu/repec/bocode/o/orsimplex.pkg
 fmwww.bc.edu/repec/bocode/o/opl_fb_cba.ado
+fmwww.bc.edu/repec/bocode/o/orstata_cert.do
 fmwww.bc.edu/repec/bocode/o/omamatv3.w32.plugin
 fmwww.bc.edu/repec/bocode/o/odkmeta.ado
 fmwww.bc.edu/repec/bocode/o/opencagegeo.sthlp
 fmwww.bc.edu/repec/bocode/o/opencagegeo.ado
+fmwww.bc.edu/repec/bocode/o/orqueue_cert.do
 fmwww.bc.edu/repec/bocode/o/org.paces.Stata.jar
 fmwww.bc.edu/repec/bocode/o/oddsrisk.hlp
 fmwww.bc.edu/repec/bocode/o/obsdiff.hlp
@@ -25032,12 +25066,15 @@ fmwww.bc.edu/repec/bocode/o/obsofint.hlp
 fmwww.bc.edu/repec/bocode/o/open2.ado
 fmwww.bc.edu/repec/bocode/o/oaxaca.ado
 fmwww.bc.edu/repec/bocode/o/overlay.pkg
+fmwww.bc.edu/repec/bocode/o/orstata.sthlp
 fmwww.bc.edu/repec/bocode/o/openall.pkg
 fmwww.bc.edu/repec/bocode/o/ocsb.ado
+fmwww.bc.edu/repec/bocode/o/orassign.ado
 fmwww.bc.edu/repec/bocode/o/open2.sthlp
 fmwww.bc.edu/repec/bocode/o/outdat_rats.ado
 fmwww.bc.edu/repec/bocode/o/obsofint.pkg
 fmwww.bc.edu/repec/bocode/o/onewai.ado
+fmwww.bc.edu/repec/bocode/o/ortransport.pkg
 fmwww.bc.edu/repec/bocode/o/orgoal_examples.do
 fmwww.bc.edu/repec/bocode/o/opendir.ado
 fmwww.bc.edu/repec/bocode/o/ocsb.pkg
@@ -25062,6 +25099,7 @@ fmwww.bc.edu/repec/bocode/o/obsdiff.pkg
 fmwww.bc.edu/repec/bocode/o/odi.ado
 fmwww.bc.edu/repec/bocode/o/opencage.pdf
 fmwww.bc.edu/repec/bocode/o/oaxaca8.ado
+fmwww.bc.edu/repec/bocode/o/orgamen_examples.do
 fmwww.bc.edu/repec/bocode/o/onewayplot.hlp
 fmwww.bc.edu/repec/bocode/o/odkmeta.pkg
 fmwww.bc.edu/repec/bocode/o/oesch.pkg
@@ -27817,6 +27855,7 @@ fmwww.bc.edu/repec/bocode/n/nctn.html
 fmwww.bc.edu/repec/bocode/n/naam.pkg
 fmwww.bc.edu/repec/bocode/n/normalizepath.pkg
 fmwww.bc.edu/repec/bocode/n/nestpreserve.ado
+fmwww.bc.edu/repec/bocode/n/orgamen_cert.do
 fmwww.bc.edu/repec/bocode/n/nruns.pkg
 fmwww.bc.edu/repec/bocode/n/nicelabels.ado
 fmwww.bc.edu/repec/bocode/n/num2words.hlp
@@ -27827,7 +27866,6 @@ fmwww.bc.edu/repec/bocode/n/nehurdle.ado
 fmwww.bc.edu/repec/bocode/n/njc_best_stuff.html
 fmwww.bc.edu/repec/bocode/n/nnest.ado
 fmwww.bc.edu/repec/bocode/n/orip_examples.do
-fmwww.bc.edu/repec/bocode/n/nearest.html
 fmwww.bc.edu/repec/bocode/n/npsynth.ado
 fmwww.bc.edu/repec/bocode/n/npresent.html
 fmwww.bc.edu/repec/bocode/n/NairTables.dta
@@ -28037,7 +28075,6 @@ fmwww.bc.edu/repec/bocode/n/npeivreg.pkg
 fmwww.bc.edu/repec/bocode/n/nlcorr.pkg
 fmwww.bc.edu/repec/bocode/n/network_components.ado
 fmwww.bc.edu/repec/bocode/n/nlcheck.sthlp
-fmwww.bc.edu/repec/bocode/n/nearstat.html
 fmwww.bc.edu/repec/bocode/n/nstagemenu.ado
 fmwww.bc.edu/repec/bocode/n/nnlme.sthlp
 fmwww.bc.edu/repec/bocode/n/nw_fromlist.ado
@@ -28068,6 +28105,7 @@ fmwww.bc.edu/repec/bocode/n/ncfn.ado
 fmwww.bc.edu/repec/bocode/n/nb_adjust.bak
 fmwww.bc.edu/repec/bocode/n/nestrestore.ado
 fmwww.bc.edu/repec/bocode/n/nwind.sthlp
+fmwww.bc.edu/repec/bocode/n/orgamen.sthlp
 fmwww.bc.edu/repec/bocode/n/npsynth.sthlp
 fmwww.bc.edu/repec/bocode/n/nehurdle_heckman.ado
 fmwww.bc.edu/repec/bocode/n/ncfncp.hlp
@@ -28194,6 +28232,7 @@ fmwww.bc.edu/repec/bocode/n/neweydmexog.html
 fmwww.bc.edu/repec/bocode/n/nspells.sthlp
 fmwww.bc.edu/repec/bocode/n/ncreadtocsv.ado
 fmwww.bc.edu/repec/bocode/n/nstagebin.pkg
+fmwww.bc.edu/repec/bocode/n/orgamen.ado
 fmwww.bc.edu/repec/bocode/n/namecheck.ado
 fmwww.bc.edu/repec/bocode/n/nonparmde.pkg
 fmwww.bc.edu/repec/bocode/n/nwassortativity.pkg
@@ -28227,7 +28266,6 @@ fmwww.bc.edu/repec/bocode/n/num2base26.ado
 fmwww.bc.edu/repec/bocode/n/nehurdle.pkg
 fmwww.bc.edu/repec/bocode/n/nesttransaction.ado
 fmwww.bc.edu/repec/bocode/n/nehtests.sthlp
-fmwww.bc.edu/repec/bocode/n/nearmrg.html
 fmwww.bc.edu/repec/bocode/n/npseries.pkg
 fmwww.bc.edu/repec/bocode/n/nehurdle_tobit.ado
 fmwww.bc.edu/repec/bocode/n/network.pkg
@@ -28262,7 +28300,6 @@ fmwww.bc.edu/repec/bocode/n/numodes.sthlp
 fmwww.bc.edu/repec/bocode/n/ntreatreg.pkg
 fmwww.bc.edu/repec/bocode/n/ngram_core.ado
 fmwww.bc.edu/repec/bocode/n/nvars.pkg
-fmwww.bc.edu/repec/bocode/n/neigh5.html
 fmwww.bc.edu/repec/bocode/n/neststatus.ado
 fmwww.bc.edu/repec/bocode/n/nstagebin.ado
 fmwww.bc.edu/repec/bocode/n/nwannd.pkg
@@ -28273,12 +28310,12 @@ fmwww.bc.edu/repec/bocode/n/ncfinv.ado
 fmwww.bc.edu/repec/bocode/n/ntables.ado
 fmwww.bc.edu/repec/bocode/n/nwassortativity.ado
 fmwww.bc.edu/repec/bocode/n/nehurdle_postestimation.sthlp
+fmwww.bc.edu/repec/bocode/n/orgamen_examples.do
 fmwww.bc.edu/repec/bocode/n/nicewords.sthlp
 fmwww.bc.edu/repec/bocode/n/nctncp.hlp
 fmwww.bc.edu/repec/bocode/n/network_meta.ado
 fmwww.bc.edu/repec/bocode/n/nsplit.pkg
 fmwww.bc.edu/repec/bocode/n/nehurdle_heckman_het.ado
-fmwww.bc.edu/repec/bocode/n/ndbci.html
 fmwww.bc.edu/repec/bocode/n/nuamodes.sthlp
 fmwww.bc.edu/repec/bocode/n/nehurdle_truncnb2.ado
 fmwww.bc.edu/repec/bocode/n/ncf.hlp

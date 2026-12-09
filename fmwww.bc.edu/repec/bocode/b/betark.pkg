@@ -16,7 +16,7 @@ d KW: autoregressive errors
 d
 d Requires: Stata version 11
 d
-d Distribution-Date: 20261012
+d Distribution-Date: 20261208
 d
 d Author: Ariel Linden, Linden Consulting Group, LLC
 d Support: email alinden@@lindenconsulting.org
@@ -25,3 +25,4 @@ f betark.ado
 f betark_p.ado
 f betark.sthlp
 f barber.dta
+f betark_methods.pdf

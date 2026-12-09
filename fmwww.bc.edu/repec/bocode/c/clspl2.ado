@@ -1,24 +1,24 @@
-*! version 1.1.0  20nov2025  I I Bolotov
+*! version 2.1.0  05dec2026  I I Bolotov
 program define clspl2, eclass byable(recall)
-	version 15.1
+	version 16.0
 	/*
-		Convex Least Squares Programming (CLSP) is a modular two-step estimator 
-		for solving underdetermined, ill-posed, or structurally constrained     
-		least-squares problems. It combines pseudoinverse-based estimation with 
-		convex-programming correction methods inspired by Lasso, Ridge, and     
-		Elastic Net to ensure numerical stability, constraint enforcement, and  
-		interpretability. The current implementation limits the second step to  
-		the Ridge case by employing a second pseudoinverse estimation. The      
-		package also provides numerical stability analysis and CLSP-specific    
-		diagnostics, including partial R^2, normalized RMSE (NRMSE), bootstrap  
-		or Monte Carlo t-tests for mean NRMSE, and condition-number-based       
-		confidence bands.                                                       
+		Convex Least Squares Programming (CLSP) is a two-step estimator for
+		underdetermined, ill-posed or structurally constrained least-squares
+		problems. Step 1 computes a pseudoinverse estimate, with bounds on the
+		unknowns and signed slacks enforced by bounded-variable least squares;
+		Step 2 selects, among the solutions with the same fit, the one closest
+		to the pseudoinverse estimate in the L2 norm (the Ridge case, α = 1),
+		solved exactly in Mata, polished and verified, each row and variable in
+		its own terms. All rows are least-squares rows; only the bounds and the
+		slack signs are enforced exactly. The command follows the methodology
+		of pyclsp 5.1.0 and reports condition numbers, partial R², the NRMSE,
+		bootstrap or Monte Carlo t-tests on the NRMSE and sensitivity bands.
 
-		Author: Ilya Bolotov, MBA, Ph.D.                                        
-		Date: 20 August 2025                                                    
+		Author: Ilya Bolotov, MBA, Ph.D.
+		Date: 5 December 2026
 	*/
 	tempname vars
-	// replay last result                                                       
+	// replay last result
 	if replay() {
 		if _by() {
 			error 190
@@ -31,17 +31,37 @@ program define clspl2, eclass byable(recall)
 		_summary									   // print summary
 		exit 0
 	}
-	// syntax                                                                   
+	// syntax
 	syntax																	///
 	[anything] [if] [in], [													///
 		b(string) Constraints(string) Slackvars(string) MODel(string)		///
 		m(int 0) p(int 0) i(int 1) j(int 1) ZERODiagonal r(int 1) Z(name)	///
-		RCOND(real  0) TOLerance(real -1) ITERationlimit(int 1) noFINAL		///
-		CONDTOLerance(real 1e-14) nested x *								///
+		RCOND(real  0) TOLerance(real -1) ITERationlimit(int 0) noFINAL		///
+		LOWERbound(string) UPPERbound(string) SLACKSign SCALE				///
+		CONDTOLerance(real 1e-14) nested x POST ESAMPLE(varname) *			///
 	]
-	// adjust and preprocess options for the CLSPL2 Mata class                  
+	// adjust and preprocess options for the CLSPL2 Mata class
+	if (`"`options'"' != "" & ! ustrregexm(`"`anything'"', "^estat", 1))      {
+		di as err `"option `options' not allowed"'
+		exit 198
+	}
+	// bounds as typed, at full double precision
+	_fullnumlist lowerbound   `"`lowerbound'"'
+	_fullnumlist upperbound   `"`upperbound'"'
 	if           ustrregexm( `"`anything'"',       "^estat",     1)           {
 		_estat `=ustrregexrf(`"`anything'"',       "^estat", "", 1)', `options'
+		exit 0
+	}
+	if ("`post'"                                             != "")           {
+		if ("`nested'"                                       == "")           {
+			di as err "option post requires option nested"
+			exit 198
+		}
+		tempvar              touse		   /* the Mata object CLSP is posted */
+		qui g  byte         `touse'  = 1   /* (e.g. a block of tmpinvl2)     */
+		if ("`esample'"                                      != "")         ///
+		qui replace         `touse'  = `esample'
+		_post, touse(`touse') cmdline(`"clspl2  `0'"') `nested' `x'
 		exit 0
 	}
 	if ("`b'"                                                == "")           {
@@ -91,11 +111,11 @@ program define clspl2, eclass byable(recall)
 		}
 	}
 	if (`m' <  0 | `p' <  0 | `i' <  0 | `j' <  0)                            {
-		di as err "m(), p(), i(), and j() must be non-negative"
+		di as err "m(), p(), i() and j() must be non-negative"
 		exit 198
 	}
-	if (`r' <  1 | `iterationlimit'          <  1)                            {
-		di as err "r() and iterationlimit() must be at least 1"
+	if (`r' <  1 | `iterationlimit'          <  0)                            {
+		di as err "r() must be at least 1 and iterationlimit() non-negative"
 		exit 198
 	}
 	if ("`z'"                                                != "")         ///
@@ -104,8 +124,8 @@ program define clspl2, eclass byable(recall)
 		di as err "rcond() must be -1 or lie in [0,1)"
 		exit 198
 	}
-	if ! (`tolerance' == -1 | (`tolerance' >= 0 & `tolerance' < 1))           {
-		di as err "tolerance() must be -1 or lie in [0,1)"
+	if ! (`tolerance' == -1 | (`tolerance' >  0 & `tolerance' < 1))           {
+		di as err "tolerance() must be -1 or lie in (0,1)"
 		exit 198
 	}
 	sca                 `vars'    = ""				   // markout [if] [in]
@@ -164,14 +184,47 @@ program define clspl2, eclass byable(recall)
 		mata: if (J(0,0,.)        !=      st_matrix("`z'"                )) ///
 			  Z  =                        st_matrix("`z'"                 );;
 	}
-	mata: rcond          =  `rcond'         >   0  ? `rcond'                ///
-						 : (`rcond'         <   0  ?  1                   : .)
-	mata: tolerance      =  `tolerance'     >=  0  ? `tolerance'          : .
+	mata: rcond          =  `rcond'           /* 0: default, -1: tolerance   */
+	mata: tolerance      =  `tolerance'     >   0  ? `tolerance'          : .
 	mata: iteration_limit=  `iterationlimit'       ? `iterationlimit'     : .
 	mata: final          = "`final'"        != ""  ?  0                   : 1
-	// make the command metadata (clspl2 can be both standalone and nested)     
-	loc cmdline          =   cond("`nested'"!= ""  & "`e(cmdline)'"  != "", ///
-								  "`e(cmdline)'",    "clspl2  `0'        ")
+	mata: lowerbound     =  J(0,1,.)
+	mata: upperbound     =  J(0,1,.)
+	if ("`lowerbound'"                                       != "")         ///
+	mata: lowerbound     =  strtoreal(tokens("`lowerbound'"))'
+	if ("`upperbound'"                                       != "")         ///
+	mata: upperbound     =  strtoreal(tokens("`upperbound'"))'
+	mata: slack_sign     = "`slacksign'"    != ""  ?  1                   : 0
+	mata: scale          = "`scale'"        != ""  ?  1                   : 0
+	// estimate with the help of the CLSPL2 Mata class
+	mata: if (b == J(0,0,.))                                   {            ///
+		      errprintf("RHS error: b() is misspecified\n");                ///
+		      exit(198);                                                    ///
+		  };;
+	mata: if (C == J(0,0,.) & M == J(0,0,.) & m == . & p == .) {            ///
+		      errprintf("LHS error: all of constraints(), model(), m() " +  ///
+		                "and p() are misspecified\n");                      ///
+		      exit(198);                                                    ///
+		  };;
+	mata: CLSP = CLSPL2();                                                  ///
+		  CLSP.solve(problem, C, S, M, b, m, p, i, j, zero_diagonal,        ///
+		                      r, Z, rcond, tolerance, iteration_limit,      ///
+		                      final, `condtolerance', lowerbound,           ///
+		                      upperbound, slack_sign, scale)
+	mata: mata drop           C  S  M  b  m  p  i  j  zero_diagonal         ///
+		                      r  Z  rcond  tolerance  iteration_limit       ///
+		                      final lowerbound upperbound slack_sign scale  ///
+		                      problem
+	_post, touse(`touse') cmdline(`"clspl2  `0'"') `nested' `x'
+end
+
+program define _post, eclass
+	version 16.0
+	// syntax
+	syntax, TOUSE(name) CMDLINE(string asis) [nested x]
+	// make the command metadata (clspl2 can be both standalone and nested)
+	if ("`nested'" != "" & `"`e(cmdline)'"' != "") loc cmdline `"`e(cmdline)'"'
+	else                                           loc cmdline   `cmdline'
 	loc cmd              =   cond("`nested'"!= ""  & "`e(cmd)'"      != "", ///
 								  "`e(cmd)'",        "clspl2             ")
 	loc estat_cmd        =   cond("`nested'"!= ""  & "`e(estat_cmd)'"!= "", ///
@@ -179,44 +232,32 @@ program define clspl2, eclass byable(recall)
 	loc title            =   cond("`nested'"!= ""  & "`e(title)'"    != "", ///
 								  "`e(title)'",      "CLSP estimation    ")
 	if  "`nested'" !=  ""                                                   ///
-	foreach  s   in    full model_n model_i reduced    /* tmpinvl2   */       {
+	foreach  s   in    full model_n model_i reduced sweeps /* tmpinvl2 */     {
 		loc           `s' "`e(`s')'"
 	}
-	// estimate with the help of the CLSPL2 Mata class                          
-	mata: if (b == J(0,0,.))                                   {            ///
-		      errprintf("RHS error: b() is misspecified\n");                ///
-		      exit(198);                                                    ///
-		  };;
-	mata: if (C == J(0,0,.) & M == J(0,0,.) & m == . & p == .) {            ///
-		      errprintf("LHS error: all of constraints(), model(), m(), " + ///
-		                "and p() are misspecified\n");                      ///
-		      exit(198);                                                    ///
-		  };;
-	mata: CLSP = CLSPL2();                                                  ///
-		  CLSP.solve(problem, C, S, M, b, m, p, i, j, zero_diagonal,        ///
-		                      r, Z, rcond, tolerance, iteration_limit,      ///
-		                      final, `condtolerance')
-	mata: mata drop           C  S  M  b  m  p  i  j  zero_diagonal         ///
-		                      r  Z  rcond  tolerance  iteration_limit       ///
-		                      final
 	mata: st_eclear()                                  // store results
 	eret post,         esample(`touse')
 	qui  count   if    e(sample)
 	eret sca N      =  r(N)
-	foreach  s   in    iteration_limit r rcond tolerance alpha kappaC		///
-					   kappaB kappaA r2_partial nrmse nrmse_partial           {
+	foreach  s   in    iteration_limit r r_max rcond tolerance alpha rank	///
+					   rho residual kappaC kappaB kappaA r2_partial nrmse	///
+					   nrmse_partial slack_sign scale n_fixed tol_v			///
+					   kkt_error bound_error eq_error m p i j zero_diagonal	///
+					   cond_tolerance                                         {
 		_store  `s',   r(e) t(scalar)
 	}
 	foreach  s   in    cmdline cmd estat_cmd  title                         ///
-					   full model_n model_i reduced    /* tmpinvl2   */       {
+					   full model_n model_i reduced sweeps /* tmpinvl2 */     {
 		eret loc      `s' ``s''
 	}
 	if ("`nested'" !=  "" & "`e(cmd)'" ==  "clspl2")   error 199
-	foreach  s   in    final seed distribution                                {
+	foreach  s   in    final seed distribution problem step1 rho_source		///
+					   final_status solver retry polish                       {
 		_store  `s',   r(e) t(macro )
 	}
-	foreach  s   in    A C_idx b Z zhat z x y z_lower z_upper x_lower		///
-											  x_upper y_lower y_upper         {
+	foreach  s   in    A A_base C_idx S_idx b Z zhat0 zhat z x y			///
+					   sv_discarded x_lb x_ub z_lower z_upper x_lower		///
+					   x_upper y_lower y_upper                                {
 		_store  `s',   r(e) t(matrix)
 	}
 	if ("`nested'" !=  "" & "`x'"      !=  ""      )                        ///
@@ -225,22 +266,22 @@ program define clspl2, eclass byable(recall)
 end
 
 program define _estat, eclass
-	version 15.1
+	version 16.0
 	tempname tmp warnings error bar
-	// assert last result                                                       
+	// assert last result
 	cap conf mat e(z)
 	if _rc {
 		di as err "results of clspl2 not found"
 		exit 301
 	}
-	// syntax                                                                   
+	// syntax
 	syntax																	///
 	[anything], [															///
 		RESET THRESHold(real 0) BAR HBAR MATrix(name) NCOLs(int 1)			///
-		SAMPLEsize(int 50) SEED(int 0) DISTribution(string) PARTial			///
+		SAMPLEsize(int 50) SEED(int -1) DISTribution(string) PARTial		///
 		SIMulate Level(cilevel)												///
 	]
-	// adjust and preprocess options for the CLSPL2 Mata class                  
+	// adjust and preprocess options for the CLSPL2 Mata class
 	if ("`anything'"                                         == "")           {
 		di as err "subcommand required"
 		exit 321
@@ -255,17 +296,17 @@ program define _estat, eclass
 	}
 	loc   matrix         = cond("`matrix'"  != "",  "`matrix'", "rmsa_i")
 	mata: reset          = "`reset'"        != ""  ?  1                   : 0
-	mata: threshold      =  `threshold'            ? `threshold'          : .
-	mata: sample_size    =  `samplesize'           ? `samplesize'         : .
-	mata: seed           =  `seed'                 ? `seed'               : .
+	mata: threshold      =  `threshold'
+	mata: sample_size    =  `samplesize'
+	mata: seed           =  `seed'          >=  0  ? `seed'               : .
 	mata: distribution   = "`distribution'"
 	mata: partial        = "`partial'"      != ""  ?  1                   : 0
 	mata: simulate       = "`simulate'"     != ""  ?  1                   : 0
-	// compute the structural correlogram of the CLSP constraint system         
+	// compute the structural correlogram of the CLSP constraint system
 	if  ustrregexm( `"`anything'"',                "^corr",      1)           {
 		_read
-		qui mata: CLSP.corr(reset, threshold)          // store results
-		foreach  s   in    rmsa                                               {
+		mata: (void) CLSP.corr(reset, threshold)       // store results
+		foreach  s   in    rmsa rmsa_failures                                 {
 			_store  `s',   r(e) t(scalar)
 		}
 		foreach  s   in    rmsa_i rmsa_dkappaC rmsa_dkappaB rmsa_dkappaA	///
@@ -295,14 +336,20 @@ program define _estat, eclass
 		}
 		exit 0
 	}
-	// perform bootstrap or Monte Carlo t-tests on the NRMSE statistic from the 
-	// CLSP estimator                                                           
+	// perform bootstrap or Monte Carlo t-tests on the NRMSE statistic from the
+	// CLSP estimator
 	if  ustrregexm( `"`anything'"',                "^ttest",     1)           {
 		_read
-		qui mata: CLSP.ttest(reset, sample_size, seed, distribution,        ///
-			                 partial,  simulate)       // store results
+		mata: (void) CLSP.ttest(reset, sample_size, seed, distribution,     ///
+			                    partial,  simulate)    // store results
 		foreach  s   in    nrmse_ttest                                        {
 			_store  `s',   r(e) t(matrix)
+		}
+		foreach  s   in    nrmse_ttest_failures                               {
+			_store  `s',   r(e) t(scalar)
+		}
+		foreach  s   in    seed distribution                                  {
+			_store  `s',   r(e) t(macro )
 		}
 		tempname f
 		mkf     `f'
@@ -312,6 +359,7 @@ program define _estat, eclass
 		loc t   `r(N)' `r(mean)' `r(sd)'									///
 				`=cond("`partial'" != "",e(nrmse_partial),e(nrmse))'
 		_summary, noread							   // store summary
+		if `: word 1 of `t'' > 1 & real("`: word 4 of `t''") < .			///
 		ttesti  `t', l(`level')						   // print ttest
 		exit 0
 	}
@@ -320,95 +368,109 @@ program define _estat, eclass
 end
 
 program define _read, sclass
-	version 15.1
-	// scalars, macros, and matrices in e()                                     
+	version 16.0
+	// scalars, macros and matrices in e()
 	mata: CLSP =  CLSPL2()
-	foreach  s   in    iteration_limit r rcond tolerance alpha kappaC		///
-					   kappaB kappaA rmsa r2_partial nrmse nrmse_partial      {
-		if            "`s'"    == "rcond"									///
-		cap mata: CLSP.`s'     =  (tmp=st_numscalar("e(`s')")) >  0 ? tmp   ///
-			                   :  (tmp                         <  0 ? 1   : .)
-		else																///
+	foreach  s   in    iteration_limit r r_max rcond tolerance alpha rank	///
+					   rho residual kappaC kappaB kappaA rmsa rmsa_failures	///
+					   r2_partial nrmse nrmse_partial slack_sign scale		///
+					   n_fixed tol_v kkt_error bound_error eq_error m p i j	///
+					   zero_diagonal nrmse_ttest_failures cond_tolerance      {
 		cap mata: CLSP.`s'     =  (tmp=st_numscalar("e(`s')")) != J(0,0,.)  ///
 			                      ? tmp : .
 	}
-	foreach  s   in    final seed distribution                                {
+	foreach  s   in    final seed distribution problem step1 rho_source		///
+					   final_status solver retry polish                       {
 			 if       "`s'"    == "final"									///
 		cap mata: CLSP.`s'     =  st_global("e(`s')") == "True" ? 1 : 0
 		else if       "`s'"    == "seed"									///
 		cap mata: CLSP.`s'     =  strtoreal(st_global("e(`s')"))
-		else if       "`s'"    == "distribution"							///
+		else																///
 		cap mata: CLSP.`s'     =  st_global("e(`s')")
 	}
-	foreach  s   in    A C_idx b Z zhat z x y rmsa_i rmsa_dkappaC			///
+	foreach  s   in    A A_base C_idx S_idx b Z zhat0 zhat z x y			///
+					   sv_discarded x_lb x_ub rmsa_i rmsa_dkappaC			///
 					   rmsa_dkappaB rmsa_dkappaA rmsa_dnrmse rmsa_dzhat		///
 					   rmsa_dz rmsa_dx nrmse_ttest z_lower z_upper x_lower	///
 					   x_upper y_lower y_upper                                {
 		loc tmp                =  cond("`s'" == "b", "rhs", "`s'")
 		cap mata: CLSP.`s'     =  st_matrix("e(`tmp')")
 	}
+	cap mata: CLSP.x_lb        =  editmissing(CLSP.x_lb, -maxdouble())
+	cap mata: CLSP.x_ub        =  editmissing(CLSP.x_ub,  maxdouble())
 end
 
 program define _reorder, eclass
-	version 15.1
+	version 16.0
 	loc rows =  e(C_idx)[1, 1]
 	loc cols =  e(C_idx)[1, 2]
-	// scalars, macros, and matrices in e()                                     
-	foreach  s   in    N iteration_limit r rcond tolerance alpha kappaC		///
-					   kappaB kappaA rmsa r2_partial nrmse nrmse_partial      {
-		mata:          st_numscalar("e(`s')",      st_numscalar("e(`s')"),  ///
-									anyof(("iteration_limit"    ),"`s'" )   ///
+	// scalars, macros and matrices in e()
+	foreach  s   in    N iteration_limit r r_max rcond tolerance alpha rank	///
+					   rho residual kappaC kappaB kappaA rmsa rmsa_failures	///
+					   r2_partial nrmse nrmse_partial nrmse_ttest_failures	///
+					   slack_sign scale n_fixed tol_v kkt_error bound_error	///
+					   eq_error m p i j zero_diagonal                         {
+		cap mata:      st_numscalar("e(`s')",      st_numscalar("e(`s')"),  ///
+									anyof(("iteration_limit", "r_max", "m",	///
+										   "p", "i", "j", "zero_diagonal",	///
+										   "tol_v", "rmsa_failures",		///
+										   "nrmse_ttest_failures"), "`s'")	///
 									?      "hidden" :"visible"          )
 	}
 	foreach  s   in    distribution seed final model_n model_i reduced		///
-					   full title estat_cmd cmd cmdline                       {
-		mata:             st_global("e(`s')",         st_global("e(`s')"),  ///
-									anyof(("full", "reduced"),    "`s'" )   ///
+					   sweeps full title estat_cmd cmd cmdline problem		///
+					   step1 rho_source final_status solver retry polish      {
+		cap mata:         st_global("e(`s')",         st_global("e(`s')"),  ///
+									anyof(("full", "reduced", "problem"),	///
+										   "`s'")							///
 									?      "hidden" :"visible"          )
 	}
 	foreach  s   in    y_upper y_lower x_upper x_lower z_upper z_lower		///
 					   nrmse_ttest rmsa_dx rmsa_dz rmsa_dzhat rmsa_dnrmse	///
-					   rmsa_dkappaA rmsa_dkappaB rmsa_dkappaC rmsa_i y x z	///
-					   zhat X Z rhs C_idx A                                   {
-		mata:             st_matrix("e(`s')",         st_matrix("e(`s')"),  ///
-									anyof(("Z","rhs","C_idx","A"),"`s'" ) | ///
-									ustrregexm("`s'","(rmsa|ttest)",   1)   ///
-									?      "hidden" :"visible"          )
+					   rmsa_dkappaA rmsa_dkappaB rmsa_dkappaC rmsa_i x_ub	///
+					   x_lb sv_discarded y x z zhat zhat0 X Z rhs S_idx		///
+					   C_idx A_base A                                         {
 		cap conf mat e(`s')
 		if      _rc                   continue
+		mata:             st_matrix("e(`s')",         st_matrix("e(`s')"),  ///
+									anyof(("Z","rhs","C_idx","S_idx","A",	///
+										   "A_base","sv_discarded"),"`s'")|	///
+									ustrregexm("`s'","(rmsa|ttest)",   1)   ///
+									?      "hidden" :"visible"          )
 		if      inlist(  "`s'",        "X","x","x_lower","x_upper"      )	///
 		mata:   st_local( "x" ,     cols(st_matrix("e(`s')")) ==  1         ///
 			                               ?      `","`s'""'      :  "" )
 		if               "`x'" == ""  continue   /* skip if non-vector       */
+		if      inlist(  "`s'", "sv_discarded", "x_lb", "x_ub", "S_idx" )	///
+		continue
 		mata:   tmp =           st_matrixrowstripe("e(`s')"             )
-			 if inlist(  "`s'", "A","rhs"                               )	///
+			 if inlist(  "`s'", "A","A_base","rhs"                      )	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "M");  ///
-			    tmp[1..`rows',  1] =             J(`rows',        1, "C");
+			    if (`rows') tmp[1..`rows', 1] =  J(`rows',        1, "C");;
 		else if inlist(  "`s'", "C_idx"                                 )	///
 		mata:   tmp =                             ("",               "C");
-		else if inlist(  "`s'", "Z","zhat","z","z_lower","z_upper"   `x')	///
+		else if inlist(  "`s'", "Z","zhat","zhat0","z","z_lower",		///
+								"z_upper"                            `x')	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");  ///
-			    tmp[1..`cols',  1] =             J(`cols',        1, "C");
+			    if (`cols') tmp[1..`cols', 1] =  J(`cols',        1, "C");;
 		else if inlist(  "`s'", "y","y_lower","y_upper"                 )	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");
 		mata:                   st_matrixrowstripe("e(`s')",                ///
 			                    /* row    stripes     */ tmp            )
 		mata:   tmp =           st_matrixcolstripe("e(`s')"             )
-			 if inlist(  "`s'", "A","Z"                                 )	///
+			 if inlist(  "`s'", "A","A_base","Z"                        )	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");  ///
-			    tmp[1..`cols',  1] =             J(`cols',        1, "C");
+			    if (`cols') tmp[1..min((`cols', rows(tmp))), 1] =			///
+			                    J(min((`cols', rows(tmp))),   1, "C");;
 		else if inlist(  "`s'", "C_idx"                                 )	///
 		mata:   tmp =                             ("","rows")\("","cols");
-		else if inlist(  "`s'", "rmsa_dzhat","rmsa_dz","rmsa_dx"        )	///
-		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");  ///
-			    tmp[1..`cols',  1] =             J(`cols',        1, "C");
 		else																///
 		mata:   tmp =                             ("",             "`s'");
 		mata:                   st_matrixcolstripe("e(`s')",                ///
 			                    /* column stripes     */ tmp            )
 	}
-	// macros and matrices in r()                                               
-	foreach  s   in    inverse                                                {
+	// macros and matrices in r()
+	foreach  s   in    inverse x_bounds                                       {
 		mata:             st_global("r(`s')",         st_global("r(`s')"))
 	}
 	foreach  s   in    y_upper y_lower x_upper x_lower z_upper z_lower		///
@@ -425,41 +487,39 @@ program define _reorder, eclass
 end
 
 program define _store, sclass
-	version 15.1
+	version 16.0
 	// syntax
 	syntax name, Result(string) Type(string)
 	loc result =             substr(strlower("`result'"),             1, 1)
 	loc type   =          strproper(strlower("`type'"                    ))
-	// scalars, macros, and matrices in e() and r()                             
+	// scalars, macros and matrices in e() and r()
 	mata:     st_local("_fun",     ("numscalar",   "global",  "matrix"   )[ ///
 		               selectindex(("Scalar",      "Macro",   "Matrix"   )  ///
 		                           :==                          "`type'")])
 	loc tmp    =             cond("`namelist'" == "b", "rhs", "`namelist'")
-	if       "`namelist'" =="rcond"											///
-	cap mata: st_`_fun'("`result'(`tmp')", CLSP.`tmp' >= . ?  0 :           ///
-		                                  (CLSP.`tmp' >= 1 ? -1 : CLSP.`tmp'))
-	else {
-		if   "`namelist'" !="final"    &  "`namelist'"!= "seed"				///
-		cap mata: st_`_fun'("`result'(`tmp')",          CLSP.`namelist')
-		else																///
-		cap mata: st_`_fun'("`result'(`tmp')",     "`namelist'" != "final"  ///
-			                       ?          strofreal(CLSP.`namelist')    ///
-			                       : ("False","True"  )[CLSP.`namelist'+1])
-	}
+	if       inlist("`namelist'", "x_lb", "x_ub")							///
+	cap mata: st_matrix("`result'(`tmp')", editvalue(editvalue(CLSP.`tmp',  ///
+		                                   -maxdouble(), .), maxdouble(), .))
+	else if  inlist("`namelist'", "C_idx", "S_idx")							///
+	cap mata: st_matrix("`result'(`tmp')",                CLSP.`tmp')
+	else if  "`namelist'" =="final"											///
+	cap mata: st_global("`result'(`tmp')", ("False","True")[CLSP.final+1]   )
+	else if  "`namelist'" =="seed"											///
+	cap mata: st_global("`result'(`tmp')", strofreal(CLSP.seed, "%21.0g"))
+	else																	///
+	cap mata: st_`_fun'("`result'(`tmp')",                  CLSP.`namelist')
 	if _rc																	///
 	cap mata: st_`_fun'("`result'(`tmp')",         "`type'" != "Macro"      ///
 		                                           ? . : ""               )
 end
 
 program define _summary, sclass
-	version 15.1
+	version 16.0
 	tempname tmp
 	if "`1'" == ""    _read
 	mata:    st_rclear()                               // store results
-	mata:    st_global("r(inverse)", (CLSP.Z != J(0,0,.))                 & ///
-		                             (max(abs(CLSP.Z - I(rows(CLSP.Z))))  > ///
-		                              CLSP.tolerance) ? "Bott-Duffin"       ///
-		                                              : "Moore-Penrose")
+	mata:    st_global("r(inverse)",  CLSP.inverse())
+	mata:    st_global("r(x_bounds)", CLSP.x_bounds())
 	foreach  s   in    rmsa_i rmsa_dkappaC rmsa_dkappaB rmsa_dkappaA		///
 					   rmsa_dnrmse rmsa_dzhat rmsa_dz rmsa_dx				///
 					   z_lower z_upper x_lower x_upper y_lower y_upper        {
@@ -475,30 +535,39 @@ program define _summary, sclass
 	_reorder
 	if ("`e(cmd)'" == "tmpinvl2"     &  "`e(full)'" != "True")				///
 	di as  res  _n                                               "Reduced "	///
-	   ustrregexrf(strproper("`e(title)'"), "pinv", "Pinv", 1)    " Model:"	///
+	   ustrregexrf(strproper("`e(title)'"), "tm\w+", "TMPinv", 1) " Model:"	///
 	   as  txt  _n  %-20s                                     "  Position:"	///
-	   as  res      %18s                    " `e(model_i)' of `e(model_n)'"
+	   as  res      %18s                    " `e(model_i)' of `e(model_n)'"	///
+	   as  txt  _n  %-20s                                     "  Sweeps:"	///
+	   as  res      %18s                                       " `e(sweeps)'"
 	loc p  "partial"
 	di as  res  _n "Estimator Configuration:"		   // print results
 	mata:  display(_sprint("Generalized inverse",  st_global("r(inverse)"  )))
-	mata:  display(_sprint("Iterations (r)",    st_numscalar("e(r)"        )))
+	mata:  display(_sprint("Iterations (r)",  _int(st_numscalar("e(r)"     ))))
 	mata:  display(_sprint("Tolerance",         st_numscalar("e(tolerance)")))
 	mata:  display(_sprint("Final correction",     st_global("e(final)"    )))
 	mata:  display(                                usubinstr(               ///
 				  _sprint("Regularization (a)", st_numscalar("e(alpha)")),  ///
 				  "(a)",  "(α)",  .                                         ))
+	mata:  display(_sprint("Bounds (x)",           st_global("r(x_bounds)" )))
+	mata:  display(_sprint("Slack sign (S ≥ 0)",  ("False","True")[        ///
+		                                   st_numscalar("e(slack_sign)") + 1]))
+	mata:  display(_sprint("Column scaling",      ("False","True")[        ///
+		                                   st_numscalar("e(scale)"     ) + 1]))
+	mata:  display(_sprint("Fixed variables", _int(st_numscalar("e(n_fixed)"))))
 	di as  res  _n "Numerical Stability:"
 	mata:  display(_sprint("kappaC",            st_numscalar("e(kappaC)"   )))
 	mata:  display(_sprint("kappaB",            st_numscalar("e(kappaB)"   )))
 	mata:  display(_sprint("kappaA",            st_numscalar("e(kappaA)"   )))
+	mata:  display(_sprint("rank",            _int(st_numscalar("e(rank)"  ))))
 	cap conf sca e(rmsa)
-	if ! _rc																///
+	loc corr = ! _rc
+	if `corr'																///
 	mata:  display(_sprint("rmsa",              st_numscalar("e(rmsa)"     )))
-	cap conf mat r(rmsa_dz)
-	if ! _rc																///
+	if `corr'																///
 	foreach s in   rmsa_i rmsa_dkappaC rmsa_dkappaB rmsa_dkappaA			///
 				   rmsa_dnrmse rmsa_dzhat rmsa_dz rmsa_dx                     {
-		mata: display(_sprint("`s'",               st_matrix("r(`s')"      )))
+		mata: display(_sprint(usubstr("`s'", 6, .), st_matrix("r(`s')"     )))
 	}
 	di as  res  _n "Goodness of Fit:"
 	mata:  display(_sprint("r2_`p'",            st_numscalar("e(r2_`p')"   )))
@@ -511,8 +580,19 @@ program define _summary, sclass
 	}
 end
 
-* Mata code ***************                                                     
-version 15.1
+* Mata library ************
+* (the methodology of pyclsp 5.1.0 requires lclspl2.mlib 2.1.0 or later)
+version 16.0
+cap mata: st_local("v", strofreal(strtoreal(tokens(subinstr(				///
+	clspl2_version(), ".", " "))) * (1e6 \ 1e3 \ 1) >= 2001000))
+if _rc | "`v'" != "1" {
+	di as err "lclspl2.mlib 2.1.0 or later not found; install clspl2 from " ///
+			  "SSC and type {bf:mata mlib index}"
+	exit 3499
+}
+
+* Mata code ***************
+version 16.0
 
 loc RS           real scalar
 loc SS           string scalar
@@ -524,10 +604,10 @@ mata set matastrict on
 `SS' _sprint(`SS' l,    `TR' v)
 {
     if (orgtype(v) == "scalar")
-    return("  {txt}" + sprintf("%-20s", l + ":")                              +
+    return("  {txt}" + l + ":" + max((0, 19 - ustrlen(l))) * " "              +
              "{res}" + sprintf( "%16s", _format(v,    10)))
     else
-    return("  {txt}" + sprintf("%-16s", l + ":") +  "min="                    +
+    return("  {txt}" + l + ":" + max((0, 15 - ustrlen(l))) * " " + "min="     +
              "{res}" + sprintf( "%10s", _format(v[1], 10))                    +
            "  {txt}"                             +  "max="                    +
              "{res}" + sprintf( "%10s", _format(v[2], 10))                    +
@@ -535,6 +615,10 @@ mata set matastrict on
              "{res}" + sprintf( "%10s", _format(v[3], 10))                    +
            "  {txt}"                             +   "sd="                    +
              "{res}" + sprintf( "%10s", _format(v[4], 10)))
+}
+`SS' _int(`RS' x)
+{
+    return(x < . ? strofreal(x, "%21.0f") : ".")    /* counts as integers    */
 }
 `SS' _format(`TR' x, |  `RS' w)
 {
@@ -553,4 +637,38 @@ mata set matastrict on
     else             return(fixed)
 }
 end
-* an extra line to even the total number
+
+program define _fullnumlist
+	version 16.0
+	/*
+		numlist at full double precision: syntax checks the list as before,
+		but its result keeps 13 significant digits, so each number is taken
+		as typed, written with 18 significant digits (%25.17e: %25.17g
+		dropped a digit, e.g. 1.2345678901234567e+19 became the next double)
+		and kept as typed if that does not give the same double; a token
+		that numlist expands (a range such as 0/5, or 1e400, a missing
+		value) is expanded alone
+	*/
+	args lname list max
+	if (`"`list'"' == "") exit
+	loc 0 `", `lname'(`list')"'
+	syntax , `lname'(numlist miss `=cond("`max'" != "", "max=`max'", "")')
+	loc out
+	foreach t of loc list {
+		if      ustrregexm("`t'", "^\.[a-z]?$") loc out `out' `t'
+		else if (real("`t'") < .)                                           {
+			loc v  = strtrim(string(real("`t'"), "%25.17e"))
+			if (real("`v'") != real("`t'")) loc v `t'
+			loc out `out' `v'
+		}
+		else                                                                {
+			cap numlist "`t'", miss
+			if _rc                                                          {
+				c_local `lname' ``lname''          // as numlist expands it
+				exit
+			}
+			loc out `out' `r(numlist)'
+		}
+	}
+	c_local `lname' `out'
+end

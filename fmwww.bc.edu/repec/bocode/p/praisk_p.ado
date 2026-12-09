@@ -66,8 +66,10 @@ program define praisk_p
 		else                  quietly tsset `timevar'
 
 		// AR order
+		tempname rhom
+		matrix `rhom' = e(rho)
 		if !missing(e(p_lag)) local p_lag = e(p_lag)
-		else                  local p_lag = colsof(e(rho))
+		else                  local p_lag = colsof(`rhom')
 
 		tempvar xbhat u
 		quietly _predict double `xbhat' if `touse', xb
@@ -76,7 +78,7 @@ program define praisk_p
 		// start with u, subtract rho_j * L^j.u for each lag
 		generate `vtyp' `varn' = `u' if `touse'
 		forvalues j = 1/`p_lag' {
-			local rhoj = el(e(rho), 1, `j')
+			local rhoj = el(`rhom', 1, `j')
 			quietly replace `varn' = `varn' - `rhoj' * L`j'.`u' ///
 				if `touse' & !missing(L`j'.`u')
 		}

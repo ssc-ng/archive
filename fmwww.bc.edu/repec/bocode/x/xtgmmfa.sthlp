@@ -25,6 +25,11 @@ help for {helpb xtgmmfa}{right:Manh Hoang-Ba (hbmanh9492@gmail, {browse "https:/
 The unobserved common factors are approximated by observed factor proxies, so that the moment conditions are linear in the parameters.
 See {browse "https://doi.org/10.1080/07350015.2020.1766469":Juodis and Sarafidis (2022)} for more details.
 
+{pstd}To install or update the {cmd:xtgmmfa} package to the latest version, run either of the following commands{p_end}
+{phang2}. {stata `"ssc install xtgmmfa, replace"'}{p_end}
+{phang2}. {stata `"ado apdate  xtgmmfa, apdate"'}{p_end}
+{phang2}. {stata `"net install xtgmmfa, from("https://manhhb94.github.io/xtgmmfa/") replace"'}{p_end}
+
 
 {marker options}{...}
 {title:Options}
@@ -55,11 +60,12 @@ See {browse "https://doi.org/10.1080/07350015.2020.1766469":Juodis and Sarafidis
 {p 4 6 2}
 {cmd:fweight}s, {cmd:aweight}s and {cmd:pweight}s are allowed; see {help xtgmmfa##weights:Weights}.{p_end}
 {p 4 6 2}
-You must {cmd:xtset} your data before using {cmd:xtgmmfa}; see {helpb xtset:[XT] xtset}.{p_end}
-{p 4 6 2}
 All {it:{help varlist}} may contain factor variables; see {help fvvarlist}.{p_end}
 {p 4 6 2}
 {depvar} and all {it:{help varlist}} may contain time-series operators; see {help tsvarlist}.{p_end}
+{p 4 6 2}
+{helpb xtgmmfa} requires STATA 13.1 or newer. Data must be {cmd:xtset}; see {helpb xtset:[XT] xtset}.{p_end}
+
 
 {marker gmm_spec}{...}
 {pstd}
@@ -197,6 +203,16 @@ the weighting matrix is not defined, and the coefficients, standard errors and J
 {bf:Unbalanced panels.} A moment condition is used for a unit only if all its components are observed, and it is averaged over the units that have it.
 
 
+{title:Citation}
+
+{p 4 8 2}{cmd:xtgmmfa} is not an official Stata command.
+It is a free contribution to the research community.
+Please cite it as such: {p_end}
+
+{p 8 8 2}Manh Hoang-Ba, 2026. XTGMMFA: Stata module to perform GMM estimation for fixed-T factor-augmented panel data model.
+{browse "https://ideas.repec.org/c/boc/bocode/s459564.html":https://ideas.repec.org/c/boc/bocode/s459564.html}{p_end}
+
+
 {marker examples}{...}
 {title:Examples}
 
@@ -294,15 +310,6 @@ the weighting matrix is not defined, and the coefficients, standard errors and J
 {p2col 5 22 26 2: Functions}{p_end}
 {synopt:{cmd:e(sample)}}marks estimation sample{p_end}
 {p2colreset}{...}
-
-
-{marker update}{...}
-{title:Version updates}
-
-{pstd}To update the {cmd:xtgmmfa} package to the latest version, run either of the following commands{p_end}
-{phang2}. {stata `"ssc install xtgmmfa, replace"'}{p_end}
-{phang2}. {stata `"ado apdate xtgmmfa, apdate"'}{p_end}
-{phang2}. {stata `"net install xtgmmfa, from("https://raw.githubusercontent.com/ManhHB94/xtgmmfa/main/") replace"'}{p_end}
 
 
 {marker author}{...}

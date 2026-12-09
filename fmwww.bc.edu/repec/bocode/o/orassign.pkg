@@ -1,0 +1,35 @@
+d 'ORASSIGN': module to solve the assignment problem by the Hungarian method with dual values and forcing penalties
+d
+d  orassign solves minimisation and maximisation assignment
+d problems entered either as a cost matrix or as a dataset with one
+d observation per permitted pair (for example, worker, job and
+d cost). Unbalanced problems are balanced with dummy rows or
+d columns, and prohibited assignments are allowed. For small
+d problems the Hungarian method is displayed step by step: row and
+d column reduction, covering the zeros with the minimum number of
+d lines, adjusting the matrix and making the final assignment.
+d Large problems are solved with a fast O(n^3) shortest augmenting
+d path algorithm. The output reports the optimal assignment, total
+d cost, alternative optima, dual values and, for each pair, the
+d penalty for forcing that assignment. Results can be saved as a
+d dataset. An optional Python engine (SciPy) is available for very
+d large problems. 
+d
+d KW: assignment problem
+d KW: Hungarian method
+d KW: matching
+d KW: dual values
+d KW: operations research
+d
+d Requires: Stata version 14 (Stata 16 with NumPy and SciPy) and orstata from SSC (q.v.)(
+d
+d Distribution-Date: 20261208
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orassign.ado
+f orassign.sthlp
+f orassign_engine.py
+f orassign_examples.do
+f orassign_cert.do

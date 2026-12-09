@@ -40,16 +40,22 @@ p opplot module to generate a vertical bar chart to summarize a binary outcome i
 p oprobpr module to display predicted probabilities from ordered probit and logit
 p optaspect module to compute heuristic criteria for optimal aspect ratios in a two-variable line plot
 p optifact module to find the best summated rating scale from a list of items
+p orassign module to solve the assignment problem by the Hungarian method with dual values and forcing penalties
 p ordaxaca module for nonlinear Oaxaca decomposition with ordered dependent variables
 p ordcatsampsi module to compute power and sample size for ordered categorical outcomes
 p ordplot module for cumulative distribution plot of ordinal variable
 p ordvar module to calculate measures of ordinal consensus and dispersion
 p orgame module to solve two-player matrix games (saddle points, dominance, mixed strategies and Nash equilibria) step by step
+p orgamen module for multi-player game theory (n-player strategic, sequential, cooperative, voting, oligopoly, bargaining and evolutionary games)
 p orgoal module to solve preemptive and weighted goal programming problems step by step
 p orip module to solve integer and mixed-integer linear programmes by branch and bound, shown step by step
+p orqueue module to compute queueing models, estimate them from transaction data and find staffing levels that meet service targets
 p orse module to save odds ratios and their standard errors after logit, ologit
+p orsimplex module to solve linear programming problems with step-by-step simplex tableaux, sensitivity analysis and the dual problem
+p orstata module to accompany operations research modules
 p orth_out module to automate and export summary stats/orthogonality tables 
 p orthog module to orthogonalize variables
+p ortransport module to solve the transportation problem with North-West Corner, Least Cost and Vogel starting solutions and MODI optimisation
 p osgen module to add Python os_stat() file attributes to a xdir resultsset
 p osort module to reorder variable(s) and sort data
 p outdat module to export data to other statistical packages

@@ -1,0 +1,40 @@
+d 'ORQUEUE': module to compute queueing models, estimate them from transaction data and find staffing levels that meet service targets
+d
+d  orqueue computes the performance measures of the main queueing
+d models: M/M/1, M/M/s, M/M/1/K, M/M/s/K, the Erlang loss model
+d M/M/s/s, the finite-source model, M/G/1, M/D/1, M/M/infinity and
+d the G/G/s approximation. It reports utilisation, the probability
+d of an empty system, the probability of waiting or blocking, the
+d expected numbers in queue and in system and the expected waiting
+d times, with the steps of the calculation. Arrival and service
+d rates can be given directly or estimated from transaction data
+d (arrival times or interarrival times and service times), with a
+d Kolmogorov-Smirnov test of the exponential assumption, and the
+d analysis can be repeated by group, for example by branch, region
+d or country. The service level, the probability that a customer
+d waits no longer than a given time, is reported, and the command
+d searches for the smallest number of servers that meets targets on
+d waiting time, queue length, probability of waiting, blocking or
+d service level. Waiting and service costs can be compared, and
+d results saved as a dataset. 
+d
+d KW: queueing theory
+d KW: M/M/s
+d KW: Erlang C
+d KW: Erlang B
+d KW: waiting time
+d KW: staffing
+d KW: service level
+d KW: operations research
+d
+d Requires: Stata version 14 and orstata from SSC (q.v.)(
+d
+d Distribution-Date: 20261208
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orqueue.ado
+f orqueue.sthlp
+f orqueue_examples.do
+f orqueue_cert.do

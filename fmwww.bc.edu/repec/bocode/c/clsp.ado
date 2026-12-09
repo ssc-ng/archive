@@ -1,22 +1,24 @@
-*! version 1.1.0  20nov2025  I I Bolotov
+*! version 2.1.0  05dec2026  I I Bolotov
 program define clsp, eclass byable(recall)
 	version 16.0
 	/*
-		Convex Least Squares Programming (CLSP) is a modular two-step estimator 
-		for solving underdetermined, ill-posed, or structurally constrained     
-		least-squares problems. It combines pseudoinverse-based estimation with 
-		convex-programming correction methods inspired by Lasso, Ridge, and     
-		Elastic Net to ensure numerical stability, constraint enforcement, and  
-		interpretability. The package also provides numerical stability analysis
-		and CLSP-specific diagnostics, including partial R^2, normalized RMSE   
-		(NRMSE), Monte Carlo t-tests for mean NRMSE, and condition-number-based 
-		confidence bands.                                                       
+		clsp estimates Convex Least Squares Programming (CLSP), a two-step
+		estimator for underdetermined, ill-posed or structurally constrained
+		least-squares problems, with the Python module pyclsp (5.1.0 or later).
+		Step 1 is a pseudoinverse estimate on the retained system A_k, with the
+		bounds on x and the slack signs enforced by bounded-variable least
+		squares (BVLS); Step 2 selects, among the solutions with the same fit,
+		the one closest to zhat0 in a Lasso, Ridge or Elastic Net sense (alpha).
 
-		Author: Ilya Bolotov, MBA, Ph.D.                                        
-		Date: 20 August 2025                                                    
+		The fitted object is stored in e(clsp) for estat, which reports a
+		row-deletion correlogram (corr), bootstrap or Monte Carlo t-tests on the
+		NRMSE (ttest) and a cross-validation of alpha (cvalpha).
+
+		Author: Ilya Bolotov, MBA, Ph.D.
+		Date: 5 December 2026
 	*/
 	tempname vars CLSP warnings error
-	// replay last result                                                       
+	// replay last result
 	if replay() {
 		if _by() {
 			error 190
@@ -29,16 +31,24 @@ program define clsp, eclass byable(recall)
 		_summary									   // print summary
 		exit 0
 	}
-	// syntax                                                                   
+	// syntax
 	syntax																	///
 	[anything] [if] [in], [													///
 		b(string) Constraints(string) Slackvars(string) MODel(string)		///
 		m(int 0) p(int 0) i(int 1) j(int 1) ZERODiagonal r(int 1) Z(name)	///
 		RCOND(real 0) TOLerance(real -1) ITERationlimit(int 0) noFINAL		///
-		alpha(numlist >=-1 <=1 sort) CVXopt(string asis) MISSingokay		///
-		CONDTOLerance(real 1e-14) *											///
+		alpha(numlist max=1 >=0 <=1) LOWERbound(string)                     ///
+		UPPERbound(string) SLACKSign SCALE SOLVer(string)					///
+		CVXopt(string asis) MISSingokay CONDTOLerance(real 1e-14) *			///
 	]
-	// adjust and preprocess options for Python's CLSP module                   
+	// check the options and convert them to arguments of CLSP.solve()
+	if (`"`options'"' != "" & ! ustrregexm(`"`anything'"', "^estat", 1))      {
+		di as err `"option `options' not allowed"'
+		exit 198
+	}
+	// bounds as typed, at full double precision
+	_fullnumlist lowerbound   `"`lowerbound'"'
+	_fullnumlist upperbound   `"`upperbound'"'
 	if           ustrregexm( `"`anything'"',       "^estat",     1)           {
 		_estat `=ustrregexrf(`"`anything'"',       "^estat", "", 1)', `options'
 		exit 0
@@ -90,11 +100,11 @@ program define clsp, eclass byable(recall)
 		}
 	}
 	if (`m' <  0 | `p' <  0 | `i' <  0 | `j' <  0)                            {
-		di as err "m(), p(), i(), and j() must be non-negative"
+		di as err "m(), p(), i() and j() must be non-negative"
 		exit 198
 	}
-	if (`r' <  0 | `iterationlimit'          <  0)                            {
-		di as err "r() and iterationlimit() must be at least 1"
+	if (`r' <  1 | `iterationlimit'          <  0)                            {
+		di as err "r() must be at least 1 and iterationlimit() non-negative"
 		exit 198
 	}
 	if ("`z'"                                                != "")         ///
@@ -103,32 +113,25 @@ program define clsp, eclass byable(recall)
 		di as err "rcond() must be -1 or lie in [0,1)"
 		exit 198
 	}
-	if ! (`tolerance' == -1 | (`tolerance' >= 0 & `tolerance' < 1))           {
-		di as err "tolerance() must be -1 or lie in [0,1)"
+	if ! (`tolerance' == -1 | (`tolerance' >  0 & `tolerance' < 1))           {
+		di as err "tolerance() must be -1 or lie in (0,1)"
 		exit 198
 	}
-	if ("`alpha'"                                            != "")           {
-		numlist " `alpha'"
-		loc        alpha       `r(numlist)'
-		foreach    a in        `alpha'                            {
-			if ! (`a' == -1 | (`a' >= 0 & `a' <= 1)) {
-				di as err "each value in alpha() must be -1 or lie in [0,1]"
-				exit 198
-			}
-			if   (`a' == -1                        ) {
-				loc alpha "None"
-				continue, break
-			}
-		}
-		if `: word count of `alpha''  > 1									///
-			loc alpha =      "[" + ustrregexra("`alpha'", "\s+", ", ") + "]"
-	}
-	else    loc alpha     "None"
+	loc   alpha          =cond("`alpha'"       != "",  "`alpha'",     "None")
 	loc   problem "'general'"
 	mata: if (ustrregexm(`"`anything'"',                       "ap|tm", 1)) ///
 		  st_local("problem",                                 "'ap'"      );;
 	mata: if (ustrregexm(`"`anything'"',                     "cmls|rp", 1)) ///
 		  st_local("problem",                               "'cmls'"      );;
+	sca                 `vars'    = ""				   // markout [if] [in]
+	foreach name in     `constraints' `slackvars' `model' `b'                 {
+		cap conf var    `name'
+		if ! _rc sca    `vars'    =   `vars' +  " `name'"
+	}
+	tempvar              touse
+	mark                `touse'  `if' `in'
+	if ("`missingokay'"  == "")												///
+	markout             `touse'  `=   `vars''
 	loc   _a       ", selectvar='`touse'', missingval=nan), dtype=float64"
 	loc   C_array  "None"
 	if  "`constraints'"  != ""                                                {
@@ -171,29 +174,38 @@ program define clsp, eclass byable(recall)
 	}
 	loc   rcond          =cond( `rcond'        >   0,     "`rcond'",		///
 						  cond( `rcond'        <   0,        "True", "False"))
-	loc   tolerance      =cond( `tolerance'    >=  0, "`tolerance'",  "None")
+	loc   tolerance      =cond( `tolerance'    >   0, "`tolerance'",  "None")
 	loc   iterationlimit =cond( `iterationlimit',"`iterationlimit'",  "None")
 	loc   final          =cond("`final'"       == "",        "True", "False")
+	loc   lowerbound     =cond("`lowerbound'"  != "",                       ///
+						  "[" + ustrregexra(ustrtrim("`lowerbound'"),		///
+											"\s+", ", ") + "]",  "[None]")
+	loc   upperbound     =cond("`upperbound'"  != "",                       ///
+						  "[" + ustrregexra(ustrtrim("`upperbound'"),		///
+											"\s+", ", ") + "]",  "[None]")
+	loc   lowerbound     =ustrregexra("`lowerbound'", "\.[a-z]?(?=,|\])", "nan")
+	loc   upperbound     =ustrregexra("`upperbound'", "\.[a-z]?(?=,|\])", "nan")
+	loc   slacksign      =cond("`slacksign'"   != "",        "True", "False")
+	loc   scale          =cond("`scale'"       != "",        "True", "False")
+	loc   solver         =cond("`solver'"      != "", "'`solver''",   "None")
 	if `"`cvxopt'"'      != ""												///
 	loc   cvxopt         =", " + ustrregexrf(`"`cvxopt'"',  "^\s*,",      "")
-	loc   condtolerance  =cond( `condtolerance'<.,"`condtolerance'",  "None")
-	// estimate with the help of Python's CLSP module                           
-	sca                 `vars'    = ""				   // markout [if] [in]
-	foreach name in     `constraints' `slackvars' `model' `b'                 {
-		cap conf var    `name'
-		if ! _rc sca    `vars'    =   `vars' +  " `name'"
+	cap python: dict(**{}  `cvxopt')			   /* keyword arguments only */
+	if _rc                                                                    {
+		di as err "cvxopt() must contain Python keyword arguments, e.g. "	///
+				  "max_iter=1000"
+		exit 198
 	}
-	tempvar              touse
-	mark                `touse'  `if' `in'
-	if ("`missingokay'"  == "")												///
-	markout             `touse'  `=   `vars''
+	loc   condtolerance  =cond( `condtolerance'<.,"`condtolerance'",  "None")
+	// estimate with pyclsp: warnings are displayed as notes, an error
+	// exits with r(7102)
 	if ("`b_array'"  == "None")                                               {
 		di as err "RHS error: b() is misspecified"
 		error 7102
 	}
 	if ("`C_array'"  == "None"  &        "`M_array'"  == "None"  &			///
 		"`m'"        == "None"  &        "`p'"        == "None")              {
-		di as err "LHS error: all of constraints(), model(), m(), and p() " ///
+		di as err "LHS error: all of constraints(), model(), m() and p() " ///
 							 "are misspecified"
 		error 7102
 	}
@@ -216,6 +228,11 @@ program define clsp, eclass byable(recall)
 	                             iteration_limit=`iterationlimit',          ///
 	                                       final=`final',                   ///
 	                                       alpha=`alpha',                   ///
+	                                      bounds=_b(`lowerbound',           ///
+	                                                `upperbound'),          ///
+	                                  slack_sign=`slacksign',               ///
+	                                       scale=`scale',                   ///
+	                                      solver=`solver',                  ///
 	                              cond_tolerance=`condtolerance'  `cvxopt'))
 	python:         `warnings' = [SFIToolkit.displayln('{txt}note: '+k    ) ///
 	                              for k in dict.fromkeys(str(w.message    ) ///
@@ -229,48 +246,75 @@ program define clsp, eclass byable(recall)
 	eret post,         esample(`touse')
 	qui  count   if    e(sample)
 	eret sca N      =  r(N)
-	foreach  s   in    iteration_limit r rcond tolerance alpha kappaC		///
-					   kappaB kappaA r2_partial nrmse nrmse_partial           {
-		loc  code             "`CLSP'.`s'"
-		_store  `s',   py(`code'       ) r(e) t(scalar)
-	}
+	_storeall `CLSP'
 	eret loc cmdline   clsp  `0'
 	eret loc cmd       clsp
 	eret loc estat_cmd clsp estat
 	eret loc title     CLSP estimation
+	python:  del   `warnings', `error'
+	mata: st_global("s(clsp)","`CLSP'" )
+	_summary, noread								   // display, store r()
+end
+
+program define _storeall, eclass
+	version 16.0
+	args CLSP
+	// scalars, macros and matrices of the fitted object in e()
+	foreach  s   in    iteration_limit r r_max rcond tolerance alpha rank	///
+					   rho residual kappaC kappaB kappaA rmsa rmsa_failures	///
+					   r2_partial nrmse nrmse_partial nrmse_ttest_failures	///
+					   slack_sign scale                                       {
+		loc  code             "`CLSP'.`s'"
+		_store  `s',   py(`code'       ) r(e) t(scalar)
+	}
+	foreach  s   in    tol_v kkt_error bound_error eq_error                   {
+		loc  code             "`CLSP'.status.get('`s'')"
+		_store  `s',   py(`code'       ) r(e) t(scalar)
+	}
+	loc  code "int(`CLSP'.fixed.sum()) if `CLSP'.fixed is not None else 0"
+	_store   n_fixed,  py(`code'       ) r(e) t(scalar)
+	loc  code "`CLSP'.cond_tolerance"
+	loc  code "`code' if `code' is not None else 1e-14"
+	_store   cond_tolerance, py(`code' ) r(e) t(scalar)
 	foreach  s   in    final seed distribution                                {
 		loc  code   =  cond(! inlist("`s'", "distribution"      ),			///
 							  "`CLSP'.`s'",									///
 							  "`CLSP'.`s'.__code__.co_names[-1]")
 		_store  `s',   py(`code', True ) r(e) t(macro )
 	}
-	foreach  s   in    A C_idx b Z zhat z x y z_lower z_upper x_lower		///
-											  x_upper y_lower y_upper         {
-		loc  code             "`CLSP'.`s'"
+	foreach  s   in    step1 rho final solver retry polish                    {
+		loc  name   =  cond("`s'" == "rho",   "rho_source",					///
+					   cond("`s'" == "final", "final_status", "`s'"))
+		loc  code             "`CLSP'.status.get('`s'')"
+		_store  `name', py(`code', True ) r(e) t(macro )
+	}
+	foreach  s   in    A C_idx b Z zhat0 zhat z x y sv_discarded x_lb x_ub	///
+					   rmsa_i rmsa_dkappaC rmsa_dkappaB rmsa_dkappaA		///
+					   rmsa_dnrmse rmsa_dzhat rmsa_dz rmsa_dx nrmse_ttest	///
+					   z_lower z_upper x_lower x_upper y_lower y_upper        {
+		loc  code             "_f(`CLSP'.`s')"
 		_store  `s',   py(`code'       ) r(e) t(matrix)
 	}
-	python:  del   `warnings', `error'
-	mata: st_global("s(clsp)","`CLSP'" )
-	_summary, noread								   // store summary
+	python:  Macro.setGlobal("e(clsp)", _dump(`CLSP')) /* the fit for estat */
 end
 
 program define _estat, eclass
 	version 16.0
-	tempname tmp warnings error bar
-	// assert last result                                                       
+	tempname tmp warnings error cv
+	// require a result of clsp in e()
 	cap conf mat e(z)
 	if _rc {
 		di as err "results of clsp not found"
 		exit 301
 	}
-	// syntax                                                                   
+	// syntax
 	syntax																	///
 	[anything], [															///
 		RESET THRESHold(real 0) BAR HBAR MATrix(name) NCOLs(int 1)			///
-		SAMPLEsize(int 50) SEED(int 0) DISTribution(string) PARTial			///
-		SIMulate Level(cilevel)												///
+		SAMPLEsize(int 50) SEED(int -1) DISTribution(string) PARTial		///
+		SIMulate Level(cilevel) ALPHAS(numlist >=0 <=1) FOLDS(int 5) REFIT	///
 	]
-	// adjust and preprocess options for Python's CLSP module                   
+	// check the options and convert them to arguments of the CLSP methods
 	if ("`anything'"                                         == "")           {
 		di as err "subcommand required"
 		exit 321
@@ -285,12 +329,17 @@ program define _estat, eclass
 	}
 	loc   reset          =cond("`reset'"       != "",        "True", "False")
 	loc   matrix         =cond("`matrix'"      != "",    "`matrix'","rmsa_i")
-	loc   seed           =cond( `seed',                    "`seed'",  "None")
+	loc   seed           =cond( `seed'         >=  0,      "`seed'",  "None")
 	loc   distribution   =cond("`distribution'"!= "",                       ///
 												  "'`distribution''", "None")
 	loc   partial        =cond("`partial'"     != "",        "True", "False")
 	loc   simulate       =cond("`simulate'"    != "",        "True", "False")
-	// compute the structural correlogram of the CLSP constraint system         
+	loc   alphas         =cond("`alphas'"      != "",                       ///
+						  "[" + ustrregexra(ustrtrim("`alphas'"),			///
+											"\s+", ", ") + "]",				///
+											"(0, 0.25, 0.5, 0.75, 1)")
+	loc   refit          =cond("`refit'"       != "",        "True", "False")
+	// row-deletion correlogram of the constraint rows (CLSP.corr())
 	if  ustrregexm( `"`anything'"',                "^corr",      1)           {
 		_read
 		python:  `tmp', `warnings', `error' = _(None, False,                ///
@@ -306,18 +355,10 @@ program define _estat, eclass
 			exit 7102
 		}
 		loc CLSP            `s(clsp)'				   // store results
-		foreach  s   in    rmsa                                               {
-			loc  code      "  `CLSP'.`s'"
-			_store  `s',   py(`code'       ) r(e) t(scalar)
-		}
-		foreach  s   in    rmsa_i rmsa_dkappaC rmsa_dkappaB rmsa_dkappaA	///
-						   rmsa_dnrmse rmsa_dzhat rmsa_dz rmsa_dx             {
-			loc  code      "  `CLSP'.`s'"
-			_store  `s',   py(`code'       ) r(e) t(matrix)
-		}
+		_storeall `CLSP'
 		python:  del   `warnings', `error'
 		mata: st_global("s(clsp)","`CLSP'" )
-		_summary, noread							   // store summary
+		_summary, noread							   // display, store r()
 		if "`bar'"      != ""  |											///
 		   "`hbar'"     != ""                                                 {
 			loc b        = cond("`bar'" != "",    "bar", "hbar")
@@ -340,8 +381,7 @@ program define _estat, eclass
 		}
 		exit 0
 	}
-	// perform bootstrap or Monte Carlo t-tests on the NRMSE statistic from the 
-	// CLSP estimator                                                           
+	// bootstrap or Monte Carlo t-test of the NRMSE (CLSP.ttest())
 	if  ustrregexm( `"`anything'"',                "^ttest",     1)           {
 		_read
 		python:  `tmp', `warnings', `error' = _(None, False,                ///
@@ -361,25 +401,65 @@ program define _estat, eclass
 			exit 7102
 		}
 		loc CLSP            `s(clsp)'				   // store results
-		if "`seed'"                  != "None"								///
-		mata: st_global("e(seed)",         "`seed'"                           )
+		_storeall `CLSP'
 		if "`distribution'"          != "None"								///
 		mata: st_global("e(distribution)", subinstr("`distribution'","'","",.))
-		foreach  s   in    nrmse_ttest                                        {
-			loc  code      "  `CLSP'.`s'"
-			_store  `s',   py(`code'       ) r(e) t(matrix)
-		}
 		tempname f
 		mkf     `f'
 		frame   `f':   qui svmat    e(nrmse_ttest), n(nrmse_ttest)
 		frame   `f':   ren            nrmse_ttest*    nrmse_ttest
 		frame   `f':   qui sum
 		loc t   `r(N)' `r(mean)' `r(sd)'									///
-				`=cond("`partial'" != "",e(nrmse_partial),e(nrmse))'
+				`=cond("`partial'" == "True",e(nrmse_partial),e(nrmse))'
 		python:  del   `warnings', `error'
 		mata: st_global("s(clsp)","`CLSP'" )
-		_summary, noread							   // store summary
+		_summary, noread							   // display, store r()
+		if `: word 1 of `t'' > 1 & real("`: word 4 of `t''") < .			///
 		ttesti  `t', l(`level')						   // print ttest
+		exit 0
+	}
+	// choice of alpha by K-fold cross-validation over the model rows
+	// (CLSP.cv_alpha())
+	if  ustrregexm( `"`anything'"',                "^cv",        1)           {
+		_read
+		python:  `tmp', `warnings', `error' = _(None, False,                ///
+		                                         fun=`s(clsp)'.cv_alpha,    ///
+		                                **dict(alphas=`alphas',             ///
+		                                        folds=`folds',              ///
+		                                         seed=`seed',               ///
+		                                        refit=`refit'             ))
+		python:         `warnings' = [SFIToolkit.displayln('{txt}note: '+k) ///
+		                              for k in dict.fromkeys(str(w.message) ///
+		                              for w in `warnings'                 )]
+		python:                       Macro.setLocal("`error'", `error'   )
+		if "``error''"  != ""												  {
+			di as err      "``error''"
+			exit 7102
+		}
+		loc CLSP            `s(clsp)'				   // store results
+		_storeall `CLSP'
+		python:  Matrix.store("`cv'",                _cv(`tmp'              ))
+		python:  Macro.setLocal("best",        str(`tmp'['best'       ]))
+		python:  Macro.setLocal("informative", str(`tmp'['informative']))
+		python:  Macro.setLocal("reason",      str(`tmp'['reason'     ]))
+		python:  del   `tmp', `warnings', `error'
+		mata: st_global("s(clsp)","`CLSP'" )
+		if "`refit'"    == "True"  _summary, noread	   // display, store r()
+		else                   qui _summary, noread
+		mat colnames `cv' = alpha cv_rmse_mean cv_rmse_sd valid
+		di as res _n "Cross-validation of alpha (`folds' folds):"
+		matlist  `cv', names(columns) format(%12.0g) lines(oneline)
+		di as txt "  best alpha: "   as res "`best'"						///
+		   as txt "   informative: " as res "`informative'"
+		if "`reason'"   != "None"											///
+		di as txt "  reason: "       as res "`reason'"
+		mata:    st_rclear()                           // store results
+		mata:    st_matrix("r(cv)",          st_matrix("`cv'"             ))
+		mata:    st_matrixcolstripe("r(cv)", st_matrixcolstripe("`cv'"    ))
+		mata:    st_numscalar("r(best)",           strtoreal("`best'"     ))
+		mata:    st_global("r(informative)",                 "`informative'")
+		if "`reason'"   != "None"											///
+		mata:    st_global("r(reason)",                    `"`reason'"'    )
 		exit 0
 	}
 	di as err "{bf:estat `anything'} not valid"
@@ -389,39 +469,11 @@ end
 program define _read, sclass
 	version 16.0
 	tempname tmp
-	// scalars, macros, and matrices in e()                                     
-	cap python:     `tmp'      = CLSP()
-	foreach  s   in    iteration_limit r rcond tolerance alpha kappaC		///
-					   kappaB kappaA rmsa r2_partial nrmse nrmse_partial      {
-			 if      "`s'"     == "rcond"									///
-		cap python: `tmp'.`s'  =  Scalar.getValue('e(`s')')                 ///
-		                       if Scalar.getValue('e(`s')') > 0 else (True  ///
-		                       if Scalar.getValue('e(`s')') < 0 else False)
-		else																///
-		cap python: `tmp'.`s'  =      Scalar.getValue('e(`s')')
-	}
-	foreach  s   in    final seed distribution                                {
-			 if      "`s'"     == "final"									///
-		cap python: `tmp'.`s'  = Macro.getGlobal('e(`s')') == "True"
-		else if      "`s'"     == "seed"									///
-		cap python: `tmp'.`s'  =  int(Macro.getGlobal('e(`s')'))
-		else if      "`s'"     == "distribution"                              {
-			python: `tmp'.rng  = random.default_rng(`tmp'.seed)
-			python: `tmp'.`s'  = lambda n:`tmp'.rng.`e(`s')'(size=(n, 1))
-		}
-		else																///
-		cap python: `tmp'.`s'  =      Macro.getGlobal('e(`s')')
-	}
-	foreach  s   in    A C_idx b Z zhat z x y rmsa_i rmsa_dkappaC			///
-					   rmsa_dkappaB rmsa_dkappaA rmsa_dnrmse rmsa_dzhat		///
-					   rmsa_dz rmsa_dx nrmse_ttest z_lower z_upper x_lower	///
-					   x_upper y_lower y_upper                                {
-			 if      "`s'"     == "C_idx"									///
-		cap python: `tmp'.`s'  =    [int(i) for i in Matrix.get('e(C_idx)')[0]]
-		else if      "`s'"     == "b"										///
-		cap python: `tmp'.`s'  =     array(Matrix.get('e(rhs)'), dtype=float64)
-		else																///
-		cap python: `tmp'.`s'  =     array(Matrix.get('e(`s')'), dtype=float64)
+	// the fitted object from e(clsp)
+	cap python:     `tmp'      = _load(Macro.getGlobal('e(clsp)'))
+	if _rc {
+		di as err "results of clsp not found"
+		exit 301
 	}
 	cap sret loc clsp   `tmp'						   // store object
 end
@@ -430,41 +482,55 @@ program define _reorder, eclass
 	version 16.0
 	loc rows =  e(C_idx)[1, 1]
 	loc cols =  e(C_idx)[1, 2]
-	// scalars, macros, and matrices in e()                                     
-	foreach  s   in    N iteration_limit r rcond tolerance alpha kappaC		///
-					   kappaB kappaA rmsa r2_partial nrmse nrmse_partial      {
-		mata:          st_numscalar("e(`s')",      st_numscalar("e(`s')"),  ///
-									anyof(("iteration_limit"    ),"`s'" )   ///
+	// e(): hide the internal results, label the rows and columns of the
+	// matrices (C/S/M blocks)
+	foreach  s   in    N iteration_limit r r_max rcond tolerance			///
+					   cond_tolerance alpha rank rho residual kappaC kappaB ///
+					   kappaA rmsa rmsa_failures r2_partial nrmse			///
+					   nrmse_partial nrmse_ttest_failures slack_sign scale  ///
+					   n_fixed tol_v kkt_error bound_error eq_error           {
+		cap mata:      st_numscalar("e(`s')",      st_numscalar("e(`s')"),  ///
+									anyof(("iteration_limit", "r_max",		///
+										   "tol_v", "rmsa_failures",		///
+										   "nrmse_ttest_failures"), "`s'")	///
 									?      "hidden" :"visible"          )
 	}
-	foreach  s   in    distribution seed final title estat_cmd cmd cmdline    {
-		mata:             st_global("e(`s')",         st_global("e(`s')"),  ///
-									anyof(("N/A"                ),"`s'" )   ///
+	foreach  s   in    distribution seed final step1 rho_source             ///
+					   final_status solver retry polish clsp title			///
+					   estat_cmd cmd cmdline                                  {
+		cap mata:         st_global("e(`s')",         st_global("e(`s')"),  ///
+									anyof(("clsp"),              "`s'" )    ///
 									?      "hidden" :"visible"          )
 	}
 	foreach  s   in    y_upper y_lower x_upper x_lower z_upper z_lower		///
 					   nrmse_ttest rmsa_dx rmsa_dz rmsa_dzhat rmsa_dnrmse	///
-					   rmsa_dkappaA rmsa_dkappaB rmsa_dkappaC rmsa_i y x z	///
-					   zhat Z rhs C_idx A                                     {
-		mata:             st_matrix("e(`s')",         st_matrix("e(`s')"),  ///
-									anyof(("Z","rhs","C_idx","A"),"`s'" ) | ///
-									ustrregexm("`s'","(rmsa|ttest)",   1)   ///
-									?      "hidden" :"visible"          )
+					   rmsa_dkappaA rmsa_dkappaB rmsa_dkappaC rmsa_i x_ub	///
+					   x_lb sv_discarded y x z zhat zhat0 Z rhs C_idx A       {
 		cap conf mat e(`s')
 		if      _rc                   continue
+		mata:             st_matrix("e(`s')",         st_matrix("e(`s')"),  ///
+									anyof(("Z","rhs","C_idx","A",			///
+										   "sv_discarded"),"`s'") |			///
+									ustrregexm("`s'","(rmsa|ttest)",   1)   ///
+									?      "hidden" :"visible"          )
+		loc     x     ""
 		if      inlist(  "`s'",            "x","x_lower","x_upper"      )	///
-		mata:   st_local( "x" ,     cols(st_matrix("e(`s')")) ==  1         ///
-			                               ?      `","`s'""'      :  "" )
-		if               "`x'" == ""  continue   /* skip if non-vector       */
+		loc     x     =   cond(colsof(e(`s')) == 1, `","`s'""', "skip")
+		if               "`x'" == "skip"  continue /* skip if non-vector     */
+		if      inlist(  "`s'", "sv_discarded", "x_lb", "x_ub"          )	///
+		continue
+		if      matmissing(e(`s')) & rowsof(e(`s')) * colsof(e(`s')) == 1	///
+		continue                                   /* skip if empty          */
 		mata:   tmp =           st_matrixrowstripe("e(`s')"             )
 			 if inlist(  "`s'", "A","rhs"                               )	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "M");  ///
-			    tmp[1..`rows',  1] =             J(`rows',        1, "C");
+			    if (`rows') tmp[1..`rows', 1] =  J(`rows',        1, "C");;
 		else if inlist(  "`s'", "C_idx"                                 )	///
 		mata:   tmp =                             ("",               "C");
-		else if inlist(  "`s'", "Z","zhat","z","z_lower","z_upper"   `x')	///
+		else if inlist(  "`s'", "Z","zhat","zhat0","z","z_lower",           ///
+								"z_upper"                            `x')	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");  ///
-			    tmp[1..`cols',  1] =             J(`cols',        1, "C");
+			    if (`cols') tmp[1..`cols', 1] =  J(`cols',        1, "C");;
 		else if inlist(  "`s'", "y","y_lower","y_upper"                 )	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");
 		mata:                   st_matrixrowstripe("e(`s')",                ///
@@ -472,19 +538,17 @@ program define _reorder, eclass
 		mata:   tmp =           st_matrixcolstripe("e(`s')"             )
 			 if inlist(  "`s'", "A","Z"                                 )	///
 		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");  ///
-			    tmp[1..`cols',  1] =             J(`cols',        1, "C");
+			    if (`cols') tmp[1..`cols', 1] =  J(`cols',        1, "C");;
 		else if inlist(  "`s'", "C_idx"                                 )	///
 		mata:   tmp =                             ("","rows")\("","cols");
-		else if inlist(  "`s'", "rmsa_dzhat","rmsa_dz","rmsa_dx"        )	///
-		mata:   tmp[.,          1] =             J( rows(tmp),    1, "S");  ///
-			    tmp[1..`cols',  1] =             J(`cols',        1, "C");
 		else																///
 		mata:   tmp =                             ("",             "`s'");
 		mata:                   st_matrixcolstripe("e(`s')",                ///
 			                    /* column stripes     */ tmp            )
 	}
-	// macros and matrices in r()                                               
-	foreach  s   in    inverse                                                {
+	// r(): the summary macros and the min, max, mean and sd of the bands
+	// and of the correlogram
+	foreach  s   in    inverse x_bounds                                       {
 		mata:             st_global("r(`s')",         st_global("r(`s')"))
 	}
 	foreach  s   in    y_upper y_lower x_upper x_lower z_upper z_lower		///
@@ -493,6 +557,10 @@ program define _reorder, eclass
 		mata:             st_matrix("r(`s')",         st_matrix("r(`s')"))
 		cap conf mat r(`s')
 		if _rc   continue
+		if colsof(r(`s')) != 4 {                 /* drop if empty            */
+			mata:         st_matrix("r(`s')",                       J(0,0,.))
+			continue
+		}
 		mata:                   st_matrixrowstripe("r(`s')",  ("","`s'" ))
 		mata:                   st_matrixcolstripe("r(`s')",                ///
 			                                      ("","min" )\("","max" )\  ///
@@ -507,7 +575,7 @@ program define _store, eclass
 	syntax name, PYthon(string asis) Result(string) Type(string)
 	loc result =             substr(strlower("`result'"),             1, 1)
 	loc type   =          strproper(strlower("`type'"                    ))
-	// scalars, macros, and matrices in e() and r()                             
+	// store a Python value as a scalar, macro or matrix in e() or r()
 	mata:     st_local("_type",    ("scalar",      "local",   "matrix"   )[ ///
 		               selectindex(("Scalar",      "Macro",   "Matrix"   )  ///
 		                           :==                          "`type'")])
@@ -547,14 +615,14 @@ program define _summary, sclass
 		exit 7102
 	}
 	mata:    st_rclear()                               // store results
-	foreach  s   in    inverse                                                {
+	foreach  s   in    inverse x_bounds                                       {
 		loc  code      "`tmp'['`s'']"
 		cap _store `s', py(`code', True ) r(r) t(macro )
 	}
 	foreach  s   in    rmsa_i rmsa_dkappaC rmsa_dkappaB rmsa_dkappaA		///
 					   rmsa_dnrmse rmsa_dzhat rmsa_dz rmsa_dx				///
 					   z_lower z_upper x_lower x_upper y_lower y_upper        {
-		loc  code      "`tmp'['`s'']"
+		loc  code      "_f(`tmp'['`s''])"
 		cap _store `s', py(`code'       ) r(r) t(matrix)
 	}
 	foreach  v   in           `s(clsp)' `tmp' `warnings' `error'              {
@@ -565,24 +633,34 @@ program define _summary, sclass
 	loc p  "partial"
 	di as  res  _n "Estimator Configuration:"		   // print results
 	mata:  display(_sprint("Generalized inverse",  st_global("r(inverse)"  )))
-	mata:  display(_sprint("Iterations (r)",    st_numscalar("e(r)"        )))
+	mata:  display(_sprint("Iterations (r)",  _int(st_numscalar("e(r)"     ))))
 	mata:  display(_sprint("Tolerance",         st_numscalar("e(tolerance)")))
 	mata:  display(_sprint("Final correction",     st_global("e(final)"    )))
 	mata:  display(                                usubinstr(               ///
 				  _sprint("Regularization (a)", st_numscalar("e(alpha)")),  ///
 				  "(a)",  "(α)",  .                                         ))
+	if "`e(retry)'" != "" & "`e(retry)'" != "None"							///
+	mata:  display(_sprint("Step 2 retry",         st_global("e(retry)"    )))
+	mata:  display(_sprint("Bounds (x)",           st_global("r(x_bounds)" )))
+	mata:  display(_sprint("Slack sign (S ≥ 0)",  ("False","True")[         ///
+		                                   st_numscalar("e(slack_sign)") + 1]))
+	mata:  display(_sprint("Column scaling",      ("False","True")[         ///
+		                                   st_numscalar("e(scale)"     ) + 1]))
+	mata:  display(_sprint("Fixed variables", _int(st_numscalar("e(n_fixed)"))))
 	di as  res  _n "Numerical Stability:"
 	mata:  display(_sprint("kappaC",            st_numscalar("e(kappaC)"   )))
 	mata:  display(_sprint("kappaB",            st_numscalar("e(kappaB)"   )))
 	mata:  display(_sprint("kappaA",            st_numscalar("e(kappaA)"   )))
+	mata:  display(_sprint("rank",            _int(st_numscalar("e(rank)"  ))))
 	cap conf sca e(rmsa)
-	if ! _rc																///
+	loc corr = ! _rc
+	if `corr' loc corr = e(rmsa) < .
+	if `corr'																///
 	mata:  display(_sprint("rmsa",              st_numscalar("e(rmsa)"     )))
-	cap conf mat r(rmsa_dz)
-	if ! _rc																///
+	if `corr'																///
 	foreach s in   rmsa_i rmsa_dkappaC rmsa_dkappaB rmsa_dkappaA			///
 				   rmsa_dnrmse rmsa_dzhat rmsa_dz rmsa_dx                     {
-		mata: display(_sprint("`s'",               st_matrix("r(`s')"      )))
+		mata: display(_sprint(usubstr("`s'", 6, .), st_matrix("r(`s')"     )))
 	}
 	di as  res  _n "Goodness of Fit:"
 	mata:  display(_sprint("r2_`p'",            st_numscalar("e(r2_`p')"   )))
@@ -595,7 +673,7 @@ program define _summary, sclass
 	}
 end
 
-* Mata code ***************                                                     
+* Mata code ***************
 version 16.0
 
 loc RS           real scalar
@@ -607,11 +685,13 @@ mata set matastrict on
 
 `SS' _sprint(`SS' l,    `TR' v)
 {
+    `SS'  t
+    t     = l + ":"                                     /* pad by characters */
     if (orgtype(v) == "scalar")
-    return("  {txt}" + sprintf("%-20s", l + ":")                              +
+    return("  {txt}" + t + max((0, 20 - ustrlen(t))) * " "                    +
              "{res}" + sprintf( "%16s", _format(v,    10)))
     else
-    return("  {txt}" + sprintf("%-16s", l + ":") +  "min="                    +
+    return("  {txt}" + t + max((0, 16 - ustrlen(t))) * " " +  "min="          +
              "{res}" + sprintf( "%10s", _format(v[1], 10))                    +
            "  {txt}"                             +  "max="                    +
              "{res}" + sprintf( "%10s", _format(v[2], 10))                    +
@@ -619,6 +699,10 @@ mata set matastrict on
              "{res}" + sprintf( "%10s", _format(v[3], 10))                    +
            "  {txt}"                             +   "sd="                    +
              "{res}" + sprintf( "%10s", _format(v[4], 10)))
+}
+`SS' _int(`RS' x)
+{
+    return(x < . ? strofreal(x, "%21.0f") : ".")    /* counts as integers    */
 }
 `SS' _format(`TR' x, |  `RS' w)
 {
@@ -638,21 +722,29 @@ mata set matastrict on
 }
 end
 
-* Python 3 code ***********                                                     
+* Python 3 code ***********
 version 16.0
 python:
 # Stata Function Interface
 from sfi import  Data, Macro, Matrix, Scalar, SFIToolkit
 # Python Modules
 from   warnings  import catch_warnings, simplefilter
+from   itertools import zip_longest
+from   pickle    import dumps,   loads, HIGHEST_PROTOCOL
+from   base64    import b64encode,      b64decode
+from   bz2       import compress,       decompress
 try:
-    from   numpy import nan, array, ndarray, float64, random
+    from   numpy import nan, array, ndarray, float64, random, isfinite, where
+    import clsp  as _clsp
     from   clsp  import CLSP
+    if  tuple(int(v) for v in _clsp.__version__.split('.')[:2]) < (5, 1):
+        raise ImportError
 except:
-    SFIToolkit.errprint('pyclsp not found; install from PyPI')
+    SFIToolkit.errprint('pyclsp 5.1.0 or later not found; install from PyPI')
     SFIToolkit.error(7102)
 
-def _(x, flag=False, fun=None, **kwargs):              # preprocess output
+def _(x, flag=False, fun=None, **kwargs):              # x for Stata, or fun()
+                                                       # with warnings caught
     if  fun is None:
         return  (str(x)           if flag                         else
                  float('nan')     if x is None  or (isinstance(x, ndarray)
@@ -674,5 +766,73 @@ def _(x, flag=False, fun=None, **kwargs):              # preprocess output
             except Exception as e:
                 error  = str(   e)
         return  result, warnings, error
+
+def _b(l, u):                                          # (lo, hi) pairs
+    f      = lambda v: None if v is None or v != v else float(v)
+    n      = max(len(l), len(u))                       # a single value
+    l      = l * n if len(l) == 1 else l               # applies to all
+    u      = u * n if len(u) == 1 else u               # variables
+    bounds = [(f(a), f(b)) for a, b in zip_longest(l, u, fillvalue=None)]
+    if  bounds == [(None, None)]:
+        return None
+    return bounds[0] if len(bounds) == 1 else bounds
+
+def _f(x):                                             # ±inf, nan: missing
+    if  isinstance(x, dict):
+        x = list(x.values())
+    if  x is None:
+        return None
+    x = array(x, dtype=float64)
+    return where(isfinite(x), x, nan)
+
+def _cv(d):                                            # cv_alpha() table
+    return array([d['alpha'], d['cv_rmse_mean'], d['cv_rmse_sd'],
+                  d['valid']], dtype=float64).T
+
+def _dump(m):                                          # fitted state for e()
+    d = {k: v for k, v in vars(m).items()
+         if not (k in ('rng',) or k.startswith('_') or callable(v))}
+    return b64encode(compress(dumps(d, protocol=HIGHEST_PROTOCOL), 9)).decode()
+
+def _load(s):                                          # ... and back
+    m = CLSP()
+    m.__dict__.update(loads(decompress(b64decode(s))))
+    m.rng = random.default_rng(m.seed)
+    return m
 end
 * an extra line to even the total number
+
+program define _fullnumlist
+	version 16.0
+	/*
+		numlist at full double precision: syntax checks the list as before,
+		but its result keeps 13 significant digits, so each number is taken
+		as typed, written with 18 significant digits (%25.17e: %25.17g
+		dropped a digit, e.g. 1.2345678901234567e+19 became the next double)
+		and kept as typed if that does not give the same double; a token
+		that numlist expands (a range such as 0/5, or 1e400, a missing
+		value) is expanded alone
+	*/
+	args lname list max
+	if (`"`list'"' == "") exit
+	loc 0 `", `lname'(`list')"'
+	syntax , `lname'(numlist miss `=cond("`max'" != "", "max=`max'", "")')
+	loc out
+	foreach t of loc list {
+		if      ustrregexm("`t'", "^\.[a-z]?$") loc out `out' `t'
+		else if (real("`t'") < .)                                           {
+			loc v  = strtrim(string(real("`t'"), "%25.17e"))
+			if (real("`v'") != real("`t'")) loc v `t'
+			loc out `out' `v'
+		}
+		else                                                                {
+			cap numlist "`t'", miss
+			if _rc                                                          {
+				c_local `lname' ``lname''          // as numlist expands it
+				exit
+			}
+			loc out `out' `r(numlist)'
+		}
+	}
+	c_local `lname' `out'
+end

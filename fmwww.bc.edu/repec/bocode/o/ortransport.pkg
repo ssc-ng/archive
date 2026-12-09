@@ -1,0 +1,38 @@
+d 'ORTRANSPORT': module to solve the transportation problem with North-West Corner, Least Cost and Vogel starting solutions and MODI optimisation
+d
+d  ortransport solves minimisation and maximisation transportation
+d problems entered either as cost, supply and demand matrices or as
+d a dataset of routes (origin, destination, unit cost, supply and
+d demand), which suits shipment and distribution data of firms and
+d countries. Unbalanced problems are balanced with a dummy source
+d or destination, and prohibited routes are allowed. Starting
+d solutions are found by the North-West Corner, Least Cost or
+d Vogel's Approximation method, and the MODI (u-v) method improves
+d them to optimality, showing the allocation table, the dual
+d values, the opportunity costs and the improvement cycle at each
+d step for small problems. Degenerate solutions are handled
+d automatically. The output reports the total cost, alternative
+d optima, dual values and cost ranging for every route, and the
+d optimal plan can be saved as a dataset. For very large networks
+d an optional Python engine (HiGHS through SciPy) is available. 
+d
+d KW: transportation problem
+d KW: Vogel approximation
+d KW: least cost method
+d KW: north-west corner
+d KW: MODI
+d KW: stepping stone
+d KW: operations research
+d
+d Requires: Stata version 14 (Stata 16 with NumPy and SciPy) and orstata from SSC (q.v.)(
+d
+d Distribution-Date: 20261208
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f ortransport.ado
+f ortransport.sthlp
+f ortransport_engine.py
+f ortransport_examples.do
+f ortransport_cert.do

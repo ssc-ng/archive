@@ -1,3 +1,5 @@
+*! 1.1.0 Ariel Linden 07Dec2026	// fixed e(offset)
+*! 1.0.1 Ariel Linden 16Jun2026	// fixed bug in ereturn 
 *! 1.0.0 Ariel Linden 10Jun2026
 
 program define poissark, eclass
@@ -54,6 +56,11 @@ program define poissark, eclass
 
 	// create log(exposure) as tempvar
 	if "`exposure_orig'" != "" {
+		quietly count if `exposure_orig' <= 0 & `touse'
+		if r(N) > 0 {
+			di as err "exposure() must be greater than zero"
+			exit 459
+		}
 		tempvar offset
 		quietly generate double `offset' = log(`exposure_orig') if `touse'
 		markout `touse' `offset'
@@ -136,10 +143,12 @@ program define poissark, eclass
 	matrix serho_post = r(serho)
 	matrix iter_hist  = r(iter_hist)
 	local  ll_post    = r(ll)
+	local  phi_post   = r(phi)
 	local  nobs_post  = r(nobs)
 	local  iter_post  = r(iter)
 	local  ngaps      = `ngaps_pre'
 	local  niter      = r(niter)
+	local  nneg_post  = r(nneg)
 
 	// iteration log
 	if "`nolog'" == "" {
@@ -160,6 +169,12 @@ program define poissark, eclass
 				}
 			}
 		}
+	}
+
+	if `nneg_post' > 0 {
+		di as txt "warning: the implied INAR innovation mean is negative for " ///
+			as res `nneg_post' as txt " observation(s);"
+		di as txt "         the INAR(`lag') model with this mean is not valid at those time points"
 	}
 
 	// expand b/V for omitted terms
@@ -196,21 +211,22 @@ program define poissark, eclass
 	matrix colnames V_post = `cnames_full'
 	matrix rownames V_post = `cnames_full'
 
-	// post — z statistics throughout
-	ereturn post b_post V_post, depname(`yvar') obs(`nobs_post') esample(`touse')
-
-	ereturn local cmd     "poissark"
-	ereturn local predict "poissark_p"
-
-	// rank and df
-	local k_full_post = colsof(e(V))
+	// rank and df — computed from V_post BEFORE ereturn post clears it
+	local k_full_post = colsof(V_post)
 	local rank_post   = 0
 	forvalues j = 1/`k_full_post' {
-		if el(e(V),`j',`j') != 0 local rank_post = `rank_post' + 1
+		if el(V_post,`j',`j') != 0 local rank_post = `rank_post' + 1
 	}
 	if "`noconstant'" == "" local dfm_post = `rank_post' - 1
 	else                    local dfm_post = `rank_post'
 	local dfr_post = `nobs_post' - `rank_post'
+
+	// post — z statistics throughout; cmd/predict must follow immediately
+	ereturn post b_post V_post, depname(`yvar') obs(`nobs_post') esample(`touse')
+	ereturn local cmd     "poissark"
+	ereturn local predict "poissark_p"
+	if "`exposure_orig'" != "" ereturn local offset "ln(`exposure_orig')"
+	else if "`offset_orig'" != "" ereturn local offset "`offset_orig'"
 
 	// Wald chi2
 	tempname bmat Vmat
@@ -225,13 +241,6 @@ program define poissark, eclass
 
 	quietly generate byte   `smpl'  = e(sample)
 	quietly _predict double `xbhat' if `smpl', xb
-
-	if "`exposure_orig'" != "" {
-		quietly replace `xbhat' = `xbhat' + log(`exposure_orig') if `smpl'
-	}
-	else if "`offset_orig'" != "" {
-		quietly replace `xbhat' = `xbhat' + `offset_orig' if `smpl'
-	}
 
 	quietly generate double `mu_hat' = exp(`xbhat') if `smpl'
 
@@ -258,6 +267,8 @@ program define poissark, eclass
 	ereturn scalar tolerance  = `tolerance'
 	ereturn scalar ngaps      = `ngaps'
 	ereturn scalar p_lag      = `lag'
+	ereturn scalar phi        = `phi_post'
+	ereturn scalar N_neglam   = `nneg_post'
 
 	ereturn matrix rho        = rho_post
 	ereturn matrix serho      = serho_post
@@ -267,7 +278,7 @@ program define poissark, eclass
 	ereturn local  vcetype    "INAR-corrected"
 	ereturn local  vce        "inar"
 	ereturn local  noconstant "`noconstant'"
-	ereturn local  panelvar   "`panelvar'"
+	ereturn local  panelvar   "`panvar'"
 	ereturn local  timevar    "`timevar'"
 	ereturn local  offset_var  "`offset_orig'"
 	ereturn local  exposure    "`exposure_orig'"
@@ -275,15 +286,12 @@ program define poissark, eclass
 	if "`exposure_orig'" != "" {
 		ereturn local offset_lbl  "ln(`exposure_orig')"
 		ereturn local offset_type "exposure"
-		ereturn local offset      "ln(`exposure_orig')"
 	}
 	else if "`offset_orig'" != "" {
 		ereturn local offset_lbl  "`offset_orig'"
 		ereturn local offset_type "offset"
-		ereturn local offset      "`offset_orig'"
 	}
 
-	if "`irr'" != "" ereturn local eform_lbl "IRR"
 
 	poissark_display, level(`level') `coeflegend' `irr'
 end
@@ -293,13 +301,13 @@ end
 program define poissark_display
 	syntax [, Level(cilevel) COEFLegend IRR]
 
-	local nobs  = e(N)
-	local dfm   = e(df_m)
-	local chi2  = e(chi2)
+	local nobs   = e(N)
+	local dfm    = e(df_m)
+	local chi2   = e(chi2)
 	local p_chi2 = e(p)
-	local ll    = e(ll)
-	local p_lag = e(p_lag)
-	local crit  = invnormal(1 - (1-`level'/100)/2)
+	local ll     = e(ll)
+	local p_lag  = e(p_lag)
+	local crit   = invnormal(1 - (1-`level'/100)/2)
 
 	// irr label
 	local irr_lbl ""
@@ -307,9 +315,6 @@ program define poissark_display
 		if `dfm' == 0 local irr_lbl "Inc. rate"
 		else          local irr_lbl "IRR"
 	}
-	// also honor stored eform_lbl from ereturn (set at estimation)
-	local eform_stored "`e(eform_lbl)'"
-	if "`irr_lbl'" == "" & "`eform_stored'" != "" local irr_lbl "`eform_stored'"
 
 	di ""
 	di as txt "Poisson AR(`p_lag') regression, INAR-corrected standard errors"
@@ -392,7 +397,7 @@ void function poissark_wald_chi2(string scalar bname,
 }
 
 
-// build segment boundaries from panel ID and time variable.
+// build segment boundaries from panel ID and time variable
 real matrix function poissark_getsegs(real colvector panid,
                                        real colvector tvec)
 {
@@ -404,8 +409,6 @@ real matrix function poissark_getsegs(real colvector panid,
 	n         = rows(panid)
 	seg_start = 1
 	segs      = J(0, 2, .)
-
-	// compute modal time step as expected delta
 
 	diffs = J(0, 1, .)
 	for (i=2; i<=n; i++) {
@@ -448,8 +451,6 @@ real matrix function poissark_getsegs(real colvector panid,
 
 // project rho onto feasible region:
 //   rho_j >= 0 for all j,  sum(rho) < 1
-// ----------------------------------------------------------------
-
 real colvector function poissark_project(real colvector alpha)
 {
 	real scalar s
@@ -470,21 +471,24 @@ real colvector function poissark_cls_minimize(real colvector y,
                                                real colvector mu,
                                                real matrix    allsegs,
                                                real scalar    p,
-                                               real scalar    tol)
+                                               real scalar    tol,
+                                               real scalar    maxiter,
+                                               real matrix    hist,
+                                               real scalar    conv)
 {
 	real colvector alpha, alpha_prev
 	real scalar    g, nsegs, r1, r2, ns, j, kk, t_loc
 	real scalar    num, denom, alpha_j_new
-	real scalar    yt, mut, ytj, Ct_j, zjt, sumalpha
+	real scalar    yt, mut, Ct_j, djt
 	real colvector y_seg, mu_seg
-	real scalar    inner_iter, max_inner
+	real scalar    inner_iter
 
-	// initial values: 0.3/p per spec
-	alpha     = J(p, 1, 0.3/p)
-	max_inner = 500
-	nsegs     = rows(allsegs)
+	alpha = J(p, 1, 0.3/p)
+	nsegs = rows(allsegs)
+	hist  = (0, alpha')
+	conv  = 0
 
-	for (inner_iter=1; inner_iter<=max_inner; inner_iter++) {
+	for (inner_iter=1; inner_iter<=maxiter; inner_iter++) {
 		alpha_prev = alpha
 
 		for (j=1; j<=p; j++) {
@@ -505,38 +509,30 @@ real colvector function poissark_cls_minimize(real colvector y,
 					mut = mu_seg[t_loc]
 					if (mut <= 0) continue
 
-					ytj = y_seg[t_loc - j]
-
-					// sumalpha without the j-th term
-					sumalpha = 0
+					Ct_j = mut
 					for (kk=1; kk<=p; kk++) {
-						if (kk != j) sumalpha = sumalpha + alpha[kk]
+						if (kk != j) Ct_j = Ct_j + alpha[kk] * (y_seg[t_loc - kk] - mu_seg[t_loc - kk])
 					}
 
-					// C^{-j}_t = mu_t*(1 - sumalpha_excl_j) + sum_{k!=j} alpha_k * y_{t-k}
-					// Note: the (1 - sum_all + alpha_j) form from spec simplifies to this
-					Ct_j = mut * (1 - sumalpha)
-					for (kk=1; kk<=p; kk++) {
-						if (kk != j) Ct_j = Ct_j + alpha[kk] * y_seg[t_loc - kk]
-					}
-
-					zjt   = (ytj - mut) / mut
-					num   = num   + zjt * (yt - Ct_j) / mut
-					denom = denom + zjt * zjt
+					djt   = y_seg[t_loc - j] - mu_seg[t_loc - j]
+					num   = num   + djt * (yt - Ct_j) / mut
+					denom = denom + djt * djt / mut
 				}
 			}
 
 			if (denom == 0 | denom == .) alpha_j_new = 0
 			else                          alpha_j_new = num / denom
 
-			// non-negativity per iteration
 			alpha[j] = (alpha_j_new > 0 ? alpha_j_new : 0)
 		}
 
-		// project onto feasible region after full coordinate sweep
 		alpha = poissark_project(alpha)
+		hist  = (hist \ (inner_iter, alpha'))
 
-		if (max(abs(alpha - alpha_prev)) < tol) break
+		if (max(abs(alpha - alpha_prev)) < tol) {
+			conv = 1
+			break
+		}
 	}
 
 	return(alpha)
@@ -553,13 +549,12 @@ real colvector function poissark_cls_se(real colvector y,
 	real matrix    Z, ZtZ, meat, cov_alpha
 	real colvector e_vec, y_seg, mu_seg
 	real scalar    g, nsegs, r1, r2, ns, t_loc, j, kk
-	real scalar    yt, mut, e_t, sumalpha
+	real scalar    yt, mut, e_t
 	real rowvector z_row
 
-	nsegs  = rows(allsegs)
-	Z      = J(0, p, .)
-	e_vec  = J(0, 1, .)
-	sumalpha = sum(alpha)
+	nsegs    = rows(allsegs)
+	Z        = J(0, p, .)
+	e_vec    = J(0, 1, .)
 
 	for (g=1; g<=nsegs; g++) {
 		r1 = allsegs[g,1]
@@ -575,18 +570,15 @@ real colvector function poissark_cls_se(real colvector y,
 			mut = mu_seg[t_loc]
 			if (mut <= 0) continue
 
-			// normalized CLS residual
-			e_t = yt
+			e_t = yt - mut
 			for (kk=1; kk<=p; kk++) {
-				e_t = e_t - alpha[kk] * y_seg[t_loc - kk]
+				e_t = e_t - alpha[kk] * (y_seg[t_loc - kk] - mu_seg[t_loc - kk])
 			}
-			e_t = e_t - mut * (1 - sumalpha)
-			e_t = e_t / mut
+			e_t = e_t / sqrt(mut)
 
-			// z row: z_{jt} = (y_{t-j} - mu_t) / mu_t for j=1..p
 			z_row = J(1, p, .)
 			for (j=1; j<=p; j++) {
-				z_row[1,j] = (y_seg[t_loc - j] - mut) / mut
+				z_row[1,j] = (y_seg[t_loc - j] - mu_seg[t_loc - j]) / sqrt(mut)
 			}
 
 			Z     = (Z     \ z_row)
@@ -607,53 +599,84 @@ real colvector function poissark_cls_se(real colvector y,
 
 
 // INAR-corrected sandwich VCE for beta
+real colvector function poissark_inar_acf(real colvector alpha,
+                                           real scalar    p,
+                                           real scalar    K)
+{
+	real matrix    M
+	real colvector rho
+	real scalar    k, m, j, s, lk
+
+	M = I(p)
+	for (k=1; k<=p; k++) {
+		for (m=1; m<=p; m++) {
+			if (k-m >= 1) M[k,m] = M[k,m] - alpha[k-m]
+			if (k+m <= p) M[k,m] = M[k,m] - alpha[k+m]
+		}
+	}
+
+	rho = J(max((K, p)), 1, 0)
+	rho[|1 \ p|] = lusolve(M, alpha)
+
+	for (k=p+1; k<=K; k++) {
+		s = 0
+		for (j=1; j<=p; j++) {
+			lk = k - j
+			s  = s + alpha[j] * (lk == 0 ? 1 : rho[lk])
+		}
+		rho[k] = s
+	}
+
+	return(rho[|1 \ K|])
+}
+
+
 real matrix function poissark_inar_vcov(real colvector y,
                                          real colvector mu,
                                          real matrix    X,
                                          real colvector alpha,
                                          real matrix    allsegs,
-                                         real scalar    p)
+                                         real scalar    p,
+                                         real scalar    phi)
 {
-	real matrix    A, B, scores, cross, sc_seg, Ainv, V
-	real scalar    g, nsegs, r1, r2, ns, lag, t_loc, ncols
-	real colvector s_t, s_tk
+	real matrix    A, B, W, Ws, crs, Ainv, V
+	real scalar    g, nsegs, r1, r2, ns, lag, ncols, nobs, K
+	real colvector rho
 
 	nsegs = rows(allsegs)
 	ncols = cols(X)
+	nobs  = rows(y)
 
-	// A = X' diag(mu) X
-	A = X' * diag(mu) * X
+	A = cross(X, mu, X)
+	W = X :* sqrt(mu)
+	B = cross(W, W)
 
-	// score matrix: row t = (y_t - mu_t) * X[t,.]
-	scores = diag(y - mu) * X
+	K = max(allsegs[.,2] - allsegs[.,1])
+	if (K >= 1) {
+		rho = poissark_inar_acf(alpha, p, K)
 
-	// B: start with HC0 outer product sum
-	B = scores' * scores
+		for (lag=1; lag<=K; lag++) {
+			if (lag > p & rho[lag] < 1e-12) break
+			crs = J(ncols, ncols, 0)
 
-	// add INAR cross-lag corrections
-	for (lag=1; lag<=p; lag++) {
-		cross = J(ncols, ncols, 0)
+			for (g=1; g<=nsegs; g++) {
+				r1 = allsegs[g,1]
+				r2 = allsegs[g,2]
+				ns = r2 - r1 + 1
+				if (ns <= lag) continue
 
-		for (g=1; g<=nsegs; g++) {
-			r1 = allsegs[g,1]
-			r2 = allsegs[g,2]
-			ns = r2 - r1 + 1
-			if (ns <= lag) continue
-
-			sc_seg = scores[|r1,1 \ r2,ncols|]
-
-			for (t_loc=lag+1; t_loc<=ns; t_loc++) {
-				s_t  = sc_seg[t_loc,  .]'
-				s_tk = sc_seg[t_loc-lag,.]'
-				cross = cross + s_t*s_tk' + s_tk*s_t'
+				Ws    = W[|r1,1 \ r2,ncols|]
+				crs = crs + Ws[|lag+1,1 \ ns,ncols|]' * Ws[|1,1 \ ns-lag,ncols|]
 			}
-		}
 
-		B = B + alpha[lag] * cross
+			B = B + rho[lag] * (crs + crs')
+		}
 	}
 
+	phi = sum((y - mu):^2 :/ mu) / (nobs - ncols)
+
 	Ainv = invsym(A)
-	V    = Ainv * B * Ainv
+	V    = phi * Ainv * B * Ainv
 
 	return(V)
 }
@@ -662,7 +685,6 @@ real matrix function poissark_inar_vcov(real colvector y,
 // Poisson log likelihood
 real scalar function poissark_ll(real colvector y, real colvector mu)
 {
-	// guard against log(0): mu should already be clamped
 	real colvector ll_vec
 	ll_vec = y :* ln(rowmax((mu, J(rows(mu),1,1e-300)))) - mu - lnfactorial(y)
 	return(sum(ll_vec))
@@ -683,12 +705,14 @@ void function poissark_main(string scalar yvar,
                              real   scalar ngaps_in)
 {
 	real matrix      X, allsegs, data, iter_hist, b_tmp, b_row, V_inar
-	real colvector   y, off, mu, eta, alpha, alpha_old, b, serho
+	real colvector   y, off, mu, eta, alpha, b, serho
 	real colvector   panid, tvec
 	real scalar      nobs, ncols, iter, ngaps, ll, has_x, has_off, i
+	real scalar      conv, phi, minseg
+	real scalar      g, r1, r2, tt, jj, lam, nneg
 	string matrix    allvars
-	string colvector rhonames, cnames_raw
-	string scalar    stata_cmd, nocons_opt
+	string colvector rhonames
+	string scalar    stata_cmd
 
 	has_x   = (xvars_expanded != "")
 	has_off = (offsetvar != "")
@@ -715,7 +739,6 @@ void function poissark_main(string scalar yvar,
 		panid = data[., 2]
 		tvec  = data[., 3]
 		y     = data[., 4]
-		// layout: touse(1) panelvar(2) timevar(3) yvar(4) [xvars...] [offset]
 		if (has_x & has_off) {
 			X   = data[|1,5 \ rows(data), cols(data)-1|]
 			off = data[., cols(data)]
@@ -738,7 +761,6 @@ void function poissark_main(string scalar yvar,
 		panid = J(rows(data), 1, 1)
 		tvec  = data[., 2]
 		y     = data[., 3]
-		// layout: touse(1) timevar(2) yvar(3) [xvars...] [offset]
 		if (has_x & has_off) {
 			X   = data[|1,4 \ rows(data), cols(data)-1|]
 			off = data[., cols(data)]
@@ -762,13 +784,16 @@ void function poissark_main(string scalar yvar,
 	nobs  = rows(y)
 	ncols = cols(X)
 
-	// segments — ngaps already counted by tsreport in Stata
 	ngaps   = ngaps_in
 	allsegs = poissark_getsegs(panid, tvec)
 
-	// build the Stata poisson call string
-	nocons_opt = (nocons ? " noconstant" : "")
+	minseg = min(allsegs[.,2] - allsegs[.,1] :+ 1)
+	if (p >= minseg) {
+		errprintf("lag(%g) is too large: no segment has enough observations to estimate AR(%g) (shortest segment has n = %g)\n", p, p, minseg)
+		exit(198)
+	}
 
+	// build the Stata poisson call string
 	if (has_off) {
 		if (nocons) {
 			stata_cmd = "quietly poisson " + yvar + " " + xvars_expanded +
@@ -788,7 +813,6 @@ void function poissark_main(string scalar yvar,
 			            " , noconstant"
 		}
 		else {
-			// Per spec: NO trailing comma when there are no options
 			stata_cmd = "quietly poisson " + yvar + " " + xvars_expanded +
 			            " if " + tousename + "==1"
 		}
@@ -797,7 +821,6 @@ void function poissark_main(string scalar yvar,
 	// Step 1: initial Poisson MLE (rho = 0)
 	stata(stata_cmd)
 
-	// capture e(b) immediately after initial Poisson call
 	b_tmp = st_matrix("e(b)")
 	b     = b_tmp'
 
@@ -806,56 +829,46 @@ void function poissark_main(string scalar yvar,
 	mu  = exp(eta)
 	mu  = rowmax((mu, J(nobs, 1, 1e-10)))
 
-	// initial alpha
-	alpha = J(p, 1, 0.3/p)
+	alpha = poissark_cls_minimize(y, mu, allsegs, p, tol, maxiter, iter_hist, conv)
+	if (!conv) {
+		errprintf("Maximum number of iterations exceeded!\n")
+		exit(430)
+	}
+	iter = rows(iter_hist) - 1
 
-	// iterative two-step loop
-	iter      = 0
-	iter_hist = (0, alpha')     // iteration 0: all p rho values
-
-	while (1) {
-		iter      = iter + 1
-		alpha_old = alpha
-
-		// CLS step: update alpha given current mu
-		alpha = poissark_cls_minimize(y, mu, allsegs, p, tol)
-
-		// log all p rho values
-		iter_hist = (iter_hist \ (iter, alpha'))
-
-		// Poisson step: refit Poisson to update beta and mu
-		stata(stata_cmd)
-		b_tmp = st_matrix("e(b)")
-		b     = b_tmp'
-
-		eta = X*b + off
-		mu  = exp(eta)
-		mu  = rowmax((mu, J(nobs, 1, 1e-10)))
-
-		// convergence
-		if (max(abs(alpha - alpha_old)) < tol) break
-		if (iter >= maxiter) break
+	nneg = 0
+	for (g=1; g<=rows(allsegs); g++) {
+		r1 = allsegs[g,1]
+		r2 = allsegs[g,2]
+		for (tt=r1+p; tt<=r2; tt++) {
+			lam = mu[tt]
+			for (jj=1; jj<=p; jj++) {
+				lam = lam - alpha[jj] * mu[tt-jj]
+			}
+			if (lam < 0) nneg = nneg + 1
+		}
 	}
 
 	// final quantities
 	ll = poissark_ll(y, mu)
 
 	// INAR-corrected VCE for beta
-	V_inar = poissark_inar_vcov(y, mu, X, alpha, allsegs, p)
+	V_inar = poissark_inar_vcov(y, mu, X, alpha, allsegs, p, phi)
 
 	// CLS standard errors for alpha
 	serho = poissark_cls_se(y, mu, alpha, allsegs, p)
 
-	// b as 1 x k row vector for r(b)
 	b_row = b'
 
-	// Return all results in r()
+	// return all results in r()
 	st_matrix("r(b)",         b_row)
 	st_matrix("r(V)",         V_inar)
 	st_matrix("r(rho)",       alpha')
 	st_matrix("r(serho)",     serho')
 	st_matrix("r(iter_hist)", iter_hist)
 	st_numscalar("r(ll)",    ll)
+	st_numscalar("r(phi)",   phi)
+	st_numscalar("r(nneg)",  nneg)
 	st_numscalar("r(nobs)",  nobs)
 	st_numscalar("r(iter)",  iter)
 	st_numscalar("r(ngaps)", ngaps)

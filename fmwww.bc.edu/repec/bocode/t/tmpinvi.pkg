@@ -20,9 +20,9 @@ d KW: least squares
 d KW: pseudoinverse
 d KW: singular value decomposition
 d
-d Requires: Stata version 16, tmpinv from SSC (q.v.)
+d Requires: Stata version 16, tmpinv or tmpinvl2 from SSC (q.v.)
 d
-d Distribution-Date: 20260507
+d Distribution-Date: 20261208
 d
 d Author: Ilya Bolotov, Prague University of Economics and Business
 d Support: email ilya.bolotov@@vse.cz

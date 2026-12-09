@@ -24,9 +24,9 @@ d KW: autoregressive errors
 d KW: AR(p)
 d KW: time series
 d
-d Requires: Stata version 14
+d Requires: Stata version 11
 d
-d Distribution-Date: 20260625
+d Distribution-Date: 20261208
 d
 d Author: Ariel Linden, Linden Consulting Group, LLC
 d Support: email alinden@@lindenconsulting.org

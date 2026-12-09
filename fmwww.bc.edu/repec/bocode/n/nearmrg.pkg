@@ -12,16 +12,14 @@ d may reach; distance() records how far it did. Master and using
 d variables may carry different names, and all standard merge
 d options (keepusing, update, replace) pass through. Original
 d package co-authored by Michael Blasnik and Katherine Smith
-d (2003); taken over and rewritten by Eric A. Booth beginning in
-d 2010. 
-d
+d (2003); taken over and rewritten by Eric Booth beginning in 2010. d
 d KW: merge; data management; nearest neighbour; panel data
 d
 d Requires: Stata version 11.0
 d
-d Distribution-Date: 20260730
+d Distribution-Date: 20261208
 d
-d Author: Eric A. Booth, Texas 2036
+d Author: Eric Booth, Texas 2036
 d Support: email eric.a.booth@@gmail.com
 d
 f nearmrg.ado

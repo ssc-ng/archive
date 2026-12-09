@@ -1,3 +1,4 @@
+*! 1.0.1  Ariel Linden 04Dec2026  // faster Prais-Winsten fit: interior-point quantile regression solver and lighter multi-start search
 *! 1.0.0  Ariel Linden 22Nov2026
 
 program define qregark, eclass
@@ -1027,12 +1028,92 @@ real matrix qregark_tr(real matrix v, real colvector p, real colvector C,
 }
 
 // staged IRLS (the EM of Tian et al. with phi fixed) for the check-loss
+real scalar qregark_bnd(real colvector x, real colvector dx)
+{
+	real colvector ix
+	ix = selectindex(dx :< 0)
+	if (rows(ix) == 0) return(1e20)
+	return(min(-x[ix] :/ dx[ix]))
+}
+
+real scalar qregark_fn(real colvector Y, real matrix X, real scalar tau,
+	real colvector b)
+{
+	real colvector c, x, s, z, w, r, q, dy, dx, ds, dz, dw, dxdz, dsdw
+	real colvector xinv, sinv, xi, yv, bb, e
+	real matrix    AQ
+	real scalar    n, gap, it, fp, fd, mu, g, bet, cx
+	n   = rows(Y)
+	bet = .99995
+	c   = -Y
+	x   = J(n, 1, 1 - tau)
+	s   = J(n, 1, tau)
+	bb  = cross(X, x)
+	yv  = invsym(cross(X, X))*cross(X, c)
+	if (hasmissing(yv)) return(.)
+	r = c - X*yv
+	r = r + .001*(r :== 0)
+	z = r :* (r :> 0)
+	w = z - r
+	cx  = cross(c, x)
+	gap = cx - cross(yv, bb) + sum(w)
+	it  = 0
+	while (gap > 1e-10*(1 + abs(cx)) & it < 50) {
+		it++
+		q  = 1 :/ (z:/x + w:/s)
+		r  = z - w
+		AQ = invsym(cross(X, q, X))
+		if (hasmissing(AQ)) return(.)
+		dy = AQ*cross(X, q:*r)
+		dx = q :* (X*dy - r)
+		ds = -dx
+		dz = -z :* (dx:/x :+ 1)
+		dw = -w :* (ds:/s :+ 1)
+		fp = min((bet*min((qregark_bnd(x, dx), qregark_bnd(s, ds))), 1))
+		fd = min((bet*min((qregark_bnd(w, dw), qregark_bnd(z, dz))), 1))
+		if (min((fp, fd)) < 1) {
+			mu = cross(z, x) + cross(w, s)
+			g  = cross(z + fd*dz, x + fp*dx) + cross(w + fd*dw, s + fp*ds)
+			mu = mu*(g/mu)^3/(2*n)
+			dxdz = dx :* dz
+			dsdw = ds :* dw
+			xinv = 1 :/ x
+			sinv = 1 :/ s
+			xi = mu*(xinv - sinv)
+			dy = AQ*cross(X, q:*(r + dxdz - dsdw - xi))
+			dx = q :* (X*dy + xi - r - dxdz + dsdw)
+			ds = -dx
+			dz = mu*xinv - z - xinv:*z:*dx - dxdz
+			dw = mu*sinv - w - sinv:*w:*ds - dsdw
+			fp = min((bet*min((qregark_bnd(x, dx), qregark_bnd(s, ds))), 1))
+			fd = min((bet*min((qregark_bnd(w, dw), qregark_bnd(z, dz))), 1))
+		}
+		x  = x + fp*dx
+		s  = s + fp*ds
+		yv = yv + fd*dy
+		w  = w + fd*dw
+		z  = z + fd*dz
+		cx  = cross(c, x)
+		gap = cx - cross(yv, bb) + sum(w)
+	}
+	if (gap > 1e-8*(1 + abs(cx)) | hasmissing(yv)) return(.)
+	b = -yv
+	e = Y - X*b
+	return(sum(e :* (tau :- (e :< 0))))
+}
+
 real scalar qregark_irls(real colvector Yh, real matrix Xh, real scalar tau,
 	real colvector b, real scalar tol, real scalar maxit)
 {
-	real scalar    t1, t2, c, m, sc, fl, it, ch, stage
-	real colvector eta, a, d, bn
+	real scalar    t1, t2, c, m, sc, fl, it, ch, stage, vf
+	real colvector eta, a, d, bn, bf
 	real matrix    XW
+	bf = b
+	vf = qregark_fn(Yh, Xh, tau, bf)
+	if (vf < .) {
+		b = bf
+		return(vf)
+	}
 	t1 = (1-2*tau)/(tau*(1-tau))
 	t2 = 2/(tau*(1-tau))
 	c  = sqrt(t1^2 + 2*t2)
@@ -1085,11 +1166,14 @@ real scalar qregark_pwobj(real colvector p, real colvector y, real matrix X,
 real colvector qregark_nm(real colvector p0, real scalar step,
 	real colvector y, real matrix X, real colvector C, real matrix F,
 	real scalar tau, real colvector d, real colvector b, real scalar tol,
-	real scalar maxit, real scalar fbest, real scalar conv, real scalar nev)
+	real scalar maxit, real scalar fbest, real scalar conv, real scalar nev,
+	| real scalar xtol, real scalar ftol)
 {
 	real matrix    Xs
 	real colvector f, o, xc, xr, xe, xo, v
 	real scalar    q, i, fr, fe, fo, maxev, ev
+	if (args() < 15) xtol = 1e-6
+	if (args() < 16) ftol = 1e-9
 	q = rows(p0)
 	Xs = J(q, q+1, .)
 	f  = J(q+1, 1, .)
@@ -1109,8 +1193,8 @@ real colvector qregark_nm(real colvector p0, real scalar step,
 		o  = order(f, 1)
 		Xs = Xs[., o']
 		f  = f[o]
-		if (f[q+1] - f[1] <= 1e-9*(abs(f[1]) + 1e-10) &
-		    max(abs(Xs[|1,2 \ q,q+1|] :- Xs[., 1])) < 1e-6) {
+		if (f[q+1] - f[1] <= ftol*(abs(f[1]) + 1e-10) &
+		    max(abs(Xs[|1,2 \ q,q+1|] :- Xs[., 1])) < xtol) {
 			conv = 1
 			break
 		}
@@ -1190,7 +1274,7 @@ void qregark_pwfit(real colvector y, real matrix X, real colvector C,
 	for (i=1; i<=cols(S0); i++) {
 		bt = b
 		pt = qregark_nm(S0[., i], .1, y, X, C, F, tau, d, bt, tol, maxit,
-			ft, cv, nev)
+			ft, cv, nev, 1e-3, 1e-6)
 		if (ft < fb) {
 			fb = ft
 			pb = pt

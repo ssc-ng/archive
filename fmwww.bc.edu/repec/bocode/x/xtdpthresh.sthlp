@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.9.38  29sep2026}{...}
+{* *! version 0.9.39  03dec2026}{...}
 {vieweralsosee "[XT] xtset" "help xtset"}{...}
 {vieweralsosee "[XT] xtabond" "help xtabond"}{...}
 {vieweralsosee "xthenreg (if installed)" "help xthenreg"}{...}
@@ -18,6 +18,7 @@
 {viewerjumpto "Postestimation" "xtdpthresh##postest"}{...}
 {viewerjumpto "Stored results" "xtdpthresh##results"}{...}
 {viewerjumpto "References" "xtdpthresh##references"}{...}
+{viewerjumpto "Acknowledgments" "xtdpthresh##acknowledgments"}{...}
 {viewerjumpto "Authors" "xtdpthresh##authors"}{...}
 {viewerjumpto "Version" "xtdpthresh##versionhistory"}{...}
 {cmd:help xtdpthresh}
@@ -44,17 +45,19 @@ sets for the threshold{p_end}
 {synoptline}
 {syntab:Model}
 {p2coldent:* {opt qx(varname)}}threshold variable{p_end}
-{synopt:{opt endo:genous(varlist)}}endogenous regressors; instrumented by levels from t-2 (t-1 under FOD){p_end}
-{synopt:{opt pred:etermined(varlist)}}predetermined regressors; instrumented by levels from t-1 (t under FOD){p_end}
+{synopt:{cmdab:endo:genous(}{varlist} [{cmd:,} {it:gmmopts}]{cmd:)}}endogenous regressors (repeatable); instrumented by levels from t-2 (t-1 under FOD){p_end}
+{synopt:{cmdab:pred:etermined(}{varlist} [{cmd:,} {it:gmmopts}]{cmd:)}}predetermined regressors (repeatable); instrumented by levels from t-1 (t under FOD){p_end}
 {synopt:{opt exo:genous(varlist)}}additional strictly exogenous regressors{p_end}
 {synopt:{opt kink}}impose continuity of the regression function at the threshold{p_end}
 {synopt:{opt td}}partial common time effects out of the estimating equations{p_end}
 {synopt:{opt hist:ory(panel|sample)}}whether {cmd:if} and {cmd:in} also bound the lag history; default is {cmd:panel}{p_end}
 
 {syntab:Instruments}
-{synopt:{opt maxlag(# [#])}}lag range of the internal instruments; default is all available lags{p_end}
-{synopt:{opt collapse}}collapse the instruments across periods{p_end}
-{synopt:{opt iv(varlist [, collapse])}}additional external instruments{p_end}
+{synopt:{opt maxlag(a [b])}}default lag range of internal GMM instruments ({cmd:.} for open bound); default is all available lags{p_end}
+{synopt:{cmdab:ylag:s(}[{it:a} [{it:b}]] [{cmd:,} {it:ylagopts}]{cmd:)}}lag range and {cmd:collapse} control for L.{it:depvar} alone{p_end}
+{synopt:{opt collapse}}collapse all instrument blocks across periods by default{p_end}
+{synopt:{cmdab:gmm:iv(}{varlist} [{cmd:,} {it:gmmopts}]{cmd:)}}excluded GMM-style lagged-level instruments (repeatable){p_end}
+{synopt:{cmd:iv(}{varlist} [{cmd:,} {cmd:collapse}|{cmd:nocollapse}]{cmd:)}}additional external period-t instruments (repeatable){p_end}
 
 {syntab:Transformation and threshold search}
 {synopt:{opt method(fd|fod)}}first differences or forward orthogonal deviations; default is {cmd:fd}{p_end}
@@ -84,20 +87,38 @@ sets for the threshold{p_end}
 {synopt:{opt exportgmm}}export the GMM matrices to Mata for external verification{p_end}
 {synoptline}
 {p2colreset}{...}
+
+{synoptset 32}{...}
+{synopthdr:gmmopts and ylagopts}
+{synoptline}
+{synopt:{opt lag(a [b])}}clause-specific lag window ({cmd:.} for open bound; synonyms {cmd:lags()}, {cmd:laglimits()}); for {it:gmmopts} only{p_end}
+{synopt:{cmd:collapse} | {cmd:nocollapse}}collapse or keep uncollapsed the instruments of this clause{p_end}
+{synopt:{cmd:noiv}}omit internal lagged-level instruments for this clause (not for {opt gmmiv()}){p_end}
+{synoptline}
+{p2colreset}{...}
 {p 4 6 2}
 * {opt qx(varname)} is required.{p_end}
+{p 4 6 2}
+Compatibility with version 0.9.38: every command written in the syntax of
+{cmd:xtdpthresh} 0.9.38 ({opt endogenous(varlist)}, {opt predetermined(varlist)},
+{opt maxlag(# [#])}, {opt collapse}, and {opt iv(varlist [, collapse])}), which
+is currently under review at the {it:Stata Journal}, remains valid without
+modification and yields identical estimates and bootstrap draws. Version 0.9.39
+adds variable-specific and group-specific GMM lag windows, excluded
+{opt gmmiv()} instruments, and selective collapsing; see Appendix A of
+{browse "https://ssrn.com/abstract=6619058":Nguyen and Lai (2026)}.{p_end}
 {p 4 6 2}
 You must {cmd:xtset} your data before using {cmd:xtdpthresh}; see
 {manhelp xtset XT}. The time variable must have delta 1.{p_end}
 {p 4 6 2}
 {it:indepvars} and the variable lists in {opt endogenous()},
-{opt predetermined()}, {opt exogenous()}, and {opt iv()} may contain
+{opt predetermined()}, {opt exogenous()}, {opt gmmiv()}, and {opt iv()} may contain
 time-series operators; {it:depvar} may not. Lags of {it:depvar} used as
 regressors belong in {opt predetermined()}. Differences,
 seasonal differences, and leads of {it:depvar} (D., S., F.) contain its
-current or a future value and are rejected in every list; {opt iv()} may
-contain only lags of {it:depvar}, subject to the rule given under
-{opt iv()}. A lag of a variable declared in
+current or a future value and are rejected in every list; {opt iv()} and
+{opt gmmiv()} may contain only lags of {it:depvar}, subject to the rules given
+under those options. A lag of a variable declared in
 {opt endogenous()} or {opt predetermined()} cannot be declared strictly
 exogenous ({it:indepvars} or {opt exogenous()}); declaring a variable
 strictly exogenous and a further lag of it predetermined is allowed. These
@@ -152,8 +173,10 @@ bootstrap linearity test, the Hansen J statistic, and the Arellano-Bond AR(1)
 and AR(2) tests.
 
 {pstd}
-The methods, a Monte Carlo study, and worked examples are described in
-{browse "https://ssrn.com/abstract=6619058":Nguyen and Lai (2026)}.
+The methods, a Monte Carlo study, and worked examples for version 0.9.38 are
+described in {browse "https://ssrn.com/abstract=6619058":Nguyen and Lai (2026)},
+and Appendix A of that paper documents the variable-specific instrument lag
+windows and selective collapsing introduced in version 0.9.39.
 
 
 {marker options}{...}
@@ -168,16 +191,27 @@ use q also as a regressor, whose slope can change at γ, list it in
 {cmd:qx(debt) endogenous(debt)}.
 
 {phang}
-{opt endogenous(varlist)} specifies regressors correlated with the current
-error but not with later errors. They are instrumented by their levels from
-t-2 under {cmd:method(fd)} and from t-1 under {cmd:method(fod)}.
+{cmd:endogenous(}{varlist} [{cmd:,} {opt lag(a [b])} {cmd:collapse}|{cmd:nocollapse} {cmd:noiv}]{cmd:)}
+specifies regressors correlated with the current error but not with later
+errors. By default they are instrumented by their levels from t-2 under
+{cmd:method(fd)} and from t-1 under {cmd:method(fod)}, governed by
+{opt maxlag()} and {opt collapse}. The option may be repeated to assign
+different lag windows or {cmd:collapse} settings to different endogenous
+regressors, following the {cmd:gmmstyle()} conventions of {cmd:xtabond2}
+(Roodman 2009): {opt lag(a [b])} (synonyms {cmd:lags()}, {cmd:laglimits()})
+requires {it:a} ≥ 2 and accepts {cmd:.} for an open bound; {cmd:collapse} or
+{cmd:nocollapse} overrides the top-level {opt collapse} for that clause; and
+{cmd:noiv} omits internal lagged-level instruments for those variables.
 
 {phang}
-{opt predetermined(varlist)} specifies regressors uncorrelated with current
-and later errors that may respond to earlier errors (Arellano and Bond 1991;
-Bond 2002). They are instrumented by their levels from t-1 under
-{cmd:method(fd)} and from t under {cmd:method(fod)}. Lags of {it:depvar}
-used as regressors are declared here.
+{cmd:predetermined(}{varlist} [{cmd:,} {opt lag(a [b])} {cmd:collapse}|{cmd:nocollapse} {cmd:noiv}]{cmd:)}
+specifies regressors uncorrelated with current and later errors that may
+respond to earlier errors (Arellano and Bond 1991; Bond 2002). By default they
+are instrumented by their levels from t-1 under {cmd:method(fd)} and from t
+under {cmd:method(fod)}. Like {opt endogenous()}, {opt predetermined()} may be
+repeated with clause-specific {opt lag(a [b])} ({it:a} ≥ 1, {cmd:.} allowed),
+{cmd:collapse}|{cmd:nocollapse}, or {cmd:noiv}. Lags of {it:depvar} used as
+regressors are declared here.
 
 {phang}
 {opt exogenous(varlist)} specifies additional strictly exogenous regressors,
@@ -235,20 +269,23 @@ from t-1 under {cmd:method(fod)};{p_end}
 (v) the period-t values of the variables in {opt iv()}.{p_end}
 
 {pstd}
-Each instrument has one column per period unless {opt collapse} is
-specified. A row with no instrument other than the constant is dropped. A
-threshold variable that appears only in {opt qx()} supplies no instruments;
-its lags can be added with {opt iv()}, as in {cmd:iv(L2.q L3.q)}.
+Each instrument block has one column per period unless {opt collapse} (or a
+clause-level {cmd:collapse} suboption) is specified. A row with no instrument
+other than the constant is dropped. A threshold variable that appears only in
+{opt qx()} supplies no instruments by default; its lagged levels can be added
+as GMM-style instruments with {opt gmmiv()}, as in
+{cmd:gmmiv(q, lag(2 5) collapse)}, or as period-t external instruments with
+{opt iv()}, as in {cmd:iv(L2.q L3.q)}.
 
 {pstd}
-{it:Variables common to all units.} A regressor or {opt iv()} variable that
-takes one value for every unit in a period, such as a macro variable or a
-trend, is identified through the constants (i). Without {opt collapse}, its
-own instrument columns repeat the constants and are dropped; the output
-reports how many ({cmd:e(N_iv_common)}). The variable must be exactly equal
-across units, for example merged by period. Under {opt td}, such a regressor
-is removed by the time effects and rejected, and such an {opt iv()} variable
-is dropped.
+{it:Variables common to all units.} A regressor, {opt gmmiv()}, or {opt iv()}
+variable that takes one value for every unit in a period, such as a macro
+variable or a trend, is identified through the constants (i). Without
+{opt collapse}, its own instrument columns repeat the constants and are
+dropped; the output reports how many ({cmd:e(N_iv_common)}). The variable must
+be exactly equal across units, for example merged by period. Under {opt td},
+such a regressor is removed by the time effects and rejected, and such an
+{opt iv()} or {opt gmmiv()} variable is dropped.
 
 {pstd}
 {it:Dependent instrument columns.} Other instrument columns whose residual
@@ -261,28 +298,51 @@ columns add directions that are lost when dropped; the output then warns
 are written. Entering (z2 - z1)/c instead of z2 keeps such a direction.
 
 {phang}
-{opt maxlag(# [#])} sets the lags used as internal instruments, like the
-{cmd:lag()} suboption of {cmd:xtabond2}. {cmd:maxlag(}{it:L}{cmd:)} uses
-lags 1 to {it:L} for predetermined variables and 2 to {it:L} for endogenous
-variables and y; {cmd:maxlag(}{it:a b}{cmd:)} uses lags {it:a} to {it:b}
-with the same minimums. By default, all available lags are used, and the
-number of instruments grows quadratically with T. Under {cmd:method(fod)},
-lags are dated as in {cmd:xtabond2} (Roodman 2009), so the same
-{opt maxlag()} gives the same number of lags under FD and FOD. With
-{it:a} ≥ 2, {opt predetermined()} and {opt endogenous()} receive the same
-instruments. A variable may be declared together with its own lag, as in
-{cmd:predetermined(x L.x)}; duplicate instrument columns are kept once.
+{opt maxlag(a [b])} sets the default lag range of internal GMM-style
+instruments ({cmd:.} denotes no upper bound). {cmd:maxlag(}{it:b}{cmd:)} uses
+lags 1 to {it:b} for predetermined variables and 2 to {it:b} for endogenous
+variables and y; {cmd:maxlag(}{it:a b}{cmd:)} uses lags max({it:a},1) to
+{it:b} and max({it:a},2) to {it:b}, respectively. Under {cmd:method(fod)},
+lags are dated from t+1 as in {cmd:xtabond2} (Roodman 2009), so the same lag
+limits select the same valid history under FD and FOD. Individual variables or
+groups can override {opt maxlag()} via {opt ylags()} and the {cmd:lag()}
+suboption of {opt endogenous()} and {opt predetermined()}. A variable may be
+declared together with its own lag, as in {cmd:predetermined(x L.x)};
+duplicate instrument columns are kept once.
 
 {phang}
-{opt collapse} collapses the instruments across periods (Roodman 2009): one
-column per lag instead of one per lag and period. Fewer instruments can
-reduce the problems caused by too many instruments but can weaken the
-identification of γ.
+{cmd:ylags(}[{it:a} [{it:b}]] [{cmd:,} {cmd:collapse}|{cmd:nocollapse} {cmd:noiv}]{cmd:)}
+overrides {opt maxlag()} and/or {opt collapse} specifically for the
+automatically included lagged dependent variable L.{it:depvar} in dynamic
+models ({it:a} ≥ 2; {cmd:.} allowed for an open bound; {cmd:noiv} omits
+internal y lags). For example, {cmd:ylags(3 8, collapse) predetermined(w, lag(1 4))}
+restricts y instruments to lags 3 to 8 (collapsed) while keeping lags 1 to 4
+for predetermined {cmd:w}.
 
 {phang}
-{opt iv(varlist [, collapse])} specifies external instruments, entered with
-their period-t values; the {cmd:collapse} suboption collapses only these
-columns. The period-t value must be uncorrelated with the transformed error:
+{opt collapse} collapses all instrument blocks (constants, transformed
+exogenous regressors, internal GMM lags, and external IVs) across periods by
+default (Roodman 2009): one column per lag instead of one per lag and period.
+Individual clauses in {opt ylags()}, {opt endogenous()}, {opt predetermined()},
+{opt gmmiv()}, and {opt iv()} can collapse selectively via their {cmd:collapse}
+suboption (leaving the period constants uncollapsed), or opt out of a top-level
+{opt collapse} via {cmd:nocollapse} when collapsed period constants are desired.
+
+{phang}
+{cmd:gmmiv(}{varlist} [{cmd:,} {opt lag(a [b])} {cmd:collapse}|{cmd:nocollapse}]{cmd:)}
+specifies excluded GMM-style lagged-level instruments (repeatable) for
+variables that do not enter the regression slopes (such as {opt qx()} when q
+is not a regressor). When {opt lag()} is omitted, {opt gmmiv()} defaults to
+lags max({it:a},2) to {it:b} from {opt maxlag()}; {cmd:lag(1 ...)} is allowed
+for predetermined excluded instruments, whereas variables built on {it:depvar}
+or an {opt endogenous()} base require total lag ≥ 2. Missing values contribute
+zeros without dropping equations.
+
+{phang}
+{cmd:iv(}{varlist} [{cmd:,} {cmd:collapse}|{cmd:nocollapse}]{cmd:)} specifies
+external instruments (repeatable), entered with their period-t values; the
+{cmd:collapse} suboption collapses only that {opt iv()} clause. The period-t
+value must be uncorrelated with the transformed error:
 with ε_it and ε_{i,t-1} under FD, and with ε_it and later errors under FOD.
 Accordingly, a lag of {it:depvar} or of a variable in {opt endogenous()} must
 be of order 2 or more under FD and 1 or more under FOD, and a lag of a
@@ -657,10 +717,11 @@ estimates. The differences are as follows:
 {cmd:*} the threshold variable is given in {opt qx()};{p_end}
 {phang}
 {cmd:*} {cmd:method(fod)}, {opt td}, and the instrument options
-{opt maxlag()}, {opt collapse}, and {opt iv()} are added, and regressors can
-be declared predetermined or endogenous; strictly exogenous regressors are
-instrumented by their transformed values, whereas the {cmd:exogenous()}
-option of {cmd:xthenreg} uses their levels;{p_end}
+{opt maxlag()}, {opt ylags()}, {opt collapse}, {opt gmmiv()}, and {opt iv()}
+are added (with variable-specific and group-specific lag ranges and selective
+collapsing), and regressors can be declared predetermined or endogenous;
+strictly exogenous regressors are instrumented by their transformed values,
+whereas the {cmd:exogenous()} option of {cmd:xthenreg} uses their levels;{p_end}
 {phang}
 {cmd:*} the default trimming rate is 0.10 instead of 0.4;{p_end}
 {phang}
@@ -753,6 +814,19 @@ External instrument: the yearly cross-sectional mean of Tobin's q, lagged
 two periods{p_end}
 {phang2}{cmd:. egen double peer_q = mean(tobin_q), by(year)}{p_end}
 {phang2}{cmd:. xtdpthresh invest, qx(debt) endogenous(cashflow tobin_q debt) iv(L2.peer_q) maxlag(3 8) collapse noboot}{p_end}
+
+
+{pstd}
+Variable-specific GMM lag windows (version 0.9.39): lags 3 to 8 for
+{cmd:L.invest}, {cmd:cashflow}, and {cmd:tobin_q}, and lags 2 to 6 for
+{cmd:debt}, collapsed under FOD{p_end}
+{phang2}{cmd:. xtdpthresh invest, qx(debt) ylags(3 8) endogenous(cashflow tobin_q, lag(3 8)) endogenous(debt, lag(2 6)) collapse method(fod) rseed(12345)}{p_end}
+
+{pstd}
+Selective collapsing (version 0.9.39): lags 3 to 8 (collapsed) for
+{cmd:L.invest}, {cmd:cashflow}, and {cmd:tobin_q}, and lags 3 to 5
+(uncollapsed) for {cmd:debt}{p_end}
+{phang2}{cmd:. xtdpthresh invest, qx(debt) ylags(3 8, collapse) endogenous(cashflow tobin_q, lag(3 8) collapse) endogenous(debt, lag(3 5)) noboot}{p_end}
 
 
 {marker postest}{...}
@@ -919,9 +993,10 @@ Mammen, E. 1993. Bootstrap and wild bootstrap for high dimensional linear
 models. {it:Annals of Statistics} 21: 255-285.
 
 {phang}
-Nguyen, D. C., and N. D. Lai. 2026. xtdpthresh: Dynamic panel threshold
-regression for unbalanced panels, with endogenous regressors and
-continuity-robust inference. SSRN Working Paper 6619058.
+Nguyen, D. C., and N. D. Lai. 2026. Finite-sample estimation and bootstrap
+inference for dynamic panel threshold models with unbalanced panels (with
+Appendix A on variable-specific instrument lag windows in version 0.9.39).
+SSRN Working Paper 6619058.
 {browse "https://ssrn.com/abstract=6619058"}.
 
 {phang}
@@ -939,6 +1014,18 @@ endogeneity. {it:Journal of Econometrics} 195: 169-186.
 {phang}
 Windmeijer, F. 2005. A finite sample correction for the variance of linear
 efficient two-step GMM estimators. {it:Journal of Econometrics} 126: 25-51.
+
+
+{marker acknowledgments}{...}
+{title:Acknowledgments}
+
+{pstd}
+We thank Bruce E. Hansen for making the firm investment panel available, the
+authors of {cmd:xtabond2}, {cmd:xthenreg}, {cmd:xthreg}, {cmd:xthreg2}, and
+{cmd:xtendothresdpd} whose community-contributed commands informed
+{cmd:xtdpthresh}, and Kit Baum for maintaining the SSC Archive. We also thank
+the Google Antigravity team for complimentary research access to Google
+Antigravity under its scientific research program.
 
 
 {marker authors}{...}
@@ -973,8 +1060,13 @@ installed), {help xtabond2} (Roodman 2009, if installed){p_end}
 {title:Version}
 
 {pstd}
-This help file documents {cmd:xtdpthresh} 0.9.38; type {cmd:which xtdpthresh}
-to see the installed version. Releases before 0.9.38 contain errors that
-have since been corrected and should not be used.
+This help file documents {cmd:xtdpthresh} 0.9.39; type {cmd:which xtdpthresh}
+to see the installed version. Version 0.9.39 extends version 0.9.38 (under
+review at the {it:Stata Journal}) with variable-specific and group-specific
+GMM instrument lag windows ({opt ylags()}, repeatable {opt endogenous()} and
+{opt predetermined()} with {cmd:lag()}, and excluded {opt gmmiv()}) and
+selective {cmd:collapse} and {cmd:nocollapse} controls, while preserving full
+syntactic and numerical compatibility with version 0.9.38. Releases before
+0.9.38 contain errors that have since been corrected and should not be used.
 The list of changes is kept at the end of the file {cmd:xtdpthresh.ado}.
 {p_end}

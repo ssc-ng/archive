@@ -1,4 +1,4 @@
-*! version 0.9.38  29sep2026  (FD/FOD-only companion predict program)
+*! version 0.9.39  03dec2026  (FD/FOD-only companion predict program)
 *!
 *! predict program for xtdpthresh: residuals, xb, regime, arresiduals.
 *!
@@ -11,7 +11,7 @@
 *!       actually used (FOD rows under method(fod); FD rows under fd);
 *!   (2) the FD AR-test series — the exact rows the AR(1)/AR(2) tests consume.
 *! This program merges the requested series back by key via xdpt2_p_fill()
-*! (defined in xtdpthresh.ado), guarded by e(p_serial), an exact per-fit token,
+*! (in lxtdpthresh.mlib), guarded by e(p_serial), an exact per-fit token,
 *! and e(p_cache_sig) against stale or serial-colliding Mata
 *! state. Both series are identical BY CONSTRUCTION to their estimation-time
 *! values, for every method and any panel pattern — no transformation, trim,
@@ -47,12 +47,15 @@
 *!     instrument-history requirement, zero-instrument rows) are missing.
 
 program xtdpthresh_p
-    version 15.0
+    version 14.0
 
     if "`e(cmd)'" != "xtdpthresh" {
         di as err "predict must follow xtdpthresh"
         exit 301
     }
+
+    capture mata: mata which xdpt2_p_fill()
+    if _rc quietly mata: mata mlib index
 
     // v0.7.13: -Residuals- abbreviates to "r" (the universal Stata idiom
     // -predict e, r-) and -REGime- requires "reg". Previously -Regime-
@@ -203,144 +206,4 @@ program xtdpthresh_p
 end
 
 
-// ============================================================================
-// Mata helper for predict — duplicated from xtdpthresh.ado because functions
-// in an ado's inline mata: block are private to that ado on Stata 17 (the
-// version targeted by SSC), so xtdpthresh.ado's xdpt2_p_fill is not callable
-// from xtdpthresh_p.ado. Mata EXTERNALS persist across calls: v0.9.18+
-// runtimes populate serial-keyed row, token, and checksum stores; v0.9.19
-// additionally recomputes that checksum from the actual rows. Older
-// cached results without the exact token are rejected and must be re-run.
-// ============================================================================
-version 15.0
-mata:
-mata set matastrict off
-
-void xdpt2_p_fill(string scalar pvar, string scalar tvar,
-                   string scalar outvar, string scalar touse,
-                   real scalar source, real scalar which,
-                   real scalar serial_expect, real scalar sig_expect,
-                   string scalar token_expect)
-{
-    // Serial-keyed lookup plus an exact per-fit token and a deterministic
-    // checksum of the cache matrices. A bare serial is unsafe because its
-    // counter restarts after mata clear and can collide with restored e().
-    external transmorphic xdpt_p_store_r, xdpt_p_store_e, xdpt_p_store_sig
-    external transmorphic xdpt_p_store_token
-    real matrix D, S, S_r, S_e
-    real scalar r, v, sig_have, sig_actual
-    string scalar token_have
-    transmorphic A
-
-    if (serial_expect >= . | sig_expect >= . | token_expect == "") {
-        errprintf("xtdpthresh predict: cache identity is missing; re-run xtdpthresh.\n")
-        exit(498)
-    }
-    if (eltype(xdpt_p_store_r) == "real" | eltype(xdpt_p_store_e) == "real" |
-        eltype(xdpt_p_store_sig) == "real" |
-        eltype(xdpt_p_store_token) == "real") {
-        errprintf("xtdpthresh predict: stored estimation rows not found in Mata memory\n")
-        errprintf("  (cleared by -mata: mata clear-, -discard-, or restarting Stata).\n")
-        errprintf("  Re-run xtdpthresh, then predict.\n")
-        exit(498)
-    }
-    if (!asarray_contains(xdpt_p_store_token, serial_expect)) {
-        errprintf("xtdpthresh predict: this run's exact cache token was evicted or cleared\n")
-        errprintf("  Re-run xtdpthresh, then predict.\n")
-        exit(498)
-    }
-    token_have = asarray(xdpt_p_store_token, serial_expect)
-    if (token_have != token_expect) {
-        errprintf("xtdpthresh predict: cached rows belong to a different model/run\n")
-        errprintf("  (the Mata serial was reused after state was cleared).\n")
-        errprintf("  Re-run xtdpthresh, then predict.\n")
-        exit(498)
-    }
-    if (!asarray_contains(xdpt_p_store_sig, serial_expect)) {
-        errprintf("xtdpthresh predict: this run's cache was evicted or cleared\n")
-        errprintf("  Re-run xtdpthresh, then predict.\n")
-        exit(498)
-    }
-    sig_have = asarray(xdpt_p_store_sig, serial_expect)
-    if (sig_have != sig_expect) {
-        errprintf("xtdpthresh predict: cached rows belong to a different model/run\n")
-        errprintf("  (the Mata serial was reused after state was cleared).\n")
-        errprintf("  Re-run xtdpthresh, then predict.\n")
-        exit(498)
-    }
-    // v0.9.19: recompute the combined checksum from the two ACTUAL cache
-    // matrices. Comparing only the parallel stored checksum with e() does
-    // not detect a row matrix that another Mata routine overwrote.
-    if (!asarray_contains(xdpt_p_store_r, serial_expect) |
-        !asarray_contains(xdpt_p_store_e, serial_expect)) {
-        errprintf("xtdpthresh predict: this run's stored rows were evicted or cleared\n")
-        exit(498)
-    }
-    S_r = asarray(xdpt_p_store_r, serial_expect)
-    S_e = asarray(xdpt_p_store_e, serial_expect)
-    sig_actual = hash1(S_r, 2147483647) * 4194304 +
-                 mod(hash1(S_e), 4194304)
-    if (sig_actual != sig_have) {
-        errprintf("xtdpthresh predict: cached estimation rows failed their checksum\n")
-        errprintf("  (Mata cache contents were changed or corrupted).\n")
-        errprintf("  Re-run xtdpthresh, then predict.\n")
-        exit(498)
-    }
-    S = (source == 2 ? S_e : S_r)
-
-    A = asarray_create("real", 2)
-    asarray_notfound(A, .)
-    for (r = 1; r <= rows(S); r++) {
-        asarray(A, (S[r, 1], S[r, 2]),
-                (which == 2 ? S[r, 3] - S[r, 4] : S[r, 4]))
-    }
-    st_view(D = ., ., (pvar, tvar, outvar), touse)
-    for (r = 1; r <= rows(D); r++) {
-        v = asarray(A, (D[r, 1], D[r, 2]))
-        if (v < .) D[r, 3] = v
-    }
-}
-
-// v0.9.33: key-tied data signature (rowsig2) -- an exact copy of
-// xdpt2_rowsig2 in xtdpthresh.ado (Mata functions of one ado are private to
-// it). The two copies must stay identical, or every predict call will report
-// changed data. See the comment there.
-string scalar xdpt2_rowsig2(string scalar vars)
-{
-    real matrix X
-    real colvector ord, w1, w2
-    real scalar j, n, x1, x2
-    string scalar s
-    X = st_data(., vars)
-    n = rows(X)
-    if (n == 0) return("0")
-    // v0.9.34: sort by every column, not only (panel, time): rows that
-    // share a key (several rows of a panel with a missing time) are ties
-    // that order() does not keep in a fixed order; identical rows are
-    // interchangeable. For unique keys the order is unchanged.
-    ord = order(X, (1..cols(X)))
-    X = editmissing(X[ord, .], -9876543210.125)
-    // Park-Miller sequences x(j) = a*x(j-1) mod (2^31 - 1), x(0) = 1, for
-    // a = 48271 and a = 69621; a*x < 2^48, so every step is exact in double
-    w1 = J(n, 1, .)
-    w2 = J(n, 1, .)
-    x1 = 1
-    x2 = 1
-    for (j = 1; j <= n; j++) {
-        x1 = mod(48271 * x1, 2147483647)
-        x2 = mod(69621 * x2, 2147483647)
-        w1[j] = x1
-        w2[j] = x2
-    }
-    w1 = 1 :+ w1 :/ 2147483647
-    w2 = 1 :+ w2 :/ 2147483647
-    s = "2:" + strofreal(n) + ":" + strofreal(cols(X))
-    for (j = 1; j <= cols(X); j++) {
-        s = s + ":" + strofreal(sum(X[., j]), "%21x") +
-                "," + strofreal(sum(X[., j] :* w1), "%21x") +
-                "," + strofreal(sum(X[., j] :* w2), "%21x")
-    }
-    return(s)
-}
-
-end
+* Mata helpers xdpt2_p_fill() and xdpt2_rowsig2() are loaded from lxtdpthresh.mlib

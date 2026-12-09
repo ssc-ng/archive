@@ -1,0 +1,63 @@
+d 'ORGAMEN': module for multi-player game theory (n-player strategic, sequential, cooperative, voting, oligopoly, bargaining and evolutionary games)
+d
+d  orgamen extends orgame to games with any number of players and
+d reads every game from the dataset, one observation per strategy
+d profile, node, coalition, voter, firm or outcome. The subcommand
+d normal analyses n-player strategic games: pure-strategy Nash
+d equilibria, iterated elimination of dominated strategies,
+d security levels, Pareto dominance, the social optimum, exact
+d potential games, prices of anarchy and stability, mixed-strategy
+d equilibria found by a support search with Newton's method and
+d verified by their regret, and critical discount factors for
+d repeated games under Nash-reversion and minmax punishments. The
+d subcommand tree solves extensive-form games by backward
+d induction, with chance moves, tie reporting and a tree graph, and
+d handles information sets through the induced normal form. The
+d subcommand coop computes the Shapley and Banzhaf values, the
+d core, the least core and the nucleolus of transferable-utility
+d games, with tests of superadditivity and convexity, for both
+d gain-sharing and cost-sharing games. The subcommand voting
+d computes exact Shapley-Shubik and Banzhaf power indices of
+d weighted voting bodies with hundreds of members by a numerically
+d stable dynamic programme. The subcommand oligopoly solves
+d Cournot, Stackelberg, Bertrand and cartel models for many markets
+d at once, reporting concentration, Lerner indices, welfare,
+d deadweight loss and the critical discount factor for collusion.
+d The subcommand bargain gives the Nash, Kalai-Smorodinsky,
+d egalitarian and utilitarian bargaining solutions for n players,
+d and evolve finds evolutionarily stable strategies and simulates
+d replicator dynamics. Long searches are bounded by limits on
+d enumeration and time, and results can be saved to a dataset. 
+d
+d KW: game theory
+d KW: n-player games
+d KW: Nash equilibrium
+d KW: mixed strategies
+d KW: potential games
+d KW: repeated games
+d KW: extensive-form games
+d KW: backward induction
+d KW: cooperative games
+d KW: Shapley value
+d KW: nucleolus
+d KW: core
+d KW: voting power
+d KW: Banzhaf index
+d KW: oligopoly
+d KW: Cournot
+d KW: Stackelberg
+d KW: bargaining
+d KW: evolutionarily stable strategy
+d KW: replicator dynamics
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261208
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orgamen.ado
+f orgamen.sthlp
+f orgamen_cert.do
+f orgamen_examples.do

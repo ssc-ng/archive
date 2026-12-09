@@ -244,10 +244,12 @@ program define praisk, eclass
 	ereturn post b_post V_post, depname(`yvar') obs(`nobs_post') esample(`touse')
 
 	// rank = number of non-zero diagonal elements in the posted V, including omitted-variable zero rows!
-	local k_full_post = colsof(e(V))
+	tempname Vpost
+	matrix `Vpost' = e(V)
+	local k_full_post = colsof(`Vpost')
 	local rank_post = 0
 	forvalues j = 1/`k_full_post' {
-		if el(e(V),`j',`j') != 0 local rank_post = `rank_post' + 1
+		if el(`Vpost',`j',`j') != 0 local rank_post = `rank_post' + 1
 	}
 
 	if "`noconstant'" == "" local dfm_post = `rank_post' - 1
@@ -340,7 +342,10 @@ program define praisk_display
 	local vce_type = e(vce)
 	local clusvar  = e(clustvar)
 	local nclust   = e(N_clust)
-	local p_lag    = colsof(e(rho))
+	tempname rhom serhom
+	matrix `rhom'   = e(rho)
+	matrix `serhom' = e(serho)
+	local p_lag    = colsof(`rhom')
 	local ngaps    = e(ngaps)
 	local nocons   = ("`e(noconstant)'" != "")
 
@@ -398,8 +403,8 @@ program define praisk_display
 	// lag parameters: always shown regardless of coeflegend
 	local i = 1
 	while `i' <= `p_lag' {
-		local rho_est = el(e(rho),1,`i')
-		local rho_se  = el(e(serho),1,`i')
+		local rho_est = el(`rhom',1,`i')
+		local rho_se  = el(`serhom',1,`i')
 		local rho_lo  = `rho_est' - `crit'*`rho_se'
 		local rho_hi  = `rho_est' + `crit'*`rho_se'
 		if `p_lag' == 1 local rholabel "rho"

@@ -5,15 +5,16 @@ d and  Shin (2016) by two-step GMM, after first differences or
 d forward  orthogonal deviations (Arellano-Bover 1995), so that
 d unbalanced  panels with gaps can be used. Inference for the
 d threshold location  uses a grid bootstrap, following Gong and Seo
-d (2026). 
+d (2026). GMM lag limits and collapsing can be set for each group
+d of variables. 
 d
 d KW: dynamic panel
 d KW: threshold
 d KW: forward orthogonal deviations
 d
-d Requires: Stata version 15
+d Requires: Stata version 14.2
 d
-d Distribution-Date: 20261003
+d Distribution-Date: 20261208
 d
 d Author: Duy Chinh Nguyen,  International University, Ho Chi Minh City, Vietnam
 d Support: email ndchinh@@hcmiu.edu.vn
@@ -24,4 +25,5 @@ d
 f xtdpthresh.ado
 f xtdpthresh_p.ado
 f xtdpthresh.sthlp
+f ../l/lxtdpthresh.mlib
 f ../i/invest.dta

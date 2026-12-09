@@ -1,0 +1,23 @@
+d 'ORSTATA': module to accompany operations research modules
+d
+d  orstata accompanys orsimplex, orassign, ortransport, orqueue
+d modules from SSC 
+d
+d KW: operations research
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261208
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f orstata.ado
+f orstata.sthlp
+f ../_/_or_engine.ado
+f ../_/_or_fileopt.ado
+f ../_/_or_noopts.ado
+f orstata_engine.py
+f or_examples.do
+f orstata_cert.do
+f orstata_certify_all.do

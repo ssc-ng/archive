@@ -1,6 +1,358 @@
 [
   {
-    "regex": "^(.*[.deopr]{2,}.+lao.*|.*lao.+[.deopr]{2,}.*|\\s*laos?\\s*|\\s*LAO\\s*|\\s*LA\\s*|\\s*418\\s*)$",
+    "regex": "^((.*\\W)?(north|nord|dem|dpr|people|popul).*[ck]or[e\\xe9].*|(.*\\W)?[ck]or[e\\xe9].*\\W(north|nord|dem|dpr|people|popul).*|\\s*(d\\.?\\s?p\\.?\\s?r\\.?\\s?k|r\\.?\\s?p\\.?\\s?d\\.?\\s?c)\\.?\\s*|\\s*PRK\\s*|\\s*KP\\s*|\\s*408\\s*)$",
+    "iso2": "KP",
+    "iso3": "PRK",
+    "isoN": "408",
+    "name_ru": "Корейская Народно-Демократическая Республика (Северная Корея)",
+    "name_cs": "Korejská lidově demokratická republika (Severní Korea)",
+    "name_zh": "朝鲜民主主义人民共和国（朝鲜）",
+    "name_en": "Korea (the Democratic People's Republic of)",
+    "name_fr": "Corée (la République populaire démocratique de)"
+  },
+  {
+    "regex": "^((.*\\W)?argentin.*|\\s*ARG\\s*|\\s*AR\\s*|\\s*032\\s*)$",
+    "iso2": "AR",
+    "iso3": "ARG",
+    "isoN": "032",
+    "name_ru": "Аргентина",
+    "name_cs": "Argentina",
+    "name_zh": "阿根廷",
+    "name_en": "Argentina",
+    "name_fr": "Argentine (l')"
+  },
+  {
+    "regex": "^((.*\\W)?cook.*|\\s*COK\\s*|\\s*CK\\s*|\\s*184\\s*)$",
+    "iso2": "CK",
+    "iso3": "COK",
+    "isoN": "184",
+    "name_ru": "Острова Кука",
+    "name_cs": "Cookovy ostrovy",
+    "name_zh": "库克群岛",
+    "name_en": "Cook Islands (the)",
+    "name_fr": "Cook (les Îles)"
+  },
+  {
+    "regex": "^((.*\\W)?d?jibouti(\\W.*)?|\\s*DJI\\s*|\\s*DJ\\s*|\\s*262\\s*)$",
+    "iso2": "DJ",
+    "iso3": "DJI",
+    "isoN": "262",
+    "name_ru": "Джибути",
+    "name_cs": "Džibutsko",
+    "name_zh": "吉布提",
+    "name_en": "Djibouti",
+    "name_fr": "Djibouti"
+  },
+  {
+    "regex": "^((.*\\W)?f[ae\\xe9]{1,2}r[oe\\xe9].*|\\s*FRO\\s*|\\s*FO\\s*|\\s*234\\s*)$",
+    "iso2": "FO",
+    "iso3": "FRO",
+    "isoN": "234",
+    "name_ru": "Фарерские острова",
+    "name_cs": "Faerské ostrovy",
+    "name_zh": "法罗群岛",
+    "name_en": "Faroe Islands (the)",
+    "name_fr": "Féroé (les Îles)"
+  },
+  {
+    "regex": "^((.*\\W)?ind(ia|e)(\\W.*)?|\\s*IND\\s*|\\s*IN\\s*|\\s*356\\s*)$",
+    "iso2": "IN",
+    "iso3": "IND",
+    "isoN": "356",
+    "name_ru": "Индия",
+    "name_cs": "Indie",
+    "name_zh": "印度",
+    "name_en": "India",
+    "name_fr": "Inde (l')"
+  },
+  {
+    "regex": "^((.*\\W)?iraq(\\W.*)?|(.*\\W)?irak(\\W.*)?|\\s*IRQ\\s*|\\s*IQ\\s*|\\s*368\\s*)$",
+    "iso2": "IQ",
+    "iso3": "IRQ",
+    "isoN": "368",
+    "name_ru": "Ирак",
+    "name_cs": "Irák",
+    "name_zh": "伊拉克",
+    "name_en": "Iraq",
+    "name_fr": "Iraq (l')"
+  },
+  {
+    "regex": "^((.*\\W)?kosov.*|\\s*XKX\\s*|\\s*XXK\\s*|\\s*UVK\\s*|\\s*KSV\\s*|\\s*XK\\s*)$",
+    "iso2": "XK",
+    "iso3": "XKX",
+    "isoN": "",
+    "name_ru": "Косово*",
+    "name_cs": "Kosovo*",
+    "name_zh": "科索沃*",
+    "name_en": "Kosovo*",
+    "name_fr": "Kosovo (le)*"
+  },
+  {
+    "regex": "^((.*\\W)?montserrat(\\W.*)?|\\s*MSR\\s*|\\s*MS\\s*|\\s*500\\s*)$",
+    "iso2": "MS",
+    "iso3": "MSR",
+    "isoN": "500",
+    "name_ru": "Монтсеррат",
+    "name_cs": "Montserrat",
+    "name_zh": "蒙特塞拉特",
+    "name_en": "Montserrat",
+    "name_fr": "Montserrat"
+  },
+  {
+    "regex": "^((.*\\W)?nig[e\\xe9]ria(\\W.*)?|\\s*NGA\\s*|\\s*NG\\s*|\\s*566\\s*)$",
+    "iso2": "NG",
+    "iso3": "NGA",
+    "isoN": "566",
+    "name_ru": "Нигерия",
+    "name_cs": "Nigérie",
+    "name_zh": "尼日利亚",
+    "name_en": "Nigeria",
+    "name_fr": "Nigéria (le)"
+  },
+  {
+    "regex": "^((.*\\W)?niger(\\W.*)?|\\s*NER\\s*|\\s*NE\\s*|\\s*562\\s*)$",
+    "iso2": "NE",
+    "iso3": "NER",
+    "isoN": "562",
+    "name_ru": "Нигер",
+    "name_cs": "Niger",
+    "name_zh": "尼日尔",
+    "name_en": "Niger (the)",
+    "name_fr": "Niger (le)"
+  },
+  {
+    "regex": "^((.*\\W)?pol(and|ogne)(\\W.*)?|\\s*POL\\s*|\\s*PL\\s*|\\s*616\\s*)$",
+    "iso2": "PL",
+    "iso3": "POL",
+    "isoN": "616",
+    "name_ru": "Польша",
+    "name_cs": "Polsko",
+    "name_zh": "波兰",
+    "name_en": "Poland",
+    "name_fr": "Pologne (la)"
+  },
+  {
+    "regex": "^((.*\\W)?t.?\\W?r[kq][^s]*|\\s*TUR\\s*|\\s*TR\\s*|\\s*792\\s*)$",
+    "iso2": "TR",
+    "iso3": "TUR",
+    "isoN": "792",
+    "name_ru": "Турция",
+    "name_cs": "Turecko",
+    "name_zh": "土耳其",
+    "name_en": "Türkiye",
+    "name_fr": "Türkiye (la)"
+  },
+  {
+    "regex": "^((.*\\W)?tunis.*|\\s*TUN\\s*|\\s*TN\\s*|\\s*788\\s*)$",
+    "iso2": "TN",
+    "iso3": "TUN",
+    "isoN": "788",
+    "name_ru": "Тунис",
+    "name_cs": "Tunisko",
+    "name_zh": "突尼斯",
+    "name_en": "Tunisia",
+    "name_fr": "Tunisie (la)"
+  },
+  {
+    "regex": "^((.*\\W)?wallis.*|(.*\\W)?futuna.*|\\s*WLF\\s*|\\s*WF\\s*|\\s*876\\s*)$",
+    "iso2": "WF",
+    "iso3": "WLF",
+    "isoN": "876",
+    "name_ru": "Уоллис и Футуна",
+    "name_cs": "Wallis a Futuna",
+    "name_zh": "瓦利斯和富图纳群岛",
+    "name_en": "Wallis and Futuna",
+    "name_fr": "Wallis-et-Futuna"
+  },
+  {
+    "regex": "^((?!.*(bissau|[e\\xe9]quat|ecuat|pap|new|nouvelle|rovn))(.*\\W)?guin(ea|[e\\xe9]e)(\\W.*)?|\\s*GIN\\s*|\\s*GN\\s*|\\s*324\\s*)$",
+    "iso2": "GN",
+    "iso3": "GIN",
+    "isoN": "324",
+    "name_ru": "Гвинея",
+    "name_cs": "Guinea",
+    "name_zh": "几内亚",
+    "name_en": "Guinea",
+    "name_fr": "Guinée (la)"
+  },
+  {
+    "regex": "^((?!.*(cisjord|gaz)).*jord.*|\\s*JOR\\s*|\\s*JO\\s*|\\s*400\\s*)$",
+    "iso2": "JO",
+    "iso3": "JOR",
+    "isoN": "400",
+    "name_ru": "Иордания",
+    "name_cs": "Jordánsko",
+    "name_zh": "约旦",
+    "name_en": "Jordan",
+    "name_fr": "Jordanie (la)"
+  },
+  {
+    "regex": "^((?!.*(hong|kong|maca|taiw|taip)).*p[eo].+ch.*|\\s*[.cpr]{3,}\\s*|(?!.*(hong|kong|maca|taiw|taip))(?!(?!.*(peop|popul)).*r[e\\xe9]p.*\\Wchin)[^t]*chin[^t]*|\\s*CHN\\s*|\\s*CN\\s*|\\s*156\\s*)$",
+    "iso2": "CN",
+    "iso3": "CHN",
+    "isoN": "156",
+    "name_ru": "Китай",
+    "name_cs": "Čína",
+    "name_zh": "中华人民共和国",
+    "name_en": "China",
+    "name_fr": "Chine (la)"
+  },
+  {
+    "regex": "^((?!.*(north|nord|(^|\\W)n\\.))[^u]*ire?l.*|.*r[e\\xe9]p\\w*\\.?\\W+(of\\W+|d\\W*)ire?land.*|(.*\\W)?[e\\xe9]ire(\\W.*)?|.*irish\\W+republic.*|\\s*IRL\\s*|\\s*IE\\s*|\\s*372\\s*)$",
+    "iso2": "IE",
+    "iso3": "IRL",
+    "isoN": "372",
+    "name_ru": "Ирландия",
+    "name_cs": "Irsko",
+    "name_zh": "爱尔兰",
+    "name_en": "Ireland",
+    "name_fr": "Irlande (l')"
+  },
+  {
+    "regex": "^((?!.*(south|(^|\\W)sud(\\W|$)))(.*\\W)?so?udan(\\W.*)?|\\s*SDN\\s*|\\s*SD\\s*|\\s*729\\s*)$",
+    "iso2": "SD",
+    "iso3": "SDN",
+    "isoN": "729",
+    "name_ru": "Судан",
+    "name_cs": "Súdán",
+    "name_zh": "苏丹",
+    "name_en": "Sudan (the)",
+    "name_fr": "Soudan (le)"
+  },
+  {
+    "regex": "^((?!.*(white|blanche))(.*\\W)?r[ou]ss.*|\\s*r\\.?\\s?f\\.?\\s*|\\s*RUS\\s*|\\s*RU\\s*|\\s*643\\s*)$",
+    "iso2": "RU",
+    "iso3": "RUS",
+    "isoN": "643",
+    "name_ru": "Российская Федерация",
+    "name_cs": "Ruská federace (Rusko)",
+    "name_zh": "俄罗斯联邦（俄国）",
+    "name_en": "Russian Federation (the)",
+    "name_fr": "Russie (la Fédération de)"
+  },
+  {
+    "regex": "^((?!.*(zeal|z[e\\xe9]land)).*au.+li.*|\\s*AUS\\s*|\\s*AU\\s*|\\s*036\\s*)$",
+    "iso2": "AU",
+    "iso3": "AUS",
+    "isoN": "036",
+    "name_ru": "Австралия",
+    "name_cs": "Austrálie",
+    "name_zh": "澳大利亚",
+    "name_en": "Australia",
+    "name_fr": "Australie (l')"
+  },
+  {
+    "regex": "^((?!.*austr).*n.+z.a?l.*|\\s*NZL\\s*|\\s*NZ\\s*|\\s*554\\s*)$",
+    "iso2": "NZ",
+    "iso3": "NZL",
+    "isoN": "554",
+    "name_ru": "Новая Зеландия",
+    "name_cs": "Nový Zéland",
+    "name_zh": "新西兰",
+    "name_en": "New Zealand",
+    "name_fr": "Nouvelle-Zélande (la)"
+  },
+  {
+    "regex": "^((?!.*brit).*(virgin\\W+islands\\W*\\(?(u\\.?\\s?s\\.?|united\\s+states|american?)|(u\\.?\\s?s\\.?|united\\s+states|american?)\\W+virgin).*|.*virgin\\W+islands\\W+of\\W+the\\W+united\\W+states.*|.*vierges\\W+(des\\W+[e\\xe9]tats.unis|am[e\\xe9]ricaines).*|\\s*VIR\\s*|\\s*VI\\s*|\\s*850\\s*)$",
+    "iso2": "VI",
+    "iso3": "VIR",
+    "isoN": "850",
+    "name_ru": "Американские Виргинские Острова",
+    "name_cs": "Americké Panenské ostrovy",
+    "name_zh": "美属维尔京群岛",
+    "name_en": "Virgin Islands (U.S.)",
+    "name_fr": "Vierges des États-Unis (les Îles)"
+  },
+  {
+    "regex": "^((?!.*carib).*ne[dt]h?erland[^a]*|.*holl.*|(?!.*carib).*pays.bas.*|\\s*NLD\\s*|\\s*NL\\s*|\\s*528\\s*)$",
+    "iso2": "NL",
+    "iso3": "NLD",
+    "isoN": "528",
+    "name_ru": "Нидерланды",
+    "name_cs": "Nizozemsko",
+    "name_zh": "荷兰",
+    "name_en": "Netherlands (Kingdom of the)",
+    "name_fr": "Pays-Bas (Royaume des)"
+  },
+  {
+    "regex": "^((?!.*fr)(.*\\W)?ant.rct.*|\\s*ATA\\s*|\\s*AQ\\s*|\\s*010\\s*)$",
+    "iso2": "AQ",
+    "iso3": "ATA",
+    "isoN": "010",
+    "name_ru": "Антарктида",
+    "name_cs": "Antarktida",
+    "name_zh": "南极洲",
+    "name_en": "Antarctica",
+    "name_fr": "Antarctique (l')"
+  },
+  {
+    "regex": "^((?!.*fr).*guyana.*|\\s*GUY\\s*|\\s*GY\\s*|\\s*328\\s*)$",
+    "iso2": "GY",
+    "iso3": "GUY",
+    "isoN": "328",
+    "name_ru": "Гайана",
+    "name_cs": "Guyana",
+    "name_zh": "圭亚那",
+    "name_en": "Guyana",
+    "name_fr": "Guyana (le)"
+  },
+  {
+    "regex": "^((?!.*kins)[^d]*congo[^d]*|.*brazz.*|.*r[e\\xe9]publique\\s+du\\s+congo(\\W.*)?|.*congo\\W+r[e\\xe9]publique\\s+du(\\W.*)?|\\s*COG\\s*|\\s*CG\\s*|\\s*178\\s*)$",
+    "iso2": "CG",
+    "iso3": "COG",
+    "isoN": "178",
+    "name_ru": "Республика Конго",
+    "name_cs": "Konžská republika",
+    "name_zh": "刚果共和国",
+    "name_en": "Congo (the)",
+    "name_fr": "Congo (le)"
+  },
+  {
+    "regex": "^((?!.*nizozem).*s.+mart[^dq]*|\\s*MAF\\s*|\\s*MF\\s*|\\s*663\\s*)$",
+    "iso2": "MF",
+    "iso3": "MAF",
+    "isoN": "663",
+    "name_ru": "Сен-Мартен",
+    "name_cs": "Svatý Martin (francouzská část)",
+    "name_zh": "法属圣马丁",
+    "name_en": "Saint Martin (French part)",
+    "name_fr": "Saint-Martin (partie française)"
+  },
+  {
+    "regex": "^(([^mn]*\\W)?[ck]or[e\\xe9][^mn]*|.*(south|du\\s+sud).*[ck]or[e\\xe9].*|.*[ck]or[e\\xe9].*\\W(south|sud)(\\W.*)?|\\s*[.kor]{3,}\\s*|\\s*KOR\\s*|\\s*KR\\s*|\\s*410\\s*)$",
+    "iso2": "KR",
+    "iso3": "KOR",
+    "isoN": "410",
+    "name_ru": "Республика Корея (Южная Корея)",
+    "name_cs": "Korejská republika (Jižní Korea)",
+    "name_zh": "大韩民国（韩国）",
+    "name_en": "Korea (the Republic of)",
+    "name_fr": "Corée (la République de)"
+  },
+  {
+    "regex": "^(.*(south|sud)\\W+so?udan.*|.*so?udan\\W+(du\\W+)?sud.*|(.*\\W)?s\\.\\W*so?udan.*|\\s*SSD\\s*|\\s*SS\\s*|\\s*728\\s*)$",
+    "iso2": "SS",
+    "iso3": "SSD",
+    "isoN": "728",
+    "name_ru": "Южный Судан",
+    "name_cs": "Jižní Súdán",
+    "name_zh": "南苏丹",
+    "name_en": "South Sudan",
+    "name_fr": "Soudan du Sud (le)"
+  },
+  {
+    "regex": "^(.*(swi[st]|suiss).*|.*helv.*|\\s*CHE\\s*|\\s*CH\\s*|\\s*756\\s*)$",
+    "iso2": "CH",
+    "iso3": "CHE",
+    "isoN": "756",
+    "name_ru": "Швейцария",
+    "name_cs": "Švýcarsko",
+    "name_zh": "瑞士",
+    "name_en": "Switzerland",
+    "name_fr": "Suisse (la)"
+  },
+  {
+    "regex": "^(.*[.deopr]{2,}.+lao.*|.*lao.+[.deopr]{2,}.*|\\s*laos?\\s*|(.*\\W)?laos(\\W.*)?|\\s*LAO\\s*|\\s*LA\\s*|\\s*418\\s*)$",
     "iso2": "LA",
     "iso3": "LAO",
     "isoN": "418",
@@ -11,15 +363,15 @@
     "name_fr": "Lao (la République démocratique populaire)"
   },
   {
-    "regex": "^(.*[ckq][ou]m.*|\\s*COM\\s*|\\s*KM\\s*|\\s*174\\s*)$",
-    "iso2": "KM",
-    "iso3": "COM",
-    "isoN": "174",
-    "name_ru": "Коморы",
-    "name_cs": "Komory",
-    "name_zh": "科摩罗",
-    "name_en": "Comoros (the)",
-    "name_fr": "Comores (les)"
+    "regex": "^(.*[i\\xee]s?le\\W+(of|de)\\W+man(\\W.*)?|(.*\\W)?man\\W+[i\\xee]s?le.*|\\s*IMN\\s*|\\s*IM\\s*|\\s*833\\s*)$",
+    "iso2": "IM",
+    "iso3": "IMN",
+    "isoN": "833",
+    "name_ru": "Остров Мэн",
+    "name_cs": "Ostrov Man",
+    "name_zh": "马恩岛",
+    "name_en": "Isle of Man",
+    "name_fr": "Île de Man"
   },
   {
     "regex": "^(.*[kq]az.*|\\s*KAZ\\s*|\\s*KZ\\s*|\\s*398\\s*)$",
@@ -33,17 +385,6 @@
     "name_fr": "Kazakhstan (le)"
   },
   {
-    "regex": "^(.*[mn].+[ck]or.*|.*[ck]or.+[mn].*|\\s*[dr].?p.?[dr].?.+\\s*|.*cho.*|\\s*PRK\\s*|\\s*KP\\s*|\\s*408\\s*)$",
-    "iso2": "KP",
-    "iso3": "PRK",
-    "isoN": "408",
-    "name_ru": "Корейская Народно-Демократическая Республика (Северная Корея)",
-    "name_cs": "Korejská lidově demokratická republika (Severní Korea)",
-    "name_zh": "朝鲜民主主义人民共和国（朝鲜）",
-    "name_en": "Korea (the Democratic People's Republic of)",
-    "name_fr": "Corée (la République populaire démocratique de)"
-  },
-  {
     "regex": "^(.*[ow].+sah.*|.*sah.+[ow].*|\\s*ESH\\s*|\\s*EH\\s*|\\s*732\\s*)$",
     "iso2": "EH",
     "iso3": "ESH",
@@ -55,10 +396,10 @@
     "name_fr": "Sahara occidental (le)*"
   },
   {
-    "regex": "^(.*a.+s.moa*|.*s.moa.+a.*|\\s*ASM\\s*|\\s*AS\\s*|\\s*16\\s*)$",
+    "regex": "^(.*a.+s.moa*|.*s.moa.+a.*|\\s*ASM\\s*|\\s*AS\\s*|\\s*016\\s*)$",
     "iso2": "AS",
     "iso3": "ASM",
-    "isoN": "16",
+    "isoN": "016",
     "name_ru": "Американское Самоа",
     "name_cs": "Americká Samoa",
     "name_zh": "美属萨摩亚",
@@ -66,10 +407,10 @@
     "name_fr": "Samoa américaines (les)"
   },
   {
-    "regex": "^(.*afgh.*|\\s*AFG\\s*|\\s*AF\\s*|\\s*4\\s*)$",
+    "regex": "^(.*afgh.*|\\s*AFG\\s*|\\s*AF\\s*|\\s*004\\s*)$",
     "iso2": "AF",
     "iso3": "AFG",
-    "isoN": "4",
+    "isoN": "004",
     "name_ru": "Афганистан",
     "name_cs": "Afghánistán",
     "name_zh": "阿富汗",
@@ -77,10 +418,10 @@
     "name_fr": "Afghanistan (l')"
   },
   {
-    "regex": "^(.*alban.*|.*shq.*|\\s*ALB\\s*|\\s*AL\\s*|\\s*8\\s*)$",
+    "regex": "^(.*alban.*|\\s*ALB\\s*|\\s*AL\\s*|\\s*008\\s*)$",
     "iso2": "AL",
     "iso3": "ALB",
-    "isoN": "8",
+    "isoN": "008",
     "name_ru": "Албания",
     "name_cs": "Albánie",
     "name_zh": "阿尔巴尼亚",
@@ -88,10 +429,10 @@
     "name_fr": "Albanie (l')"
   },
   {
-    "regex": "^(.*alg.*|.*jaz.*|\\s*DZA\\s*|\\s*DZ\\s*|\\s*12\\s*)$",
+    "regex": "^(.*alg.*|\\s*DZA\\s*|\\s*DZ\\s*|\\s*012\\s*)$",
     "iso2": "DZ",
     "iso3": "DZA",
-    "isoN": "12",
+    "isoN": "012",
     "name_ru": "Алжир",
     "name_cs": "Alžírsko",
     "name_zh": "阿尔及利亚",
@@ -99,10 +440,10 @@
     "name_fr": "Algérie (l')"
   },
   {
-    "regex": "^(.*ando.*|\\s*AND\\s*|\\s*AD\\s*|\\s*20\\s*)$",
+    "regex": "^(.*ando.*|\\s*AND\\s*|\\s*ADO\\s*|\\s*AD\\s*|\\s*020\\s*)$",
     "iso2": "AD",
     "iso3": "AND",
-    "isoN": "20",
+    "isoN": "020",
     "name_ru": "Андорра",
     "name_cs": "Andorra",
     "name_zh": "安道尔",
@@ -110,10 +451,10 @@
     "name_fr": "Andorre (l')"
   },
   {
-    "regex": "^(.*ango.*|\\s*AGO\\s*|\\s*AO\\s*|\\s*24\\s*)$",
+    "regex": "^(.*ango.*|\\s*AGO\\s*|\\s*AO\\s*|\\s*024\\s*)$",
     "iso2": "AO",
     "iso3": "AGO",
-    "isoN": "24",
+    "isoN": "024",
     "name_ru": "Ангола",
     "name_cs": "Angola",
     "name_zh": "安哥拉",
@@ -132,21 +473,10 @@
     "name_fr": "Anguilla"
   },
   {
-    "regex": "^(.*anta.*|\\s*ATA\\s*|\\s*AQ\\s*|\\s*10\\s*)$",
-    "iso2": "AQ",
-    "iso3": "ATA",
-    "isoN": "10",
-    "name_ru": "Антарктида",
-    "name_cs": "Antarktida",
-    "name_zh": "南极洲",
-    "name_en": "Antarctica",
-    "name_fr": "Antarctique (l')"
-  },
-  {
-    "regex": "^(.*anti.*|\\s*ATG\\s*|\\s*AG\\s*|\\s*28\\s*)$",
+    "regex": "^(.*antig.*|\\s*ATG\\s*|\\s*AG\\s*|\\s*028\\s*)$",
     "iso2": "AG",
     "iso3": "ATG",
-    "isoN": "28",
+    "isoN": "028",
     "name_ru": "Антигуа и Барбуда",
     "name_cs": "Antigua a Barbuda",
     "name_zh": "安提瓜和巴布达",
@@ -154,21 +484,10 @@
     "name_fr": "Antigua-et-Barbuda"
   },
   {
-    "regex": "^(.*arg.*|\\s*ARG\\s*|\\s*AR\\s*|\\s*32\\s*)$",
-    "iso2": "AR",
-    "iso3": "ARG",
-    "isoN": "32",
-    "name_ru": "Аргентина",
-    "name_cs": "Argentina",
-    "name_zh": "阿根廷",
-    "name_en": "Argentina",
-    "name_fr": "Argentine (l')"
-  },
-  {
-    "regex": "^(.*arm.*|.*hay.*|\\s*ARM\\s*|\\s*AM\\s*|\\s*51\\s*)$",
+    "regex": "^(.*arm.n.*|\\s*ARM\\s*|\\s*AM\\s*|\\s*051\\s*)$",
     "iso2": "AM",
     "iso3": "ARM",
-    "isoN": "51",
+    "isoN": "051",
     "name_ru": "Армения",
     "name_cs": "Arménie",
     "name_zh": "亚美尼亚",
@@ -187,21 +506,10 @@
     "name_fr": "Aruba"
   },
   {
-    "regex": "^(.*au.+li.*|\\s*AUS\\s*|\\s*AU\\s*|\\s*36\\s*)$",
-    "iso2": "AU",
-    "iso3": "AUS",
-    "isoN": "36",
-    "name_ru": "Австралия",
-    "name_cs": "Austrálie",
-    "name_zh": "澳大利亚",
-    "name_en": "Australia",
-    "name_fr": "Australie (l')"
-  },
-  {
-    "regex": "^(.*au.?tri.*|.*sterr.*|\\s*AUT\\s*|\\s*AT\\s*|\\s*40\\s*)$",
+    "regex": "^(.*au.?tri.*|\\s*AUT\\s*|\\s*AT\\s*|\\s*040\\s*)$",
     "iso2": "AT",
     "iso3": "AUT",
-    "isoN": "40",
+    "isoN": "040",
     "name_ru": "Австрия",
     "name_cs": "Rakousko",
     "name_zh": "奥地利",
@@ -209,10 +517,10 @@
     "name_fr": "Autriche (l')"
   },
   {
-    "regex": "^(.*aze.*|\\s*AZE\\s*|\\s*AZ\\s*|\\s*31\\s*)$",
+    "regex": "^(.*aze.*|\\s*AZE\\s*|\\s*AZ\\s*|\\s*031\\s*)$",
     "iso2": "AZ",
     "iso3": "AZE",
-    "isoN": "31",
+    "isoN": "031",
     "name_ru": "Азербайджан",
     "name_cs": "Ázerbájdžán",
     "name_zh": "阿塞拜疆",
@@ -220,10 +528,10 @@
     "name_fr": "Azerbaïdjan (l')"
   },
   {
-    "regex": "^(.*b.+ivi.*|\\s*BOL\\s*|\\s*BO\\s*|\\s*68\\s*)$",
+    "regex": "^(.*b.+ivi.*|\\s*BOL\\s*|\\s*BO\\s*|\\s*068\\s*)$",
     "iso2": "BO",
     "iso3": "BOL",
-    "isoN": "68",
+    "isoN": "068",
     "name_ru": "Многонациональное Государство Боливия",
     "name_cs": "Mnohonárodnostní stát Bolívie",
     "name_zh": "多民族玻利维亚国",
@@ -231,7 +539,7 @@
     "name_fr": "Bolivie (État plurinational de)"
   },
   {
-    "regex": "^(.*b.la.*|.*w.+ru.*|\\s*BLR\\s*|\\s*BY\\s*|\\s*112\\s*)$",
+    "regex": "^(.*b.la.*|.*w.+ru.*|.*b[iy]?[e\\xe9]l[oa]?r[uo]s.*|\\s*BLR\\s*|\\s*BY\\s*|\\s*112\\s*)$",
     "iso2": "BY",
     "iso3": "BLR",
     "isoN": "112",
@@ -264,10 +572,10 @@
     "name_fr": "Bénin (le)"
   },
   {
-    "regex": "^(.*baha.*|\\s*BHS\\s*|\\s*BS\\s*|\\s*44\\s*)$",
+    "regex": "^(.*baha.*|\\s*BHS\\s*|\\s*BS\\s*|\\s*044\\s*)$",
     "iso2": "BS",
     "iso3": "BHS",
-    "isoN": "44",
+    "isoN": "044",
     "name_ru": "Багамские Острова",
     "name_cs": "Bahamy",
     "name_zh": "巴哈马",
@@ -275,10 +583,10 @@
     "name_fr": "Bahamas (les)"
   },
   {
-    "regex": "^(.*bahr.*|\\s*BHR\\s*|\\s*BH\\s*|\\s*48\\s*)$",
+    "regex": "^(.*bahr.*|\\s*BHR\\s*|\\s*BH\\s*|\\s*048\\s*)$",
     "iso2": "BH",
     "iso3": "BHR",
-    "isoN": "48",
+    "isoN": "048",
     "name_ru": "Бахрейн",
     "name_cs": "Bahrajn",
     "name_zh": "巴林",
@@ -286,10 +594,10 @@
     "name_fr": "Bahreïn"
   },
   {
-    "regex": "^(.*bang.*|\\s*BGD\\s*|\\s*BD\\s*|\\s*50\\s*)$",
+    "regex": "^(.*bang.*|\\s*BGD\\s*|\\s*BD\\s*|\\s*050\\s*)$",
     "iso2": "BD",
     "iso3": "BGD",
-    "isoN": "50",
+    "isoN": "050",
     "name_ru": "Бангладеш",
     "name_cs": "Bangladéš",
     "name_zh": "孟加拉国",
@@ -297,10 +605,10 @@
     "name_fr": "Bangladesh (le)"
   },
   {
-    "regex": "^(.*barba.*|\\s*BRB\\s*|\\s*BB\\s*|\\s*52\\s*)$",
+    "regex": "^(.*barba.*|\\s*BRB\\s*|\\s*BB\\s*|\\s*052\\s*)$",
     "iso2": "BB",
     "iso3": "BRB",
-    "isoN": "52",
+    "isoN": "052",
     "name_ru": "Барбадос",
     "name_cs": "Barbados",
     "name_zh": "巴巴多斯",
@@ -308,10 +616,10 @@
     "name_fr": "Barbade (la)"
   },
   {
-    "regex": "^(.*belg.*|\\s*BEL\\s*|\\s*BE\\s*|\\s*56\\s*)$",
+    "regex": "^(.*belg.*|\\s*BEL\\s*|\\s*BE\\s*|\\s*056\\s*)$",
     "iso2": "BE",
     "iso3": "BEL",
-    "isoN": "56",
+    "isoN": "056",
     "name_ru": "Бельгия",
     "name_cs": "Belgie",
     "name_zh": "比利时",
@@ -319,10 +627,10 @@
     "name_fr": "Belgique (la)"
   },
   {
-    "regex": "^(.*beli.*|\\s*BLZ\\s*|\\s*BZ\\s*|\\s*84\\s*)$",
+    "regex": "^(.*beli.*|\\s*BLZ\\s*|\\s*BZ\\s*|\\s*084\\s*)$",
     "iso2": "BZ",
     "iso3": "BLZ",
-    "isoN": "84",
+    "isoN": "084",
     "name_ru": "Белиз",
     "name_cs": "Belize",
     "name_zh": "伯利兹",
@@ -330,10 +638,10 @@
     "name_fr": "Belize (le)"
   },
   {
-    "regex": "^(.*berm.*|\\s*BMU\\s*|\\s*BM\\s*|\\s*60\\s*)$",
+    "regex": "^(.*berm.*|\\s*BMU\\s*|\\s*BM\\s*|\\s*060\\s*)$",
     "iso2": "BM",
     "iso3": "BMU",
-    "isoN": "60",
+    "isoN": "060",
     "name_ru": "Бермуды",
     "name_cs": "Bermudy",
     "name_zh": "百慕大",
@@ -341,10 +649,10 @@
     "name_fr": "Bermudes (les)"
   },
   {
-    "regex": "^(.*bho?u.*|.*dru.*|\\s*BTN\\s*|\\s*BT\\s*|\\s*64\\s*)$",
+    "regex": "^(.*bho?u.*|\\s*BTN\\s*|\\s*BT\\s*|\\s*064\\s*)$",
     "iso2": "BT",
     "iso3": "BTN",
-    "isoN": "64",
+    "isoN": "064",
     "name_ru": "Бутан",
     "name_cs": "Bhútán",
     "name_zh": "不丹",
@@ -352,7 +660,7 @@
     "name_fr": "Bhoutan (le)"
   },
   {
-    "regex": "^(.*bona.*|\\s*BES\\s*|\\s*BQ\\s*|\\s*535\\s*)$",
+    "regex": "^(.*bona.*|.*carib.+neth.*|.*neth.+carib.*|.*pays.bas.+carib.*|.*carib.+pays.bas.*|\\s*BES\\s*|\\s*BQ\\s*|\\s*535\\s*)$",
     "iso2": "BQ",
     "iso3": "BES",
     "isoN": "535",
@@ -363,10 +671,10 @@
     "name_fr": "Bonaire, Saint-Eustache et Saba"
   },
   {
-    "regex": "^(.*bos.*|\\s*BIH\\s*|\\s*BA\\s*|\\s*70\\s*)$",
+    "regex": "^(.*bos.*|\\s*BIH\\s*|\\s*BA\\s*|\\s*070\\s*)$",
     "iso2": "BA",
     "iso3": "BIH",
-    "isoN": "70",
+    "isoN": "070",
     "name_ru": "Босния и Герцеговина",
     "name_cs": "Bosna a Hercegovina",
     "name_zh": "波斯尼亚和黑塞哥维那",
@@ -374,10 +682,10 @@
     "name_fr": "Bosnie-Herzégovine (la)"
   },
   {
-    "regex": "^(.*bot.*|\\s*BWA\\s*|\\s*BW\\s*|\\s*72\\s*)$",
+    "regex": "^(.*bot.*|\\s*BWA\\s*|\\s*BW\\s*|\\s*072\\s*)$",
     "iso2": "BW",
     "iso3": "BWA",
-    "isoN": "72",
+    "isoN": "072",
     "name_ru": "Ботсвана",
     "name_cs": "Botswana",
     "name_zh": "博茨瓦纳",
@@ -385,10 +693,10 @@
     "name_fr": "Botswana (le)"
   },
   {
-    "regex": "^(.*bouv.*|\\s*BVT\\s*|\\s*BV\\s*|\\s*74\\s*)$",
+    "regex": "^(.*bouv.*|\\s*BVT\\s*|\\s*BV\\s*|\\s*074\\s*)$",
     "iso2": "BV",
     "iso3": "BVT",
-    "isoN": "74",
+    "isoN": "074",
     "name_ru": "Остров Буве",
     "name_cs": "Bouvetův ostrov",
     "name_zh": "布韦岛",
@@ -396,10 +704,10 @@
     "name_fr": "Bouvet (l'Île)"
   },
   {
-    "regex": "^(.*br.+il.*|\\s*BRA\\s*|\\s*BR\\s*|\\s*76\\s*)$",
+    "regex": "^(.*br(azil|[e\\xe9]sil).*|\\s*BRA\\s*|\\s*BR\\s*|\\s*076\\s*)$",
     "iso2": "BR",
     "iso3": "BRA",
-    "isoN": "76",
+    "isoN": "076",
     "name_ru": "Бразилия",
     "name_cs": "Brazílie",
     "name_zh": "巴西",
@@ -407,10 +715,21 @@
     "name_fr": "Brésil (le)"
   },
   {
-    "regex": "^(.*bru.*|\\s*BRN\\s*|\\s*BN\\s*|\\s*96\\s*)$",
+    "regex": "^(.*brit\\w*\\W+virgin.*|.*virgin\\W+islands\\W*\\(?(brit|u\\.?\\s?k\\.?(\\W|$)).*|.*vierges\\W+britanniques.*|.*britanniques\\W+vierges.*|\\s*VGB\\s*|\\s*VG\\s*|\\s*092\\s*)$",
+    "iso2": "VG",
+    "iso3": "VGB",
+    "isoN": "092",
+    "name_ru": "Британские Виргинские Острова",
+    "name_cs": "Britské Panenské ostrovy",
+    "name_zh": "英属维尔京群岛",
+    "name_en": "Virgin Islands (British)",
+    "name_fr": "Vierges britanniques (les Îles)"
+  },
+  {
+    "regex": "^(.*bru.*|\\s*BRN\\s*|\\s*BN\\s*|\\s*096\\s*)$",
     "iso2": "BN",
     "iso3": "BRN",
-    "isoN": "96",
+    "isoN": "096",
     "name_ru": "Государство Бруней-Даруссалам",
     "name_cs": "Stát Brunej Darussalam",
     "name_zh": "文莱达鲁萨兰国",
@@ -440,17 +759,6 @@
     "name_fr": "Burundi (le)"
   },
   {
-    "regex": "^(.*ca.m.*|\\s*CYM\\s*|\\s*KY\\s*|\\s*136\\s*)$",
-    "iso2": "KY",
-    "iso3": "CYM",
-    "isoN": "136",
-    "name_ru": "Острова Кайман (Каймановы Острова)",
-    "name_cs": "Kajmanské ostrovy",
-    "name_zh": "开曼群岛",
-    "name_en": "Cayman Islands (the)",
-    "name_fr": "Caïmans (les Îles)"
-  },
-  {
     "regex": "^(.*ca[bp].*|\\s*CPV\\s*|\\s*CV\\s*|\\s*132\\s*)$",
     "iso2": "CV",
     "iso3": "CPV",
@@ -462,7 +770,18 @@
     "name_fr": "Cabo Verde"
   },
   {
-    "regex": "^(.*camb.*|.*kam.*|\\s*KHM\\s*|\\s*KH\\s*|\\s*116\\s*)$",
+    "regex": "^(.*ca[yi\\xef]m[ae]n.*|\\s*CYM\\s*|\\s*KY\\s*|\\s*136\\s*)$",
+    "iso2": "KY",
+    "iso3": "CYM",
+    "isoN": "136",
+    "name_ru": "Острова Кайман (Каймановы Острова)",
+    "name_cs": "Kajmanské ostrovy",
+    "name_zh": "开曼群岛",
+    "name_en": "Cayman Islands (the)",
+    "name_fr": "Caïmans (les Îles)"
+  },
+  {
+    "regex": "^(.*camb.*|.*kamp.*|\\s*KHM\\s*|\\s*KH\\s*|\\s*116\\s*)$",
     "iso2": "KH",
     "iso3": "KHM",
     "isoN": "116",
@@ -484,7 +803,7 @@
     "name_fr": "Cameroun (le)"
   },
   {
-    "regex": "^(.*cana.*|\\s*CAN\\s*|\\s*CA\\s*|\\s*124\\s*)$",
+    "regex": "^(.*canad.*|\\s*CAN\\s*|\\s*CA\\s*|\\s*124\\s*)$",
     "iso2": "CA",
     "iso3": "CAN",
     "isoN": "124",
@@ -495,11 +814,11 @@
     "name_fr": "Canada (le)"
   },
   {
-    "regex": "^(.*ce.+af.*|.*af.+ce.*|\\s*[.acr]{3,}\\s*|\\s*CAF\\s*|\\s*CF\\s*|\\s*140\\s*)$",
+    "regex": "^(.*cent.*african.*|.*centrafri.*|\\s*c\\.?\\s?a\\.?\\s?r\\.?\\s*|\\s*CAF\\s*|\\s*CF\\s*|\\s*140\\s*)$",
     "iso2": "CF",
     "iso3": "CAF",
     "isoN": "140",
-    "name_ru": "Центральноафриканская Республика",
+    "name_ru": "Центрально-Африканская Республика",
     "name_cs": "Středoafrická republika",
     "name_zh": "中非共和国",
     "name_en": "Central African Republic (the)",
@@ -528,7 +847,7 @@
     "name_fr": "Chili (le)"
   },
   {
-    "regex": "^(.*chr.*|\\s*CXR\\s*|\\s*CX\\s*|\\s*162\\s*)$",
+    "regex": "^(.*christm.*|\\s*CXR\\s*|\\s*CX\\s*|\\s*162\\s*)$",
     "iso2": "CX",
     "iso3": "CXR",
     "isoN": "162",
@@ -539,7 +858,7 @@
     "name_fr": "Christmas (l'Île)"
   },
   {
-    "regex": "^(.*coc.*|\\s*CCK\\s*|\\s*CC\\s*|\\s*166\\s*)$",
+    "regex": "^(.*coc.*|.*keeling.*|\\s*CCK\\s*|\\s*CC\\s*|\\s*166\\s*)$",
     "iso2": "CC",
     "iso3": "CCK",
     "isoN": "166",
@@ -547,7 +866,7 @@
     "name_cs": "Kokosové (Keelingovy) ostrovy",
     "name_zh": "科科斯（基林）群岛",
     "name_en": "Cocos (Keeling) Islands (the)",
-    "name_fr": "Cocos (les Îles)/ Keeling (les Îles)"
+    "name_fr": "Cocos (les Îles)/ Keeling (les Îles)"
   },
   {
     "regex": "^(.*col.*|\\s*COL\\s*|\\s*CO\\s*|\\s*170\\s*)$",
@@ -561,18 +880,18 @@
     "name_fr": "Colombie (la)"
   },
   {
-    "regex": "^(.*coo.*|\\s*COK\\s*|\\s*CK\\s*|\\s*184\\s*)$",
-    "iso2": "CK",
-    "iso3": "COK",
-    "isoN": "184",
-    "name_ru": "Острова Кука",
-    "name_cs": "Cookovy ostrovy",
-    "name_zh": "库克群岛",
-    "name_en": "Cook Islands (the)",
-    "name_fr": "Cook (les Îles)"
+    "regex": "^(.*comor.*|\\s*COM\\s*|\\s*KM\\s*|\\s*174\\s*)$",
+    "iso2": "KM",
+    "iso3": "COM",
+    "isoN": "174",
+    "name_ru": "Коморы",
+    "name_cs": "Komory",
+    "name_zh": "科摩罗",
+    "name_en": "Comoros (the)",
+    "name_fr": "Comores (les)"
   },
   {
-    "regex": "^(.*cost.*|\\s*CRI\\s*|\\s*CR\\s*|\\s*188\\s*)$",
+    "regex": "^(.*cost.?\\W*ric.*|\\s*CRI\\s*|\\s*CR\\s*|\\s*188\\s*)$",
     "iso2": "CR",
     "iso3": "CRI",
     "isoN": "188",
@@ -583,7 +902,7 @@
     "name_fr": "Costa Rica (le)"
   },
   {
-    "regex": "^(.*croa.*|.*hrv.*|\\s*HRV\\s*|\\s*HR\\s*|\\s*191\\s*)$",
+    "regex": "^(.*croa.*|\\s*HRV\\s*|\\s*HR\\s*|\\s*191\\s*)$",
     "iso2": "HR",
     "iso3": "HRV",
     "isoN": "191",
@@ -605,7 +924,7 @@
     "name_fr": "Cuba"
   },
   {
-    "regex": "^(.*cur.*|\\s*CUW\\s*|\\s*CW\\s*|\\s*531\\s*)$",
+    "regex": "^(.*cura[c\\xe7]a?o.*|\\s*CUW\\s*|\\s*CW\\s*|\\s*531\\s*)$",
     "iso2": "CW",
     "iso3": "CUW",
     "isoN": "531",
@@ -616,7 +935,7 @@
     "name_fr": "Curaçao"
   },
   {
-    "regex": "^(.*cze.*|.*tch.q.*|\\s*CZE\\s*|\\s*CZ\\s*|\\s*203\\s*)$",
+    "regex": "^(.*czech(?!oslov).*|.*tch.q.*|\\s*CZE\\s*|\\s*CZ\\s*|\\s*203\\s*)$",
     "iso2": "CZ",
     "iso3": "CZE",
     "isoN": "203",
@@ -625,28 +944,6 @@
     "name_zh": "捷克",
     "name_en": "Czechia",
     "name_fr": "Tchéquie (la)"
-  },
-  {
-    "regex": "^(.*d.+con.*|.*con.+d.*|\\s*[.cdr]{3,}\\s*|.*kins.*|.*zai.*|\\s*COD\\s*|\\s*CD\\s*|\\s*180\\s*)$",
-    "iso2": "CD",
-    "iso3": "COD",
-    "isoN": "180",
-    "name_ru": "Демократическая Республика Конго",
-    "name_cs": "Konžská demokratická republika",
-    "name_zh": "刚果民主共和国",
-    "name_en": "Congo (the Democratic Republic of the)",
-    "name_fr": "Congo (la République démocratique du)"
-  },
-  {
-    "regex": "^(.*d?[jy].b.*|\\s*DJI\\s*|\\s*DJ\\s*|\\s*262\\s*)$",
-    "iso2": "DJ",
-    "iso3": "DJI",
-    "isoN": "262",
-    "name_ru": "Джибути",
-    "name_cs": "Džibutsko",
-    "name_zh": "吉布地",
-    "name_en": "Djibouti",
-    "name_fr": "Djibouti"
   },
   {
     "regex": "^(.*d[ae]ne?m.*|\\s*DNK\\s*|\\s*DK\\s*|\\s*208\\s*)$",
@@ -660,15 +957,26 @@
     "name_fr": "Danemark (le)"
   },
   {
+    "regex": "^(.*d[e\\xe9]m.*congo.*|.*congo.+d[e\\xe9]m.*|\\s*(d\\.?\\s?r|r\\.?\\s?d)\\.?\\s?c\\.?\\s*|.*kins.*|.*za[i\\xef]r.*|(.*\\W)?(d\\.?\\s?r|r\\.?\\s?d)\\.?\\W+(of\\W+(the\\W+)?)?congo.*|.*congo\\W+(d\\.?\\s?r|r\\.?\\s?d)\\.?(\\W.*)?|\\s*COD\\s*|\\s*CD\\s*|\\s*180\\s*)$",
+    "iso2": "CD",
+    "iso3": "COD",
+    "isoN": "180",
+    "name_ru": "Демократическая Республика Конго",
+    "name_cs": "Konžská demokratická republika",
+    "name_zh": "刚果民主共和国",
+    "name_en": "Congo (the Democratic Republic of the)",
+    "name_fr": "Congo (la République démocratique du)"
+  },
+  {
     "regex": "^(.*domi.+r.p.*|.*r.p.+domi.*|\\s*DOM\\s*|\\s*DO\\s*|\\s*214\\s*)$",
     "iso2": "DO",
     "iso3": "DOM",
     "isoN": "214",
     "name_ru": "Доминиканская Республика",
     "name_cs": "Dominikánská republika",
-    "name_zh": "多明尼加共和国",
+    "name_zh": "多米尼加共和国",
     "name_en": "Dominican Republic (the)",
-    "name_fr": "dominicaine (la République)"
+    "name_fr": "dominicaine (la République)"
   },
   {
     "regex": "^(.*e?spa.*|\\s*ESP\\s*|\\s*ES\\s*|\\s*724\\s*)$",
@@ -688,12 +996,12 @@
     "isoN": "748",
     "name_ru": "Эсватини (Свазиленд)",
     "name_cs": "Eswatini (Svazijsko)",
-    "name_zh": "史瓦帝尼（斯威士兰）",
+    "name_zh": "埃斯瓦蒂尼（斯威士兰）",
     "name_en": "Eswatini",
     "name_fr": "Eswatini (l')"
   },
   {
-    "regex": "^(.*ecu.*|.*q.+te.*|\\s*ECU\\s*|\\s*EC\\s*|\\s*218\\s*)$",
+    "regex": "^(.*ecuad.*|.*[e\\xe9]quateur.*|\\s*ECU\\s*|\\s*EC\\s*|\\s*218\\s*)$",
     "iso2": "EC",
     "iso3": "ECU",
     "isoN": "218",
@@ -715,7 +1023,7 @@
     "name_fr": "El Salvador"
   },
   {
-    "regex": "^(.*esto.*|.*ees.*|\\s*EST\\s*|\\s*EE\\s*|\\s*233\\s*)$",
+    "regex": "^(.*esto.*|\\s*EST\\s*|\\s*EE\\s*|\\s*233\\s*)$",
     "iso2": "EE",
     "iso3": "EST",
     "isoN": "233",
@@ -726,40 +1034,7 @@
     "name_fr": "Estonie (l')"
   },
   {
-    "regex": "^(.*f.+gu.*|.*gu.+f.*|\\s*GUF\\s*|\\s*GF\\s*|\\s*254\\s*)$",
-    "iso2": "GF",
-    "iso3": "GUF",
-    "isoN": "254",
-    "name_ru": "Французская Гвиана",
-    "name_cs": "Francouzská Guyana",
-    "name_zh": "法属圭亚那",
-    "name_en": "French Guiana",
-    "name_fr": "Guyane française (la )"
-  },
-  {
-    "regex": "^(.*f.+pol.*|.*pol.+f.*|\\s*PYF\\s*|\\s*PF\\s*|\\s*258\\s*)$",
-    "iso2": "PF",
-    "iso3": "PYF",
-    "isoN": "258",
-    "name_ru": "Французская Полинезия",
-    "name_cs": "Francouzská Polynésie",
-    "name_zh": "法属波利尼西亚",
-    "name_en": "French Polynesia",
-    "name_fr": "Polynésie française (la)"
-  },
-  {
-    "regex": "^(.*f.r.*|\\s*FRO\\s*|\\s*FO\\s*|\\s*234\\s*)$",
-    "iso2": "FO",
-    "iso3": "FRO",
-    "isoN": "234",
-    "name_ru": "Фарерские острова",
-    "name_cs": "Faerské ostrovy",
-    "name_zh": "法罗群岛",
-    "name_en": "Faroe Islands (the)",
-    "name_fr": "Féroé (les Îles)"
-  },
-  {
-    "regex": "^(.*fal.*|.*mal[ov].*|\\s*FLK\\s*|\\s*FK\\s*|\\s*238\\s*)$",
+    "regex": "^(.*falk.*|.*mal[ov].*|\\s*FLK\\s*|\\s*FK\\s*|\\s*238\\s*)$",
     "iso2": "FK",
     "iso3": "FLK",
     "isoN": "238",
@@ -781,7 +1056,7 @@
     "name_fr": "Fidji (les)"
   },
   {
-    "regex": "^(.*fin.*|.*suo.*|\\s*FIN\\s*|\\s*FI\\s*|\\s*246\\s*)$",
+    "regex": "^(.*fin.*|\\s*FIN\\s*|\\s*FI\\s*|\\s*246\\s*)$",
     "iso2": "FI",
     "iso3": "FIN",
     "isoN": "246",
@@ -792,7 +1067,7 @@
     "name_fr": "Finlande (la)"
   },
   {
-    "regex": "^(.*fr.+te.*|.*te.+fr.*|\\s*ATF\\s*|\\s*TF\\s*|\\s*260\\s*)$",
+    "regex": "^(.*fr.*south.*(terr|land).*|.*terres\\s+australes.*|\\s*taaf\\s*|\\s*ATF\\s*|\\s*TF\\s*|\\s*260\\s*)$",
     "iso2": "TF",
     "iso3": "ATF",
     "isoN": "260",
@@ -803,7 +1078,29 @@
     "name_fr": "Terres australes françaises (les)"
   },
   {
-    "regex": "^(.*france.*|\\s*FRA\\s*|\\s*FR\\s*|\\s*250\\s*)$",
+    "regex": "^(.*fr.+gu.*|.*gu.+fr.*|(.*\\W)?guyane(\\W.*)?|\\s*GUF\\s*|\\s*GF\\s*|\\s*254\\s*)$",
+    "iso2": "GF",
+    "iso3": "GUF",
+    "isoN": "254",
+    "name_ru": "Французская Гвиана",
+    "name_cs": "Francouzská Guyana",
+    "name_zh": "法属圭亚那",
+    "name_en": "French Guiana",
+    "name_fr": "Guyane française (la)"
+  },
+  {
+    "regex": "^(.*fr.+pol.*|.*pol.+fr.*|\\s*PYF\\s*|\\s*PF\\s*|\\s*258\\s*)$",
+    "iso2": "PF",
+    "iso3": "PYF",
+    "isoN": "258",
+    "name_ru": "Французская Полинезия",
+    "name_cs": "Francouzská Polynésie",
+    "name_zh": "法属波利尼西亚",
+    "name_en": "French Polynesia",
+    "name_fr": "Polynésie française (la)"
+  },
+  {
+    "regex": "^(.*france(?!s).*|\\s*FRA\\s*|\\s*FR\\s*|\\s*250\\s*)$",
     "iso2": "FR",
     "iso3": "FRA",
     "isoN": "250",
@@ -836,7 +1133,7 @@
     "name_fr": "Gambie (la)"
   },
   {
-    "regex": "^(.*germ.*|.*alle.*|.*deu.*|\\s*b[.dr]{2,}\\s*|\\s*DEU\\s*|\\s*DE\\s*|\\s*276\\s*)$",
+    "regex": "^(.*germ.*|(.*\\W)?allem.*|\\s*DEU\\s*|\\s*DE\\s*|\\s*276\\s*)$",
     "iso2": "DE",
     "iso3": "DEU",
     "isoN": "276",
@@ -845,6 +1142,17 @@
     "name_zh": "德国",
     "name_en": "Germany",
     "name_fr": "Allemagne (l')"
+  },
+  {
+    "regex": "^(.*ghana.*|\\s*GHA\\s*|\\s*GH\\s*|\\s*288\\s*)$",
+    "iso2": "GH",
+    "iso3": "GHA",
+    "isoN": "288",
+    "name_ru": "Гана",
+    "name_cs": "Ghana",
+    "name_zh": "加纳",
+    "name_en": "Ghana",
+    "name_fr": "Ghana (le)"
   },
   {
     "regex": "^(.*gib.*|\\s*GIB\\s*|\\s*GI\\s*|\\s*292\\s*)$",
@@ -858,7 +1166,7 @@
     "name_fr": "Gibraltar"
   },
   {
-    "regex": "^(.*gr.e?c.*|[^s]*hell.*|\\s*GRC\\s*|\\s*GR\\s*|\\s*300\\s*)$",
+    "regex": "^(.*gr.e?c.*|[^s]*hell.*|\\s*GRC\\s*|\\s*EL\\s*|\\s*GR\\s*|\\s*300\\s*)$",
     "iso2": "GR",
     "iso3": "GRC",
     "isoN": "300",
@@ -935,7 +1243,7 @@
     "name_fr": "Guinée-Bissau (la)"
   },
   {
-    "regex": "^(.*gyp.*|[^s]*m..r[^ai]*|\\s*EGY\\s*|\\s*EG\\s*|\\s*818\\s*)$",
+    "regex": "^(.*gyp.*|\\s*EGY\\s*|\\s*EG\\s*|\\s*818\\s*)$",
     "iso2": "EG",
     "iso3": "EGY",
     "isoN": "818",
@@ -946,7 +1254,7 @@
     "name_fr": "Égypte (l')"
   },
   {
-    "regex": "^(.*h.+nga?r.*|.*magy.*|\\s*HUN\\s*|\\s*HU\\s*|\\s*348\\s*)$",
+    "regex": "^(.*h.+nga?r.*|\\s*HUN\\s*|\\s*HU\\s*|\\s*348\\s*)$",
     "iso2": "HU",
     "iso3": "HUN",
     "isoN": "348",
@@ -968,7 +1276,7 @@
     "name_fr": "Haïti"
   },
   {
-    "regex": "^(.*hea.*|\\s*HMD\\s*|\\s*HM\\s*|\\s*334\\s*)$",
+    "regex": "^(.*heard.*|\\s*HMD\\s*|\\s*HM\\s*|\\s*334\\s*)$",
     "iso2": "HM",
     "iso3": "HMD",
     "isoN": "334",
@@ -979,18 +1287,7 @@
     "name_fr": "Heard-et-Îles MacDonald (l'Île)"
   },
   {
-    "regex": "^(.*ho.+k.*|\\s*HKG\\s*|\\s*HK\\s*|\\s*344\\s*)$",
-    "iso2": "HK",
-    "iso3": "HKG",
-    "isoN": "344",
-    "name_ru": "Гонконг",
-    "name_cs": "Hongkong",
-    "name_zh": "香港特别行政区",
-    "name_en": "Hong Kong",
-    "name_fr": "Hong Kong"
-  },
-  {
-    "regex": "^(.*holy.*|.*si.ge.*|\\s*VAT\\s*|\\s*VA\\s*|\\s*336\\s*)$",
+    "regex": "^(.*holy.*|.*si.ge.*|.*vatic.*|\\s*VAT\\s*|\\s*VA\\s*|\\s*336\\s*)$",
     "iso2": "VA",
     "iso3": "VAT",
     "isoN": "336",
@@ -1012,7 +1309,18 @@
     "name_fr": "Honduras (le)"
   },
   {
-    "regex": "^(.*icel.*|.*s.+nde.*|.*\\Wsla.*|\\s*ISL\\s*|\\s*IS\\s*|\\s*352\\s*)$",
+    "regex": "^(.*hong.?kong.*|\\s*HKG\\s*|\\s*HK\\s*|\\s*344\\s*)$",
+    "iso2": "HK",
+    "iso3": "HKG",
+    "isoN": "344",
+    "name_ru": "Гонконг",
+    "name_cs": "Hongkong",
+    "name_zh": "香港特别行政区",
+    "name_en": "Hong Kong",
+    "name_fr": "Hong Kong"
+  },
+  {
+    "regex": "^(.*icel.*|.*islande(\\W.*)?|\\s*ISL\\s*|\\s*IS\\s*|\\s*352\\s*)$",
     "iso2": "IS",
     "iso3": "ISL",
     "isoN": "352",
@@ -1023,15 +1331,15 @@
     "name_fr": "Islande (l')"
   },
   {
-    "regex": "^(.*ind.+o.*|\\s*IOT\\s*|\\s*IO\\s*|\\s*86\\s*)$",
+    "regex": "^(.*ind.+oc[e\\xe9]an.*|.*oc[e\\xe9]an.+ind.*|.*chagos.*|\\s*IOT\\s*|\\s*IO\\s*|\\s*086\\s*)$",
     "iso2": "IO",
     "iso3": "IOT",
-    "isoN": "86",
+    "isoN": "086",
     "name_ru": "Британская Территория в Индийском Океане (Чагос)",
     "name_cs": "Britské indickooceánské území (Čagoské ostrovy)",
     "name_zh": "英属印度洋领地（查戈斯群岛）",
     "name_en": "British Indian Ocean Territory (the)",
-    "name_fr": "Indien (le Territoire britannique de l'océan)"
+    "name_fr": "Indien (le Territoire britannique de l'océan)"
   },
   {
     "regex": "^(.*indo.*|\\s*IDN\\s*|\\s*ID\\s*|\\s*360\\s*)$",
@@ -1045,7 +1353,7 @@
     "name_fr": "Indonésie (l')"
   },
   {
-    "regex": "^(.*iran.*|\\s*[.ir]{3,}\\s*|.*pers.*|\\s*IRN\\s*|\\s*IR\\s*|\\s*364\\s*)$",
+    "regex": "^(.*iran.*|\\s*[.ir]{3,}\\s*|(.*\\W)?pers.*|\\s*IRN\\s*|\\s*IR\\s*|\\s*364\\s*)$",
     "iso2": "IR",
     "iso3": "IRN",
     "isoN": "364",
@@ -1078,7 +1386,7 @@
     "name_fr": "Côte d'Ivoire (la)"
   },
   {
-    "regex": "^(.*jam.*|\\s*JAM\\s*|\\s*JM\\s*|\\s*388\\s*)$",
+    "regex": "^(.*jama[i\\xef][cq].*|\\s*JAM\\s*|\\s*JM\\s*|\\s*388\\s*)$",
     "iso2": "JM",
     "iso3": "JAM",
     "isoN": "388",
@@ -1089,7 +1397,7 @@
     "name_fr": "Jamaïque (la)"
   },
   {
-    "regex": "^(.*jap.*|.*ni[hp].*|\\s*JPN\\s*|\\s*JP\\s*|\\s*392\\s*)$",
+    "regex": "^(.*jap.*|\\s*JPN\\s*|\\s*JP\\s*|\\s*392\\s*)$",
     "iso2": "JP",
     "iso3": "JPN",
     "isoN": "392",
@@ -1109,17 +1417,6 @@
     "name_zh": "泽西岛",
     "name_en": "Jersey",
     "name_fr": "Jersey"
-  },
-  {
-    "regex": "^(.*jor.*|\\s*JOR\\s*|\\s*JO\\s*|\\s*400\\s*)$",
-    "iso2": "JO",
-    "iso3": "JOR",
-    "isoN": "400",
-    "name_ru": "Иордания",
-    "name_cs": "Jordánsko",
-    "name_zh": "约旦",
-    "name_en": "Jordan",
-    "name_fr": "Jordanie (la)"
   },
   {
     "regex": "^(.*k.rg.*|\\s*KGZ\\s*|\\s*KG\\s*|\\s*417\\s*)$",
@@ -1166,39 +1463,6 @@
     "name_fr": "Kiribati"
   },
   {
-    "regex": "^(.*kos.*|\\s*XXK\\s*|\\s*XK\\s*)$",
-    "iso2": "XK",
-    "iso3": "XXK",
-    "isoN": "",
-    "name_ru": "Косово*",
-    "name_cs": "Kosovo*",
-    "name_zh": "科索沃*",
-    "name_en": "Kosovo*",
-    "name_fr": "Kosovo (le)*"
-  },
-  {
-    "regex": "^(.*l.+man.*|\\s*IMN\\s*|\\s*IM\\s*|\\s*833\\s*)$",
-    "iso2": "IM",
-    "iso3": "IMN",
-    "isoN": "833",
-    "name_ru": "Остров Мэн",
-    "name_cs": "Ostrov Man",
-    "name_zh": "马恩岛",
-    "name_en": "Isle of Man",
-    "name_fr": "Île de Man"
-  },
-  {
-    "regex": "^(.*l[ae]t.*|\\s*LVA\\s*|\\s*LV\\s*|\\s*428\\s*)$",
-    "iso2": "LV",
-    "iso3": "LVA",
-    "isoN": "428",
-    "name_ru": "Латвия",
-    "name_cs": "Lotyšsko",
-    "name_zh": "拉脱维亚",
-    "name_en": "Latvia",
-    "name_fr": "Lettonie (la)"
-  },
-  {
     "regex": "^(.*l[eiu]ba?n.*|\\s*LBN\\s*|\\s*LB\\s*|\\s*422\\s*)$",
     "iso2": "LB",
     "iso3": "LBN",
@@ -1208,6 +1472,17 @@
     "name_zh": "黎巴嫩",
     "name_en": "Lebanon",
     "name_fr": "Liban (le)"
+  },
+  {
+    "regex": "^(.*latvi.*|.*lett.*|\\s*LVA\\s*|\\s*LV\\s*|\\s*428\\s*)$",
+    "iso2": "LV",
+    "iso3": "LVA",
+    "isoN": "428",
+    "name_ru": "Латвия",
+    "name_cs": "Lotyšsko",
+    "name_zh": "拉脱维亚",
+    "name_en": "Latvia",
+    "name_fr": "Lettonie (la)"
   },
   {
     "regex": "^(.*leso.*|\\s*LSO\\s*|\\s*LS\\s*|\\s*426\\s*)$",
@@ -1265,7 +1540,7 @@
     "name_fr": "Liechtenstein (le)"
   },
   {
-    "regex": "^(.*lux.*|.*l.tz.*|\\s*LUX\\s*|\\s*LU\\s*|\\s*442\\s*)$",
+    "regex": "^(.*lux.*|\\s*LUX\\s*|\\s*LU\\s*|\\s*442\\s*)$",
     "iso2": "LU",
     "iso3": "LUX",
     "isoN": "442",
@@ -1276,18 +1551,7 @@
     "name_fr": "Luxembourg (le)"
   },
   {
-    "regex": "^(.*m.[jx].*|\\s*[.emu]{3,}\\s*|\\s*MEX\\s*|\\s*MX\\s*|\\s*484\\s*)$",
-    "iso2": "MX",
-    "iso3": "MEX",
-    "isoN": "484",
-    "name_ru": "Мексика",
-    "name_cs": "Mexiko",
-    "name_zh": "墨西哥",
-    "name_en": "Mexico",
-    "name_fr": "Mexique (le)"
-  },
-  {
-    "regex": "^(.*m[ao]roc.*|.*ma.h.*|\\s*MAR\\s*|\\s*MA\\s*|\\s*504\\s*)$",
+    "regex": "^(.*m[ao]roc.*|\\s*MAR\\s*|\\s*MA\\s*|\\s*504\\s*)$",
     "iso2": "MA",
     "iso3": "MAR",
     "isoN": "504",
@@ -1298,15 +1562,26 @@
     "name_fr": "Maroc (le)"
   },
   {
-    "regex": "^(.*ma.+si.*|.*m.lay.*|\\s*MYS\\s*|\\s*MY\\s*|\\s*458\\s*)$",
-    "iso2": "MY",
-    "iso3": "MYS",
-    "isoN": "458",
-    "name_ru": "Малайзия",
-    "name_cs": "Malajsie",
-    "name_zh": "马来西亚",
-    "name_en": "Malaysia",
-    "name_fr": "Malaisie (la)"
+    "regex": "^(.*m[e\\xe9]xi[cq].*|\\s*MEX\\s*|\\s*MX\\s*|\\s*484\\s*)$",
+    "iso2": "MX",
+    "iso3": "MEX",
+    "isoN": "484",
+    "name_ru": "Мексика",
+    "name_cs": "Mexiko",
+    "name_zh": "墨西哥",
+    "name_en": "Mexico",
+    "name_fr": "Mexique (le)"
+  },
+  {
+    "regex": "^(.*maarten.*|.*s.+mart.+(dutch|neth|n[e\\xe9]erl).*|\\s*SXM\\s*|\\s*SX\\s*|\\s*534\\s*)$",
+    "iso2": "SX",
+    "iso3": "SXM",
+    "isoN": "534",
+    "name_ru": "Синт-Мартен",
+    "name_cs": "Svatý Martin (nizozemská část)",
+    "name_zh": "荷属圣马丁",
+    "name_en": "Sint Maarten (Dutch part)",
+    "name_fr": "Saint-Martin (partie néerlandaise)"
   },
   {
     "regex": "^(.*maca.*|\\s*MAC\\s*|\\s*MO\\s*|\\s*446\\s*)$",
@@ -1331,7 +1606,18 @@
     "name_fr": "Madagascar"
   },
   {
-    "regex": "^(.*mala.i.*|\\s*MWI\\s*|\\s*MW\\s*|\\s*454\\s*)$",
+    "regex": "^(.*mala[iy]si[ae].*|\\s*MYS\\s*|\\s*MY\\s*|\\s*458\\s*)$",
+    "iso2": "MY",
+    "iso3": "MYS",
+    "isoN": "458",
+    "name_ru": "Малайзия",
+    "name_cs": "Malajsie",
+    "name_zh": "马来西亚",
+    "name_en": "Malaysia",
+    "name_fr": "Malaisie (la)"
+  },
+  {
+    "regex": "^(.*mala[vw]i.*|\\s*MWI\\s*|\\s*MW\\s*|\\s*454\\s*)$",
     "iso2": "MW",
     "iso3": "MWI",
     "isoN": "454",
@@ -1342,7 +1628,7 @@
     "name_fr": "Malawi (le)"
   },
   {
-    "regex": "^(.*mald.*|.*dhi.*|\\s*MDV\\s*|\\s*MV\\s*|\\s*462\\s*)$",
+    "regex": "^(.*mald.*|\\s*MDV\\s*|\\s*MV\\s*|\\s*462\\s*)$",
     "iso2": "MV",
     "iso3": "MDV",
     "isoN": "462",
@@ -1386,18 +1672,7 @@
     "name_fr": "Marshall (les Îles)"
   },
   {
-    "regex": "^(.*mau.+[cs].*|\\s*MUS\\s*|\\s*MU\\s*|\\s*480\\s*)$",
-    "iso2": "MU",
-    "iso3": "MUS",
-    "isoN": "480",
-    "name_ru": "Маврикий",
-    "name_cs": "Mauricius",
-    "name_zh": "毛里求斯",
-    "name_en": "Mauritius",
-    "name_fr": "Maurice"
-  },
-  {
-    "regex": "^(.*mau.+n.*|.*m.r.t.n.*|\\s*MRT\\s*|\\s*MR\\s*|\\s*478\\s*)$",
+    "regex": "^(.*mau.+n.*|\\s*MRT\\s*|\\s*MR\\s*|\\s*478\\s*)$",
     "iso2": "MR",
     "iso3": "MRT",
     "isoN": "478",
@@ -1406,6 +1681,17 @@
     "name_zh": "毛里塔尼亚",
     "name_en": "Mauritania",
     "name_fr": "Mauritanie (la)"
+  },
+  {
+    "regex": "^(.*mauritius.*|.*maurice(\\W.*)?|\\s*MUS\\s*|\\s*MU\\s*|\\s*480\\s*)$",
+    "iso2": "MU",
+    "iso3": "MUS",
+    "isoN": "480",
+    "name_ru": "Маврикий",
+    "name_cs": "Mauricius",
+    "name_zh": "毛里求斯",
+    "name_en": "Mauritius",
+    "name_fr": "Maurice"
   },
   {
     "regex": "^(.*mayo.*|\\s*MYT\\s*|\\s*YT\\s*|\\s*175\\s*)$",
@@ -1430,26 +1716,15 @@
     "name_fr": "Micronésie (États fédérés de)"
   },
   {
-    "regex": "^(.*mo.+gr.*|.*crn.*|\\s*MNE\\s*|\\s*ME\\s*|\\s*499\\s*)$",
-    "iso2": "ME",
-    "iso3": "MNE",
-    "isoN": "499",
-    "name_ru": "Черногория",
-    "name_cs": "Černá Hora",
-    "name_zh": "黑山",
-    "name_en": "Montenegro",
-    "name_fr": "Monténégro (le)"
-  },
-  {
-    "regex": "^(.*mo.+se.*|\\s*MSR\\s*|\\s*MS\\s*|\\s*500\\s*)$",
-    "iso2": "MS",
-    "iso3": "MSR",
-    "isoN": "500",
-    "name_ru": "Монтсеррат",
-    "name_cs": "Montserrat",
-    "name_zh": "蒙特塞拉特",
-    "name_en": "Montserrat",
-    "name_fr": "Montserrat"
+    "regex": "^(.*minor\\W+outlying.*|(.*\\W)?(u\\.?\\s?s\\.?|united\\s+states)\\W+minor.*|.*[i\\xee]les\\W+mineures.*|.*mineures\\W+[e\\xe9]loign.*|\\s*UMI\\s*|\\s*UM\\s*|\\s*581\\s*)$",
+    "iso2": "UM",
+    "iso3": "UMI",
+    "isoN": "581",
+    "name_ru": "Внешние малые острова США",
+    "name_cs": "Menší odlehlé ostrovy USA",
+    "name_zh": "美国本土外小岛屿",
+    "name_en": "United States Minor Outlying Islands (the)",
+    "name_fr": "Îles mineures éloignées des États-Unis (les)"
   },
   {
     "regex": "^(.*mol.*|\\s*MDA\\s*|\\s*MD\\s*|\\s*498\\s*)$",
@@ -1496,7 +1771,7 @@
     "name_fr": "Mozambique (le)"
   },
   {
-    "regex": "^(.*my.n?m.*|.*burm.*|\\s*MMR\\s*|\\s*MM\\s*|\\s*104\\s*)$",
+    "regex": "^(.*my.n?m.*|.*b[iu]rm.*|\\s*MMR\\s*|\\s*MM\\s*|\\s*104\\s*)$",
     "iso2": "MM",
     "iso3": "MMR",
     "isoN": "104",
@@ -1529,17 +1804,6 @@
     "name_fr": "Nouvelle-Calédonie (la)"
   },
   {
-    "regex": "^(.*n.+car.*|\\s*NIC\\s*|\\s*NI\\s*|\\s*558\\s*)$",
-    "iso2": "NI",
-    "iso3": "NIC",
-    "isoN": "558",
-    "name_ru": "Никарагуа",
-    "name_cs": "Nikaragua",
-    "name_zh": "尼加拉瓜",
-    "name_en": "Nicaragua",
-    "name_fr": "Nicaragua (le)"
-  },
-  {
     "regex": "^(.*n.+maria.*|.*maria.+n.*|\\s*MNP\\s*|\\s*MP\\s*|\\s*580\\s*)$",
     "iso2": "MP",
     "iso3": "MNP",
@@ -1551,18 +1815,7 @@
     "name_fr": "Mariannes du Nord (les Îles)"
   },
   {
-    "regex": "^(.*n.+z.a?l.*|.*aot.*|\\s*NZL\\s*|\\s*NZ\\s*|\\s*554\\s*)$",
-    "iso2": "NZ",
-    "iso3": "NZL",
-    "isoN": "554",
-    "name_ru": "Новая Зеландия",
-    "name_cs": "Nový Zéland",
-    "name_zh": "新西兰",
-    "name_en": "New Zealand",
-    "name_fr": "Nouvelle-Zélande (la)"
-  },
-  {
-    "regex": "^(.*n..?re?[gjvw].*|.*vuo.*|\\s*NOR\\s*|\\s*NO\\s*|\\s*578\\s*)$",
+    "regex": "^(.*n..?re?[gjvw].*|\\s*NOR\\s*|\\s*NO\\s*|\\s*578\\s*)$",
     "iso2": "NO",
     "iso3": "NOR",
     "isoN": "578",
@@ -1606,40 +1859,18 @@
     "name_fr": "Nauru"
   },
   {
-    "regex": "^(.*ne[dt].*|.*holl.*|.*pay.*|\\s*NLD\\s*|\\s*NL\\s*|\\s*528\\s*)$",
-    "iso2": "NL",
-    "iso3": "NLD",
-    "isoN": "528",
-    "name_ru": "Нидерланды",
-    "name_cs": "Nizozemsko",
-    "name_zh": "荷兰",
-    "name_en": "Netherlands (Kingdom of the)",
-    "name_fr": "Pays-Bas (Royaume des)"
+    "regex": "^(.*nicar.*|\\s*NIC\\s*|\\s*NI\\s*|\\s*558\\s*)$",
+    "iso2": "NI",
+    "iso3": "NIC",
+    "isoN": "558",
+    "name_ru": "Никарагуа",
+    "name_cs": "Nikaragua",
+    "name_zh": "尼加拉瓜",
+    "name_en": "Nicaragua",
+    "name_fr": "Nicaragua (le)"
   },
   {
-    "regex": "^(.*nig.+a.*|\\s*NGA\\s*|\\s*NG\\s*|\\s*566\\s*)$",
-    "iso2": "NG",
-    "iso3": "NGA",
-    "isoN": "566",
-    "name_ru": "Нигерия",
-    "name_cs": "Nigérie",
-    "name_zh": "尼日利亚",
-    "name_en": "Nigeria",
-    "name_fr": "Nigéria (le)"
-  },
-  {
-    "regex": "^(.*nig[^a]*|\\s*NER\\s*|\\s*NE\\s*|\\s*562\\s*)$",
-    "iso2": "NE",
-    "iso3": "NER",
-    "isoN": "562",
-    "name_ru": "Нигер",
-    "name_cs": "Niger",
-    "name_zh": "尼日尔",
-    "name_en": "Niger (the)",
-    "name_fr": "Niger (le)"
-  },
-  {
-    "regex": "^(.*niu.*|\\s*NIU\\s*|\\s*NU\\s*|\\s*570\\s*)$",
+    "regex": "^(.*niu.*|(.*\\W)?niou[e\\xe9](\\W.*)?|\\s*NIU\\s*|\\s*NU\\s*|\\s*570\\s*)$",
     "iso2": "NU",
     "iso3": "NIU",
     "isoN": "570",
@@ -1716,7 +1947,7 @@
     "name_fr": "Pakistan (le)"
   },
   {
-    "regex": "^(.*p.r[ou].*|.*p.r\\W.*|\\s*PER\\s*|\\s*PE\\s*|\\s*604\\s*)$",
+    "regex": "^(.*p.r[ou].*|\\s*PER\\s*|\\s*PE\\s*|\\s*604\\s*)$",
     "iso2": "PE",
     "iso3": "PER",
     "isoN": "604",
@@ -1727,18 +1958,7 @@
     "name_fr": "Pérou (le)"
   },
   {
-    "regex": "^(.*p[eo].+ch.*|\\s*[.cpr]{3,}\\s*|[^t]*chin[^t]*|\\s*CHN\\s*|\\s*CN\\s*|\\s*156\\s*)$",
-    "iso2": "CN",
-    "iso3": "CHN",
-    "isoN": "156",
-    "name_ru": "Китай",
-    "name_cs": "Čína",
-    "name_zh": "中华人民共和国",
-    "name_en": "China",
-    "name_fr": "Chine (la)"
-  },
-  {
-    "regex": "^(.*pala.*|.*belu.*|\\s*PLW\\s*|\\s*PW\\s*|\\s*585\\s*)$",
+    "regex": "^(.*pala.*|\\s*PLW\\s*|\\s*PW\\s*|\\s*585\\s*)$",
     "iso2": "PW",
     "iso3": "PLW",
     "isoN": "585",
@@ -1749,7 +1969,7 @@
     "name_fr": "Palaos (les)"
   },
   {
-    "regex": "^(.*pale.*|.*fil.*|\\s*PSE\\s*|\\s*PS\\s*|\\s*275\\s*)$",
+    "regex": "^(.*pale.*|.*gaza.*|.*west\\s+bank.*|\\s*PSE\\s*|\\s*WBG\\s*|\\s*PS\\s*|\\s*275\\s*)$",
     "iso2": "PS",
     "iso3": "PSE",
     "isoN": "275",
@@ -1804,7 +2024,7 @@
     "name_fr": "Philippines (les)"
   },
   {
-    "regex": "^(.*pit.*|\\s*PCN\\s*|\\s*PN\\s*|\\s*612\\s*)$",
+    "regex": "^(.*pitc.*|\\s*PCN\\s*|\\s*PN\\s*|\\s*612\\s*)$",
     "iso2": "PN",
     "iso3": "PCN",
     "isoN": "612",
@@ -1870,7 +2090,7 @@
     "name_fr": "Rwanda (le)"
   },
   {
-    "regex": "^(.*rou?ma.*|\\s*ROU\\s*|\\s*RO\\s*|\\s*642\\s*)$",
+    "regex": "^(.*rou?ma.*|\\s*ROU\\s*|\\s*ROM\\s*|\\s*RO\\s*|\\s*642\\s*)$",
     "iso2": "RO",
     "iso3": "ROU",
     "isoN": "642",
@@ -1881,15 +2101,15 @@
     "name_fr": "Roumanie (la)"
   },
   {
-    "regex": "^(.*s.*maa?rt[^fq]*|\\s*SXM\\s*|\\s*SX\\s*|\\s*534\\s*)$",
-    "iso2": "SX",
-    "iso3": "SXM",
-    "isoN": "534",
-    "name_ru": "Синт-Мартен",
-    "name_cs": "Svatý Martin (nizozemská část)",
-    "name_zh": "荷属圣马丁",
-    "name_en": "Sint Maarten (Dutch part)",
-    "name_fr": "Saint-Martin (partie néerlandaise)"
+    "regex": "^(.*s(ain)?te?\\.?\\W+h[e\\xe9]l[e\\xe8\\xe9]n.*|\\s*SHN\\s*|\\s*SH\\s*|\\s*654\\s*)$",
+    "iso2": "SH",
+    "iso3": "SHN",
+    "isoN": "654",
+    "name_ru": "Острова Святой Елены, Вознесения и Тристан-да-Кунья",
+    "name_cs": "Svatá Helena, Ascension a Tristan da Cunha",
+    "name_zh": "圣赫勒拿、阿森松和特里斯坦-达库尼亚群岛",
+    "name_en": "Saint Helena, Ascension and Tristan da Cunha",
+    "name_fr": "Sainte-Hélène, Ascension et Tristan da Cunha"
   },
   {
     "regex": "^(.*s.+bart.*|\\s*BLM\\s*|\\s*BL\\s*|\\s*652\\s*)$",
@@ -1903,29 +2123,7 @@
     "name_fr": "Saint-Barthélemy"
   },
   {
-    "regex": "^(.*s.+g.o.*|.*g.o.+s.*|\\s*SGS\\s*|\\s*GS\\s*|\\s*239\\s*)$",
-    "iso2": "GS",
-    "iso3": "SGS",
-    "isoN": "239",
-    "name_ru": "Южная Георгия и Южные Сандвичевы Острова",
-    "name_cs": "Jižní Georgie a Jižní Sandwichovy ostrovy",
-    "name_zh": "南乔治亚岛和南桑威奇群岛",
-    "name_en": "South Georgia and the South Sandwich Islands",
-    "name_fr": "Géorgie du Sud-et-les Îles Sandwich du Sud (la)"
-  },
-  {
-    "regex": "^(.*s.+h.l.n.*|\\s*SHN\\s*|\\s*SH\\s*|\\s*654\\s*)$",
-    "iso2": "SH",
-    "iso3": "SHN",
-    "isoN": "654",
-    "name_ru": "Острова Святой Елены, Вознесения и Тристан-да-Кунья",
-    "name_cs": "Svatá Helena, Ascension a Tristan da Cunha",
-    "name_zh": "圣赫勒拿、阿森松和特里斯坦-达库尼亚群岛",
-    "name_en": "Saint Helena, Ascension and Tristan da Cunha",
-    "name_fr": "Sainte-Hélène, Ascension et Tristan da Cunha"
-  },
-  {
-    "regex": "^(.*s.+kit.*|.*s.+chr.*|\\s*KNA\\s*|\\s*KN\\s*|\\s*659\\s*)$",
+    "regex": "^(.*s.+kit.*|(?!.*christm).*s.+chr.*|\\s*KNA\\s*|\\s*KN\\s*|\\s*659\\s*)$",
     "iso2": "KN",
     "iso3": "KNA",
     "isoN": "659",
@@ -1958,37 +2156,15 @@
     "name_fr": "Saint-Marin"
   },
   {
-    "regex": "^(.*s.+mart[^dq]*|\\s*MAF\\s*|\\s*MF\\s*|\\s*663\\s*)$",
-    "iso2": "MF",
-    "iso3": "MAF",
-    "isoN": "663",
-    "name_ru": "Сен-Мартен",
-    "name_cs": "Svatý Martin (francouzská část)",
-    "name_zh": "法属圣马丁",
-    "name_en": "Saint Martin (French part)",
-    "name_fr": "Saint-Martin (partie française)"
-  },
-  {
     "regex": "^(.*s.+pie.*|\\s*SPM\\s*|\\s*PM\\s*|\\s*666\\s*)$",
     "iso2": "PM",
     "iso3": "SPM",
     "isoN": "666",
     "name_ru": "Сен-Пьер и Микелон",
-    "name_cs": "Saint Pierre a Miquelon",
+    "name_cs": "Saint-Pierre a Miquelon",
     "name_zh": "圣皮埃尔和密克隆群岛",
     "name_en": "Saint Pierre and Miquelon",
     "name_fr": "Saint-Pierre-et-Miquelon"
-  },
-  {
-    "regex": "^(.*s.+so?uda.*|.*so?uda.+s.*|\\s*SSD\\s*|\\s*SS\\s*|\\s*728\\s*)$",
-    "iso2": "SS",
-    "iso3": "SSD",
-    "isoN": "728",
-    "name_ru": "Южный Судан",
-    "name_cs": "Jižní Súdán",
-    "name_zh": "南苏丹",
-    "name_en": "South Sudan",
-    "name_fr": "Soudan du Sud (le)"
   },
   {
     "regex": "^(.*s.+tom.*|\\s*STP\\s*|\\s*ST\\s*|\\s*678\\s*)$",
@@ -2002,23 +2178,12 @@
     "name_fr": "Sao Tomé-et-Principe"
   },
   {
-    "regex": "^(.*s.+vi.+t.*|.*hair.*|\\s*VCT\\s*|\\s*VC\\s*|\\s*670\\s*)$",
-    "iso2": "VC",
-    "iso3": "VCT",
-    "isoN": "670",
-    "name_ru": "Сент-Винсент и Гренадины",
-    "name_cs": "Svatý Vincenc a Grenadiny",
-    "name_zh": "圣文森特和格林纳丁斯",
-    "name_en": "Saint Vincent and the Grenadines",
-    "name_fr": "Saint-Vincent-et-les Grenadines"
-  },
-  {
-    "regex": "^(.*s.lo.+l.*|.*l.+s.lo.*|\\s*SLB\\s*|\\s*SB\\s*|\\s*90\\s*)$",
+    "regex": "^(.*s.lo.+l.*|.*l.+s.lo.*|\\s*SLB\\s*|\\s*SB\\s*|\\s*090\\s*)$",
     "iso2": "SB",
     "iso3": "SLB",
-    "isoN": "90",
+    "isoN": "090",
     "name_ru": "Соломоновы Острова",
-    "name_cs": "Šalomounovy ostrovy",
+    "name_cs": "Šalamounovy ostrovy",
     "name_zh": "所罗门群岛",
     "name_en": "Solomon Islands",
     "name_fr": "Salomon (les Îles)"
@@ -2035,18 +2200,7 @@
     "name_fr": "Sénégal (le)"
   },
   {
-    "regex": "^(.*s[ou].+af.*|.*af.+s[ou].*|\\s*[.ars]{3,}\\s*|\\s*ZAF\\s*|\\s*ZA\\s*|\\s*710\\s*)$",
-    "iso2": "ZA",
-    "iso3": "ZAF",
-    "isoN": "710",
-    "name_ru": "Южно-Африканская Республика",
-    "name_cs": "Jihoafrická republika",
-    "name_zh": "南非",
-    "name_en": "South Africa",
-    "name_fr": "Afrique du Sud (l')"
-  },
-  {
-    "regex": "^(.*s[uw].d.*|.*sve.*|\\s*SWE\\s*|\\s*SE\\s*|\\s*752\\s*)$",
+    "regex": "^(.*s[uw].d.*|\\s*SWE\\s*|\\s*SE\\s*|\\s*752\\s*)$",
     "iso2": "SE",
     "iso3": "SWE",
     "isoN": "752",
@@ -2055,6 +2209,17 @@
     "name_zh": "瑞典",
     "name_en": "Sweden",
     "name_fr": "Suède (la)"
+  },
+  {
+    "regex": "^(.*sandwich.*|.*south\\s+georgia.*|.*g[e\\xe9]orgie\\s+du\\s+sud.*|\\s*SGS\\s*|\\s*GS\\s*|\\s*239\\s*)$",
+    "iso2": "GS",
+    "iso3": "SGS",
+    "isoN": "239",
+    "name_ru": "Южная Георгия и Южные Сандвичевы Острова",
+    "name_cs": "Jižní Georgie a Jižní Sandwichovy ostrovy",
+    "name_zh": "南乔治亚岛和南桑威奇群岛",
+    "name_en": "South Georgia and the South Sandwich Islands",
+    "name_fr": "Géorgie du Sud-et-les Îles Sandwich du Sud (la)"
   },
   {
     "regex": "^(.*sao?ud.*|.*sa..d.*|\\s*SAU\\s*|\\s*SA\\s*|\\s*682\\s*)$",
@@ -2066,17 +2231,6 @@
     "name_zh": "沙特阿拉伯",
     "name_en": "Saudi Arabia",
     "name_fr": "Arabie saoudite (l')"
-  },
-  {
-    "regex": "^(.*sc?h?[uvw]e?i.*|.*helv.*|\\s*CHE\\s*|\\s*CH\\s*|\\s*756\\s*)$",
-    "iso2": "CH",
-    "iso3": "CHE",
-    "isoN": "756",
-    "name_ru": "Швейцария",
-    "name_cs": "Švýcarsko",
-    "name_zh": "瑞士",
-    "name_en": "Switzerland",
-    "name_fr": "Suisse (la)"
   },
   {
     "regex": "^(.*se?rb.*|\\s*SRB\\s*|\\s*RS\\s*|\\s*688\\s*)$",
@@ -2123,18 +2277,7 @@
     "name_fr": "Singapour"
   },
   {
-    "regex": "^(.*slo.+[kq].*|\\s*SVK\\s*|\\s*SK\\s*|\\s*703\\s*)$",
-    "iso2": "SK",
-    "iso3": "SVK",
-    "isoN": "703",
-    "name_ru": "Словакия",
-    "name_cs": "Slovensko",
-    "name_zh": "斯洛伐克",
-    "name_en": "Slovakia",
-    "name_fr": "Slovaquie (la)"
-  },
-  {
-    "regex": "^(.*slo.+ni.*|\\s*SVN\\s*|\\s*SI\\s*|\\s*705\\s*)$",
+    "regex": "^(.*slov[e\\xe9]ni.*|\\s*SVN\\s*|\\s*SI\\s*|\\s*705\\s*)$",
     "iso2": "SI",
     "iso3": "SVN",
     "isoN": "705",
@@ -2156,7 +2299,18 @@
     "name_fr": "Somalie (la)"
   },
   {
-    "regex": "^(.*sr.+la.*|.*cey.*|.*ila.k.*|\\s*LKA\\s*|\\s*LK\\s*|\\s*144\\s*)$",
+    "regex": "^(.*south\\W*afri.*|.*afri.+\\Wsud(\\W.*)?|.*afri.+\\Wsouth(\\W.*)?|\\s*r\\.?s\\.?a\\.?\\s*|\\s*ZAF\\s*|\\s*ZA\\s*|\\s*710\\s*)$",
+    "iso2": "ZA",
+    "iso3": "ZAF",
+    "isoN": "710",
+    "name_ru": "Южно-Африканская Республика",
+    "name_cs": "Jihoafrická republika",
+    "name_zh": "南非",
+    "name_en": "South Africa",
+    "name_fr": "Afrique du Sud (l')"
+  },
+  {
+    "regex": "^(.*sr.+la.*|.*cey.*|\\s*LKA\\s*|\\s*LK\\s*|\\s*144\\s*)$",
     "iso2": "LK",
     "iso3": "LKA",
     "isoN": "144",
@@ -2167,7 +2321,7 @@
     "name_fr": "Sri Lanka"
   },
   {
-    "regex": "^(.*sur.*|\\s*SUR\\s*|\\s*SR\\s*|\\s*740\\s*)$",
+    "regex": "^(.*surinam.*|\\s*SUR\\s*|\\s*SR\\s*|\\s*740\\s*)$",
     "iso2": "SR",
     "iso3": "SUR",
     "isoN": "740",
@@ -2178,7 +2332,7 @@
     "name_fr": "Suriname (le)"
   },
   {
-    "regex": "^(.*sva.*|\\s*SJM\\s*|\\s*SJ\\s*|\\s*744\\s*)$",
+    "regex": "^(.*svalb.*|.*jan\\s+mayen.*|.*spit[sz]berg.*|\\s*SJM\\s*|\\s*SJ\\s*|\\s*744\\s*)$",
     "iso2": "SJ",
     "iso3": "SJM",
     "isoN": "744",
@@ -2200,18 +2354,7 @@
     "name_fr": "République arabe syrienne (la)"
   },
   {
-    "regex": "^(.*t.?\\W?r[kq][^s]*|\\s*TUR\\s*|\\s*TR\\s*|\\s*792\\s*)$",
-    "iso2": "TR",
-    "iso3": "TUR",
-    "isoN": "792",
-    "name_ru": "Турция",
-    "name_cs": "Turecko",
-    "name_zh": "土耳其",
-    "name_en": "Türkiye",
-    "name_fr": "Türkiye (la)"
-  },
-  {
-    "regex": "^(.*t?a?[cs]h\\Sd.*|\\s*TCD\\s*|\\s*TD\\s*|\\s*148\\s*)$",
+    "regex": "^(.*t?a?[cs]had.*|\\s*TCD\\s*|\\s*TD\\s*|\\s*148\\s*)$",
     "iso2": "TD",
     "iso3": "TCD",
     "isoN": "148",
@@ -2222,12 +2365,12 @@
     "name_fr": "Tchad (le)"
   },
   {
-    "regex": "^(.*ta.[pw].*|.*r.p.+chin.*|\\s*[.cor]{3,}\\s*|\\s*TWN\\s*|\\s*TW\\s*|\\s*158\\s*)$",
+    "regex": "^(.*ta.[pw].*|(?!.*(peop|popul)).*r.p.+chin.*|\\s*[.cor]{3,}\\s*|\\s*TWN\\s*|\\s*TW\\s*|\\s*158\\s*)$",
     "iso2": "TW",
     "iso3": "TWN",
     "isoN": "158",
     "name_ru": "Тайвань (провинция КНР)",
-    "name_cs": "Tchaj-wan (Čínská republika)",
+    "name_cs": "Tchaj-wan (provincie Číny)",
     "name_zh": "台湾省（中华人民共和国）",
     "name_en": "Taiwan (Province of China)",
     "name_fr": "Taïwan (Province de Chine)"
@@ -2244,7 +2387,7 @@
     "name_fr": "Tadjikistan (le)"
   },
   {
-    "regex": "^(.*tanz.*|\\s*[ur][.rtu]{2,}\\s*|\\s*TZA\\s*|\\s*TZ\\s*|\\s*834\\s*)$",
+    "regex": "^(.*tanz.*|\\s*u\\.?r\\.?t\\.?\\s*|\\s*TZA\\s*|\\s*TZ\\s*|\\s*834\\s*)$",
     "iso2": "TZ",
     "iso3": "TZA",
     "isoN": "834",
@@ -2277,7 +2420,7 @@
     "name_fr": "Éthiopie (l')"
   },
   {
-    "regex": "^(.*tim.*|\\s*TLS\\s*|\\s*TL\\s*|\\s*626\\s*)$",
+    "regex": "^(.*tim.*|\\s*TLS\\s*|\\s*TMP\\s*|\\s*TL\\s*|\\s*626\\s*)$",
     "iso2": "TL",
     "iso3": "TLS",
     "isoN": "626",
@@ -2332,17 +2475,6 @@
     "name_fr": "Trinité-et-Tobago (la)"
   },
   {
-    "regex": "^(.*tu?\\W?ni.*|\\s*TUN\\s*|\\s*TN\\s*|\\s*788\\s*)$",
-    "iso2": "TN",
-    "iso3": "TUN",
-    "isoN": "788",
-    "name_ru": "Тунис",
-    "name_cs": "Tunisko",
-    "name_zh": "突尼斯",
-    "name_en": "Tunisia",
-    "name_fr": "Tunisie (la)"
-  },
-  {
     "regex": "^(.*turkm.*|\\s*TKM\\s*|\\s*TM\\s*|\\s*795\\s*)$",
     "iso2": "TM",
     "iso3": "TKM",
@@ -2354,11 +2486,11 @@
     "name_fr": "Turkménistan (le)"
   },
   {
-    "regex": "^(.*turks.*|\\s*TCA\\s*|\\s*TC\\s*|\\s*796\\s*)$",
+    "regex": "^(.*turks.*|.*turques.*|\\s*TCA\\s*|\\s*TC\\s*|\\s*796\\s*)$",
     "iso2": "TC",
     "iso3": "TCA",
     "isoN": "796",
-    "name_ru": "Теркс и Кайкос",
+    "name_ru": "Острова Теркс и Кайкос",
     "name_cs": "Turks a Caicos",
     "name_zh": "特克斯和凯科斯群岛",
     "name_en": "Turks and Caicos Islands (the)",
@@ -2376,7 +2508,7 @@
     "name_fr": "Tuvalu (les)"
   },
   {
-    "regex": "^(.*u.+king.*|.*roy.+u.*|\\s*[.bgku]{2,}\\s*|.*gr.+b.*|[^b]*[ea]ngl.*|\\s*GBR\\s*|\\s*GB\\s*|\\s*826\\s*)$",
+    "regex": "^(.*u.+king.*|.*royaume.uni.*|\\s*(u\\.?\\s?k|g\\.?\\s?b)\\.?\\s*|.*great\\s*brit.*|.*grande?.?bretagn.*|(.*\\W)?britain(\\W.*)?|(?!.*(new\\W+england|nouvelle\\W+angleterre))[^b]*[ea]ngl(?!o\\W?norm).*|(.*\\W)?(northern|n\\.)\\W*ireland(\\W.*)?|.*ireland\\W+northern.*|.*irlande\\W+du\\W+nord.*|\\s*GBR\\s*|\\s*GB\\s*|\\s*826\\s*)$",
     "iso2": "GB",
     "iso3": "GBR",
     "isoN": "826",
@@ -2387,7 +2519,7 @@
     "name_fr": "Royaume-Uni de Grande-Bretagne et d'Irlande du Nord (le)"
   },
   {
-    "regex": "^(.*u.+mir.*|.*mir.+u.*|\\s*[au][.aeu]{2,}\\s*|.*im.+mu.*|\\s*ARE\\s*|\\s*AE\\s*|\\s*784\\s*)$",
+    "regex": "^(.*u.+mir.*|.*mir.+u.*|\\s*(u\\.?\\s?a\\.?\\s?e|e\\.?\\s?a\\.?\\s?u)\\.?\\s*|\\s*ARE\\s*|\\s*AE\\s*|\\s*784\\s*)$",
     "iso2": "AE",
     "iso3": "ARE",
     "isoN": "784",
@@ -2396,28 +2528,6 @@
     "name_zh": "阿拉伯联合酋长国",
     "name_en": "United Arab Emirates (the)",
     "name_fr": "Émirats arabes unis (les)"
-  },
-  {
-    "regex": "^(.*u.+st.+mi.*|.*l.+mi.+un.*|\\s*UMI\\s*|\\s*UM\\s*|\\s*581\\s*)$",
-    "iso2": "UM",
-    "iso3": "UMI",
-    "isoN": "581",
-    "name_ru": "Внешние малые острова США",
-    "name_cs": "Menší odlehlé ostrovy USA",
-    "name_zh": "美国本土外小岛屿",
-    "name_en": "United States Minor Outlying Islands (the)",
-    "name_fr": "Îles mineures éloignées des États-Unis (les)"
-  },
-  {
-    "regex": "^(.*u.+st[^vy]*|\\s*[Éltu].+[ei]st\\s*|\\s*u[ .]*s[ .]*[ .a]*\\s*|\\s*am.+ca\\s*|\\s*USA\\s*|\\s*US\\s*|\\s*840\\s*)$",
-    "iso2": "US",
-    "iso3": "USA",
-    "isoN": "840",
-    "name_ru": "Соединённые Штаты Америки",
-    "name_cs": "Spojené státy americké",
-    "name_zh": "美利坚合众国（美国）",
-    "name_en": "United States of America (the)",
-    "name_fr": "États-Unis d'Amérique (les)"
   },
   {
     "regex": "^(.*ukr.*|\\s*UKR\\s*|\\s*UA\\s*|\\s*804\\s*)$",
@@ -2442,7 +2552,7 @@
     "name_fr": "Uruguay (l')"
   },
   {
-    "regex": "^(.*van.*|\\s*VUT\\s*|\\s*VU\\s*|\\s*548\\s*)$",
+    "regex": "^(.*vanuat.*|\\s*VUT\\s*|\\s*VU\\s*|\\s*548\\s*)$",
     "iso2": "VU",
     "iso3": "VUT",
     "isoN": "548",
@@ -2464,7 +2574,7 @@
     "name_fr": "Venezuela (République bolivarienne du)"
   },
   {
-    "regex": "^(.*vi.t.*|\\s*VNM\\s*|\\s*VN\\s*|\\s*704\\s*)$",
+    "regex": "^(.*vi[e\\xea]t.?nam.*|\\s*VNM\\s*|\\s*VN\\s*|\\s*704\\s*)$",
     "iso2": "VN",
     "iso3": "VNM",
     "isoN": "704",
@@ -2475,18 +2585,18 @@
     "name_fr": "Viet Nam (le)"
   },
   {
-    "regex": "^(.*wal.*|\\s*WLF\\s*|\\s*WF\\s*|\\s*876\\s*)$",
-    "iso2": "WF",
-    "iso3": "WLF",
-    "isoN": "876",
-    "name_ru": "Уоллис и Футуна",
-    "name_cs": "Wallis a Futuna",
-    "name_zh": "瓦利斯和富图纳群岛",
-    "name_en": "Wallis and Futuna",
-    "name_fr": "Wallis-et-Futuna "
+    "regex": "^(.*vincent.*|\\s*VCT\\s*|\\s*VC\\s*|\\s*670\\s*)$",
+    "iso2": "VC",
+    "iso3": "VCT",
+    "isoN": "670",
+    "name_ru": "Сент-Винсент и Гренадины",
+    "name_cs": "Svatý Vincenc a Grenadiny",
+    "name_zh": "圣文森特和格林纳丁斯",
+    "name_en": "Saint Vincent and the Grenadines",
+    "name_fr": "Saint-Vincent-et-les Grenadines"
   },
   {
-    "regex": "^(.*y.m.*|\\s*YEM\\s*|\\s*YE\\s*|\\s*887\\s*)$",
+    "regex": "^(.*y.m[ae]n.*|\\s*YEM\\s*|\\s*YE\\s*|\\s*887\\s*)$",
     "iso2": "YE",
     "iso3": "YEM",
     "isoN": "887",
@@ -2541,114 +2651,15 @@
     "name_fr": "Samoa (le)"
   },
   {
-    "regex": "^([^af]*gui[^bq]*|\\s*GIN\\s*|\\s*GN\\s*|\\s*324\\s*)$",
-    "iso2": "GN",
-    "iso3": "GIN",
-    "isoN": "324",
-    "name_ru": "Гвинея",
-    "name_cs": "Guinea",
-    "name_zh": "几内亚",
-    "name_en": "Guinea",
-    "name_fr": "Guinée (la)"
-  },
-  {
-    "regex": "^([^ak]*gh.*|\\s*GHA\\s*|\\s*GH\\s*|\\s*288\\s*)$",
-    "iso2": "GH",
-    "iso3": "GHA",
-    "isoN": "288",
-    "name_ru": "Гана",
-    "name_cs": "Ghana",
-    "name_zh": "加纳",
-    "name_en": "Ghana",
-    "name_fr": "Ghana (le)"
-  },
-  {
-    "regex": "^([^b]*ind[^o]*|.*bh.r.*|\\s*IND\\s*|\\s*IN\\s*|\\s*356\\s*)$",
-    "iso2": "IN",
-    "iso3": "IND",
-    "isoN": "356",
-    "name_ru": "Индия",
-    "name_cs": "Indie",
-    "name_zh": "印度",
-    "name_en": "India",
-    "name_fr": "Inde (l')"
-  },
-  {
-    "regex": "^([^b]*vie?r[^b]*|[^b]*vie?r[^b]*|\\s*VIR\\s*|\\s*VI\\s*|\\s*850\\s*)$",
-    "iso2": "VI",
-    "iso3": "VIR",
-    "isoN": "850",
-    "name_ru": "Американские Виргинские Острова",
-    "name_cs": "Americké Panenské ostrovy",
-    "name_zh": "美属维尔京群岛",
-    "name_en": "Virgin Islands (U.S.)",
-    "name_fr": "Vierges des États-Unis (les Îles)"
-  },
-  {
-    "regex": "^([^bd]*r[ou]ss.*|\\s*[.rf]{2,}\\s*|\\s*RUS\\s*|\\s*RU\\s*|\\s*643\\s*)$",
-    "iso2": "RU",
-    "iso3": "RUS",
-    "isoN": "643",
-    "name_ru": "Российская Федерация",
-    "name_cs": "Ruská federace (Rusko)",
-    "name_zh": "俄罗斯联邦（俄国）",
-    "name_en": "Russian Federation (the)",
-    "name_fr": "Russie (la Fédération de)"
-  },
-  {
-    "regex": "^([^d]*con[^d]*|.*brazz.*|\\s*COG\\s*|\\s*CG\\s*|\\s*178\\s*)$",
-    "iso2": "CG",
-    "iso3": "COG",
-    "isoN": "178",
-    "name_ru": "Республика Конго",
-    "name_cs": "Konžská republika",
-    "name_zh": "刚果共和国",
-    "name_en": "Congo (the)",
-    "name_fr": "Congo (le)"
-  },
-  {
-    "regex": "^([^f]*guy[^f]*|\\s*GUY\\s*|\\s*GY\\s*|\\s*328\\s*)$",
-    "iso2": "GY",
-    "iso3": "GUY",
-    "isoN": "328",
-    "name_ru": "Гайана",
-    "name_cs": "Guyana",
-    "name_zh": "圭亚那",
-    "name_en": "Guyana",
-    "name_fr": "Guyana (le)"
-  },
-  {
-    "regex": "^([^f]*pol[^f]*|\\s*POL\\s*|\\s*PL\\s*|\\s*616\\s*)$",
-    "iso2": "PL",
-    "iso3": "POL",
-    "isoN": "616",
-    "name_ru": "Польша",
-    "name_cs": "Polsko",
-    "name_zh": "波兰",
-    "name_en": "Poland",
-    "name_fr": "Pologne (la)"
-  },
-  {
-    "regex": "^([^mn]*[ck]or[^mn]*|\\s*[.kor]{3,}\\s*|.*guk.*|\\s*KOR\\s*|\\s*KR\\s*|\\s*410\\s*)$",
-    "iso2": "KR",
-    "iso3": "KOR",
-    "isoN": "410",
-    "name_ru": "Республика Корея (Южная Корея)",
-    "name_cs": "Korejská republika (Jižní Korea)",
-    "name_zh": "大韩民国（韩国）",
-    "name_en": "Korea (the Republic of)",
-    "name_fr": "Corée (la République de)"
-  },
-  {
-    "regex": "^([^ou]*so?.d.n[^ou]*|\\s*SDN\\s*|\\s*SD\\s*|\\s*729\\s*)$",
-    "iso2": "SD",
-    "iso3": "SDN",
-    "isoN": "729",
-    "name_ru": "Судан",
-    "name_cs": "Súdán",
-    "name_zh": "苏丹",
-    "name_en": "Sudan (the)",
-    "name_fr": "Soudan (le)"
+    "regex": "^([^h]*slova[kq].*|\\s*SVK\\s*|\\s*SK\\s*|\\s*703\\s*)$",
+    "iso2": "SK",
+    "iso3": "SVK",
+    "isoN": "703",
+    "name_ru": "Словакия",
+    "name_cs": "Slovensko",
+    "name_zh": "斯洛伐克",
+    "name_en": "Slovakia",
+    "name_fr": "Slovaquie (la)"
   },
   {
     "regex": "^([^r]*[ou]ma?\\W?n.*|\\s*OMN\\s*|\\s*OM\\s*|\\s*512\\s*)$",
@@ -2673,13 +2684,13 @@
     "name_fr": "Dominique (la)"
   },
   {
-    "regex": "^([^s]*g.or[^s]*|.*sak.*|\\s*GEO\\s*|\\s*GE\\s*|\\s*268\\s*)$",
+    "regex": "^([^s]*g.or[^s]*|\\s*GEO\\s*|\\s*GE\\s*|\\s*268\\s*)$",
     "iso2": "GE",
     "iso3": "GEO",
     "isoN": "268",
     "name_ru": "Грузия",
     "name_cs": "Gruzie",
-    "name_zh": "乔治亚",
+    "name_zh": "格鲁吉亚",
     "name_en": "Georgia",
     "name_fr": "Géorgie (la)"
   },
@@ -2695,7 +2706,18 @@
     "name_fr": "Mali (le)"
   },
   {
-    "regex": "^([^tv]*[^a-z]land.*|\\s*ALA\\s*|\\s*AX\\s*|\\s*248\\s*)$",
+    "regex": "^([^s]*mo.+gr.*|\\s*MNE\\s*|\\s*ME\\s*|\\s*499\\s*)$",
+    "iso2": "ME",
+    "iso3": "MNE",
+    "isoN": "499",
+    "name_ru": "Черногория",
+    "name_cs": "Černá Hora",
+    "name_zh": "黑山",
+    "name_en": "Montenegro",
+    "name_fr": "Monténégro (le)"
+  },
+  {
+    "regex": "^([^tv]*[^a-z]land.*|(.*\\W)?aland(\\W.*)?|\\s*ALA\\s*|\\s*AX\\s*|\\s*248\\s*)$",
     "iso2": "AX",
     "iso3": "ALA",
     "isoN": "248",
@@ -2703,40 +2725,7 @@
     "name_cs": "Ålandy (Alandy)",
     "name_zh": "奥兰群岛",
     "name_en": "Åland Islands",
-    "name_fr": "Åland(les Îles)"
-  },
-  {
-    "regex": "^([^u]*ire?l.*|[^u]*\\Wire[^l]*|\\s*IRL\\s*|\\s*IE\\s*|\\s*372\\s*)$",
-    "iso2": "IE",
-    "iso3": "IRL",
-    "isoN": "372",
-    "name_ru": "Ирландия",
-    "name_cs": "Irsko",
-    "name_zh": "爱尔兰",
-    "name_en": "Ireland",
-    "name_fr": "Irlande (l')"
-  },
-  {
-    "regex": "^([^u]*r[^i]q.*|\\s*IRQ\\s*|\\s*IQ\\s*|\\s*368\\s*)$",
-    "iso2": "IQ",
-    "iso3": "IRQ",
-    "isoN": "368",
-    "name_ru": "Ирак",
-    "name_cs": "Irák",
-    "name_zh": "伊拉克",
-    "name_en": "Iraq",
-    "name_fr": "Iraq (l')"
-  },
-  {
-    "regex": "^([^u]*vie?r[^u]+|[^d]*vie?r[^d]+|\\s*VGB\\s*|\\s*VG\\s*|\\s*92\\s*)$",
-    "iso2": "VG",
-    "iso3": "VGB",
-    "isoN": "92",
-    "name_ru": "Британские Виргинские Острова",
-    "name_cs": "Britské Panenské ostrovy",
-    "name_zh": "英属维尔京群岛",
-    "name_en": "Virgin Islands (British)",
-    "name_fr": "Vierges britanniques (les Îles)"
+    "name_fr": "Åland (les Îles)"
   },
   {
     "regex": "^([^v]*gren.*|\\s*GRD\\s*|\\s*GD\\s*|\\s*308\\s*)$",
@@ -2750,11 +2739,22 @@
     "name_fr": "Grenade (la)"
   },
   {
+    "regex": "^([^v]*united\\s+states[^vy]*|(?!.*(vierges|mineures|[e\\xe9]loign))(.*\\W)?[e\\xe9]tats.unis[^vy]*|\\s*u[ .]*s[ .]*[ .a]*\\s*|\\s*am.+ca\\s*|\\s*USA\\s*|\\s*US\\s*|\\s*840\\s*)$",
+    "iso2": "US",
+    "iso3": "USA",
+    "isoN": "840",
+    "name_ru": "Соединённые Штаты Америки",
+    "name_cs": "Spojené státy americké",
+    "name_zh": "美利坚合众国（美国）",
+    "name_en": "United States of America (the)",
+    "name_fr": "États-Unis d'Amérique (les)"
+  },
+  {
     "metadata": {
       "* (Footnotes)": "ISO 3166-1 codes for State of Palestine and Kosovo were added to the list",
       "iso2": "ISO 3166-1 alpha-2 code",
       "iso3": "ISO 3166-1 alpha-3 code",
-      "isoN": "ISO 3166-1 numeric (numeric-3) code",
+      "isoN": "ISO 3166-1 numeric (numeric-3) code, three digits with leading zeros",
       "name_cs": "Krátký český název",
       "name_en": "English short name",
       "name_fr": "Nom court français",
@@ -2764,12 +2764,12 @@
   },
   {
     "sources": [
+      "[https://archiv.mv.gov.cz/clanek/kody-statu.aspx](MV ČR – Kódy států (archiv))",
       "[https://baike.baidu.com/item/国家](百度百科 – 国家（政治地理学名词）)",
       "[https://cs.wikipedia.org/wiki/Seznam_států_světa](Wikipedie – Seznam států světa)",
       "[https://en.wikipedia.org/wiki/List_of_alternative_country_names](Wikipedia – List of alternative country names)",
       "[https://ru.wikipedia.org/wiki/Список_государств](Википедия – Список государств)",
       "[https://www.iso.org/obp/ui/#search](ISO – ISO 3166-1 Country Codes - OBP (Rev. 4, 2020))",
-      "[https://www.mvcr.cz/clanek/kody-statu.aspx](MZV ČR – Kódy států)",
       "[https://zh.wikipedia.org/wiki/世界政區索引](维基百科 – 世界政區索引)"
     ]
   }

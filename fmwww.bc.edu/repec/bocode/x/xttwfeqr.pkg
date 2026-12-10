@@ -1,0 +1,34 @@
+d 'XTTWFEQR': module to estimate two-way fixed-effects panel quantile regression with bias correction
+d
+d   xttwfeqr implements the two-way fixed-effects quantile
+d regression of Chiang, Galvao, Wei and Wu (2026, "Two-Way
+d Fixed-Effects Panel Quantile Regression", arXiv:2611.35144). The
+d check-loss problem with N individual and T time effects is solved
+d by a Frisch-Newton interior-point algorithm written in Mata that
+d exploits the dummy structure (no dummies are formed). For every
+d quantile level the command reports the uncorrected estimator, the
+d analytic correction of the two incidental-parameter biases B/T
+d and D/N (with individual nearest-neighbour bandwidths), and the
+d randomised split-panel jackknife with the dual-based variance
+d estimator of the paper's Theorem 4. The one-way case of Chiang
+d and Wu (2026) and individual-clustered variances are also
+d available. The companion command xttwfeqrplot draws the
+d coefficient process across quantiles, the bias decomposition, the
+d jackknife anatomy, the fitted effects, the density heterogeneity
+d and a combined dashboard. 
+d
+d KW: panel data
+d KW: quantile regression
+d KW: fixed effects
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261209
+d
+f xttwfeqr.ado
+f xttwfeqr.sthlp
+f xttwfeqrplot.ado
+f xttwfeqrplot.sthlp
+f xttwfeqr_example.do
+f xttwfeqr_methods.sthlp
+f xttwfeqr_montecarlo.do

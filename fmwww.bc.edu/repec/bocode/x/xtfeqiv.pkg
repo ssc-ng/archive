@@ -1,0 +1,31 @@
+d 'XTFEQIV': module to estimate fixed-effects quantile regression and quantile IV with Jackknife bias correction
+d
+d    xtfeqiv implements Arellano, Higgins and Weidner (2026,
+d "Quantile Methods in Large Panels with Fixed Effects",
+d arXiv:2610.38665): fixed-effects quantile regression and
+d fixed-effects quantile IV (the inverse quantile regression of
+d Chernozhukov and Hansen extended to group effects), with the
+d modified-Jackknife bias correction MJ(S) built on induced order
+d statistics, the standard Jackknife JK(S), the split-panel
+d Jackknife and the paper's variance estimators, including the
+d Jackknife variance inflation. All computations use the package's
+d own Mata engine, which handles large and unbalanced panels
+d directly. The companion command xtfeqivplot draws the quantile
+d process, the Jackknife weights and kernels, the bias-variance
+d tradeoff in the subsample size, the IV objective profile and a
+d combined dashboard. 
+d
+d KW: panel data
+d KW: quantile regression
+d KW: fixed effects
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261209
+d
+f xtfeqivplot.ado
+f xtfeqivplot.sthlp
+f xtfeqiv_example.do
+f xtfeqiv_methods.sthlp
+f xtfeqiv_montecarlo.do
+f xtfeqiv.sthlp

@@ -1,0 +1,60 @@
+d 'PHDID': module for partial homogeneity in staggered difference-in-differences
+d
+d   phdid implements estimation, specification testing and
+d diagnostics	 for staggered difference-in-differences designs in
+d which the    cohort-time average treatment effects are partially
+d homogeneous --    equal within groups of cohort-time cells, but
+d not across them.  It	  reads the first-stage estimates from any
+d heterogeneity-robust	  command that posts e(b) and e(V) --
+d csdid, jwdid, did_imputation,    or matrices supplied directly --
+d and implements the two estimators    of Arora and Wagle (2026): a
+d Dirichlet process mixture fitted by	 collapsed Gibbs sampling,
+d and an l0-penalised partial-homogeneity    estimator with a
+d two-step agglomerative search.  It also provides    a test for
+d whether there is recoverable heterogeneity at all,	aggregation
+d to overall, dynamic, group and calendar-time effects,   
+d regularisation paths in the concentration parameter and in
+d lambda,    exact partition enumeration for small designs, sampler
+d convergence	 diagnostics, and graphs of the co-clustering
+d matrix, the grouped	 effects and the selection path. 
+d
+d KW:     difference-in-differences
+d KW: staggered adoption
+d KW: treatment effect 
+d
+d Requires: Stata version 17
+d
+d Distribution-Date: 20261209
+d
+d Author: Rohan Wagle,  Ashoka University
+d Support: email rohan.wagle_ug2023@@ashoka.edu.in
+d
+d Author: Parush Arora,  Ashoka University
+d Support: email NA
+d
+f phdid.ado
+f phdid.sthlp
+f phdid_agg.ado
+f phdid_bayes.ado
+f phdid_bayes.mata
+f phdid_bayes.sthlp
+f phdid_core.mata
+f phdid_cov.ado
+f phdid_desc.ado
+f phdid_drivers.mata
+f phdid_enum.ado
+f phdid_fit.ado
+f phdid_graph.ado
+f phdid_l0.ado
+f phdid_l0.sthlp
+f phdid_mata.ado
+f phdid_parsecells.ado
+f phdid_point.ado
+f phdid_post.mata
+f phdid_postestimation.sthlp
+f phdid_rhat.ado
+f phdid_sens.ado
+f phdid_setup.ado
+f phdid_setup.sthlp
+f phdid_test.ado
+f phdid_test.sthlp

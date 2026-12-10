@@ -1,0 +1,44 @@
+d 'XTPSTR': module to estimate panel smooth transition regression (PSTR) with fixed effects 
+d
+d	 xtpstr fits the panel smooth transition regression model
+d of González, Teräsvirta, van Dijk and Yang (2005, revised
+d 2017):     y{sub:it} = mu{sub:i} [+ lambda{sub:t}] + b0'x{sub:it}
+d + b1'z{sub:it} g(q{sub:it}; gamma, c) + u{sub:it},	    g(q;
+d gamma, c) = [1 + exp(-gamma (q - c{sub:1})...(q -
+d c{sub:m}))]^(-1), gamma > 0, c{sub:1} < ... < c{sub:m}.    Three
+d extensions are available. With transitions(r) the model is the
+d additive PSTR of equation (3) of the paper, y{sub:it} =   
+d mu{sub:i} + b0'x{sub:it} + sum{sub:j} b{sub:j}'z{sub:it}
+d g{sub:j}(q{sub:jit}; gamma{sub:j}, c{sub:j}) + u{sub:it}, with r
+d = 2,	  3 or 4 transitions in the same or in different variables;
+d transitions(auto) chooses r by the sequential procedure of the
+d paper    (Section 3.3.3). With form(exponential) the transition
+d is g(q; gamma, c) = 1 - exp(-gamma (q - c)^2) (Teräsvirta 1994):
+d g = 0    at q = c and g -> 1 as q moves away from c in either
+d direction. With regintercept the nonlinear part contains a
+d constant, so	  that the level of y also shifts with g (Fouquau,
+d Hurlin and Rabaud 2008); the fixed effects absorb the level of
+d the lower    regime. 
+d
+d KW: panel data
+d KW: smooth transition
+d KW: regression
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261209
+d
+f xtpstr.ado
+f xtpstr.sthlp
+f xtpstrplot.ado
+f xtpstrplot.sthlp
+f xtpstrtest.ado
+f xtpstrtest.sthlp
+f ../_/_xtpstr_gexp.ado
+f xtpstr_engine.ado
+f xtpstr_estat.ado
+f xtpstr_example.do
+f xtpstr_hansen99.dta
+f xtpstr_methods.sthlp
+f xtpstr_p.ado
+f xtpstr_postestimation.sthlp

@@ -96,6 +96,7 @@ p xtevent module to estimate and visualize linear panel event-study models
 p xtewreg module to estimate errors-in-variable model with mismeasured regressors
 p xtfactortest module to compute specification tests for heterogeneous panel data models with interactive (multifactor) error effects
 p xtfeis module to estimate linear Fixed-Effects model with Individual-specific Slopes (FEIS)
+p xtfeqiv module to estimate fixed-effects quantile regression and quantile IV with Jackknife bias correction
 p xtfifevd module to implement Fixed Effects Filtered & Vector Decomposition Estimation for Time-Invariant and Rarely Changing Variables in Panel Data with Unit Fixed Effects
 p xtfisher module to compute Fisher type unit root test for panel data 
 p xtfixedcoeftvcu module to estimate Panel Data Models with Coefficients that Vary over Time and Cross-sectional Units
@@ -186,6 +187,7 @@ p xtpraisk module to perform Prais-Winsten regression with AR(k) errors and pane
 p xtpretest module to provide a Comprehensive Panel Data Pre-Testing Suite 
 p xtprobitunbal module to estimate Dynamic Probit Random Effects Models with Unbalanced Panels
 p xtpsse module to estimate a conditional fixed-effects Poisson panel regression
+p xtpstr module to estimate panel smooth transition regression (PSTR) with fixed effects 
 p xtptcoint module to perform Nonlinear panel unit-root and cointegration tests, error-correction models and regime-wise Granger causality
 p xtptqr module to perform Multi-kink quantile regression for longitudinal and cross-section data:
 p xtptr module to perform Panel threshold and panel kink regression with fixed effects
@@ -235,6 +237,7 @@ p xttest4 module to calculate heterokedasticity tests for fixed-T panel data mod
 p xttestpanel module to perform post-estimation diagnostic test suite for linear panel-data models
 p xttrans2 module to compute tables of transition probabilities 
 p xttvpivmg module to perform time-varying parameter IV mean-group estimation of heterogeneous panels
+p xttwfeqr module to estimate two-way fixed-effects panel quantile regression with bias correction
 p xturcoint module to perform panel unit-root, cross-sectional dependence and panel cointegration tests 
 p xtusreg module to estimate dynamic panel models under irregular time spacing
 p xtutest module to test for an inverse U-shaped (or U-shaped) relationship and estimate its turning point in heterogeneous panels with cross-sectional dependence

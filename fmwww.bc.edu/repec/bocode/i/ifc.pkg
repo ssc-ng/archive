@@ -1,0 +1,36 @@
+d 'IFC': module to compute the income-factor concentration index of compositional inequality
+d
+d  ifc computes the income-factor concentration (IFC) index of
+d Ranaldi (2022, Review of Income and Wealth 68: 139-160), which
+d measures compositional inequality: how the composition of a
+d variable that is the sum of two nonnegative components (for
+d example, capital and labor income, or financial and real wealth)
+d varies across its distribution. The index compares the
+d concentration curve of one component with a zero-concentration
+d benchmark (every unit has the same composition) and a
+d maximum-concentration benchmark (the two components are
+d segregated between the bottom and the top); it lies between -1
+d and 1. ifc works with all weight types, can rank observations by
+d any variable (pseudo-IFC index), treats ties as blocks, handles
+d negative values explicitly, saves and plots the curves, and
+d stores its results in r() for use with by, statsby, and
+d bootstrap. The command is described in Ranaldi (2026), "ifc:
+d Measuring compositional inequality in Stata", SSRN working paper
+d 7777904
+d (https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7777904),
+d under review at the Stata Journal. 
+d
+d KW: concentration index
+d KW: inequality
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261209
+d
+d Author: Marco Ranaldi,  University College London
+d Support: email m.ranaldi@@ucl.ac.uk
+d
+f ifc.ado
+f ifc.sthlp
+f ifc_examples.do
+f ifc_example.dta

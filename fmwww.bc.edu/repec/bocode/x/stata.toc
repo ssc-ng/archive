@@ -91,6 +91,7 @@ p xtdynestimb module implementing dynamic linear panel-data estimators robust to
 p xtdyngcce module to provide bootstrap and generalized inference for CCE panel data models
 p xtdyntest module to perform specification tests after dynamic panel-data GMM estimation
 p xtendothresdpd module to estimate a Dynamic Panel Data Threshold Effects Model with Endogenous Regressors
+p xtetsu module to find the best exponential smoothing state space models ETS(E,T,S) in heterogeneous panels with the help of etsauto
 p xteurostat module to import data from Eurostat in panel data structure
 p xtevent module to estimate and visualize linear panel event-study models
 p xtewreg module to estimate errors-in-variable model with mismeasured regressors
@@ -245,6 +246,7 @@ p xtvar module to compute panel vector autoregression
 p xtvar2 module to compute panel vector autoregression 
 p xtvc module to compute confidence intervals for the variance component of random-intercept linear models
 p xtvfreg module for estimating variance function panel regression
+p xtvif module to calculate Variance inflation factors for OLS-based estimators in linear panel data models
 p xtwest module for testing for cointegration in heterogeneous panels
 p xtxai module providing explainability tools for estimation and machine-learning models
 p xvalols module to crossvalidate an OLS regression

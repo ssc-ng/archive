@@ -1,0 +1,30 @@
+d 'XTVIF': module to calculate Variance inflation factors for OLS-based estimators in linear panel data models
+d
+d	xtvif computes variance inflation factors (VIFs) for
+d OLS-based estimators in linear panel data models, such as pooled
+d OLS, fixed	effects (FE), random effects (RE), two-way fixed
+d effects (TWFE), and multi-way fixed effects (MWFE).  These
+d estimators can be    expressed as OLS regressions on
+d appropriately transformed data, and xtvif computes VIFs based on
+d the corresponding transformed    regressors. Unlike conventional
+d VIF calculations based on the original regressors, this approach
+d measures multicollinearity in    the actual regression model
+d underlying each estimator. The command supports high-dimensional
+d fixed effects, categorical	interactions, and weighted
+d estimation.  It can be used independently or after standard STATA
+d estimation commands, such as	   regress, xtreg, areg, and
+d reghdfe. 
+d
+d KW: panel data
+d KW: variance inflation factor
+d KW: VIF
+d
+d Requires: Stata version 11.2 and ivreg2, ranktest from SSC (q.v.) 
+d
+d Distribution-Date: 20261210
+d
+d Author: Manh Hoang-Ba ,  NA
+d Support: email hbmanh9492@@gmail.com
+d
+f xtvif.ado
+f xtvif.sthlp

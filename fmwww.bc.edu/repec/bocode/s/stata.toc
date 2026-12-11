@@ -73,6 +73,7 @@ p seast module to calculate tests for seasonality with a variable population at 
 p seg module to compute multiple-group diversity and segregation indices
 p segmcoint module to provide tests for segmented cointegration (cointegration holding only over part of the sample)
 p segregation module to compute segregation indices
+p seldecomp module to estimate raking-based reweighting decomposition of group differences in means
 p seldum module to transform indicator variables coefficients in semilog model
 p selectvars module for selecting all possible n-tuples from a varlist
 p semean module to compute standard error of mean (optionally from transformed data)

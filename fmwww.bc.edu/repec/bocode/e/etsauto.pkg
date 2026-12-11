@@ -1,0 +1,29 @@
+d 'ETSAUTO': module to find the best exponential smoothing state space model ETS(E,T,S) as ets() in R
+d
+d  etsauto selects the best exponential smoothing state space model
+d ETS(E,T,S), with additive or multiplicative error, trend and
+d season and optional damping, by AICc, AIC or BIC. It ports the
+d ets() function of R's "forecast" package (Hyndman et al. 2002,
+d 2008) to Mata, including R's estimation by maximum likelihood,
+d parameter bounds and model restrictions. etsauto stores its
+d results in e(), returns forecasts with analytical prediction
+d intervals, and supports predict for fitted values, residuals,
+d forecasts, standard errors and prediction limits. Its selected
+d models, criteria and forecasts match those of R. 
+d
+d KW: exponential smoothing
+d KW: ETS
+d KW: state space models
+d KW: seasonal time series
+d KW: forecasting
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261210
+d
+d Author: Ilya Bolotov, Prague University of Economics and Business
+d Support: email ilya.bolotov@@vse.cz
+d
+f etsauto.ado
+f etsauto_p.ado
+f etsauto.sthlp

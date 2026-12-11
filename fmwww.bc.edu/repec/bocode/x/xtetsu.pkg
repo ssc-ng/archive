@@ -1,0 +1,27 @@
+d 'XTETSU': module to find the best exponential smoothing state space models ETS(E,T,S) in heterogeneous panels with the help of etsauto
+d
+d  xtetsu is a panel wrapper for etsauto. It selects the best ETS
+d model for every panel. It can run commands before and after each
+d estimation and export the estimates to a .ster file. It handles
+d failed estimations and gaps, and it can estimate in reverse time
+d to produce backcasts. It returns a table of the selected models,
+d forecasts with prediction intervals, and the dispersion of the
+d selected components across panels. It corresponds to
+d panelauto(estimate = forecast::ets) of the R package rpanelauto,
+d which also has Python and Julia versions. 
+d
+d KW: exponential smoothing
+d KW: ETS
+d KW: panel data
+d KW: seasonal time series
+d KW: forecasting
+d
+d Requires: Stata version 16 and etsauto (q.v.)
+d
+d Distribution-Date: 20261210
+d
+d Author: Ilya Bolotov, Prague University of Economics and Business
+d Support: email ilya.bolotov@@vse.cz
+d
+f xtetsu.ado
+f xtetsu.sthlp

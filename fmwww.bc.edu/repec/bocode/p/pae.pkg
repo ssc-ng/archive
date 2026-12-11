@@ -1,0 +1,23 @@
+d 'PAE': module to provide an adaptive forecasting framework that integrates fractional persistence, horizon-dependent prior weighting, historical predictive performance, and adaptive shrinkage
+d
+d  The package includes two commands: pae: Persistence-Adaptive
+d Ensemble forecasting with support for multiple time series,
+d forecast horizons, and fractional and non-fractional forecasting
+d models. pae_lw: Local Whittle estimation of the fractional
+d persistence parameter. 
+d
+d KW: time series
+d KW: adaptive forecasting
+d KW: Whittle estimation
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261106
+d
+d Author:  Zehra Yalnız,  Kocaeli University
+d Support: email zehrayalnizz41@@gmail.com
+d
+f pae.ado
+f pae_lw.ado
+f pae.sthlp
+f pae_lw.sthlp

@@ -1,5 +1,6 @@
 p p2ci module to calculate confidence limits of a regression coefficient from the p-value
 p pace module to convert between minutes per mile and miles per hour
+p pae module to provide an adaptive forecasting framework that integrates fractional persistence, horizon-dependent prior weighting, historical predictive performance, and adaptive shrinkage
 p pagetrend module to  perform Page's L trend test for ordered alternatives
 p pairdata module to create paired datasets from individual-per-row data
 p pairplot module for plots of paired observations

@@ -1,0 +1,34 @@
+d 'FINDATA': module to load the World Bank's Financial Development Data (FinData) from Data360
+d
+d  findata downloads FinData, the World Bank Group's Financial
+d Development Data, from the World Bank's Data360 platform and
+d loads it into Stata. FinData measures financial development
+d across economies and over time, with 16 indices and 67 indicators
+d covering four segments of the financial system (banks, non-bank
+d financial institutions, equity markets and debt markets) along
+d four dimensions (depth, access, efficiency and stability). By
+d default, findata loads the 16 indices as a balanced panel, with
+d one variable per index and the variable names, labels and country
+d names of the data file on the FinData website. Options select
+d series, economies and years, add regional, income-group and world
+d aggregates, or return the data in long format. The data are
+d downloaded once and kept as a local copy, so later calls load in
+d seconds. 
+d
+d KW: FinData
+d KW: financial development
+d KW: financial institutions
+d KW: financial markets
+d KW: World Bank
+d KW: Data360
+d KW: data management
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261210
+d
+d Author:  Thomas Philip Romano ,  World Bank
+d Support: email tromano@@worldbank.org
+d
+f findata.ado
+f findata.sthlp

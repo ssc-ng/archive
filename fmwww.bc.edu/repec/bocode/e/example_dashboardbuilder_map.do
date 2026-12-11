@@ -7,7 +7,8 @@
 *!  self-contained file you can email or drop on a shared drive.
 *!
 *!  Requires: dashboardbuilder + a Python 3 visible to Stata (see -help
-*!            dashboardbuilder-), AND sparkta2 (the map engine we embed).
+*!            dashboardbuilder-), AND sparkta2 (the map engine we embed;
+*!            sparkta2 itself requires Stata 17 or newer).
 *!  Run:      do example_dashboardbuilder_map.do
 *! ----------------------------------------------------------------------------
 version 16
@@ -16,10 +17,15 @@ set more off
 capture mkdir "dashboard_examples"
 
 * ---- require sparkta2 (the engine that draws the map we embed) ------------------
+if c(stata_version) < 17 {
+    di as error "This extended example needs sparkta2, which needs Stata 17 or newer."
+    di as error "(The other examples in example_dashboardbuilder.do run on Stata 16.)"
+    exit
+}
 capture which sparkta2
 if _rc {
     di as error "This extended example needs sparkta2 (the map engine). Install it once:"
-    di as error `"  . net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata/master/ado/") replace force"'
+    di as error `"  . net install sparkta2, from("https://raw.githubusercontent.com/ericabooth/sparkta2-stata-public/main/") replace force"'
     di as error "Then re-run this do-file. (The other examples do not need sparkta2.)"
     exit
 }
@@ -40,7 +46,7 @@ import delimited "`r(fn)'", varnames(1) stringcols(2) clear   // fips (numeric),
 set seed 2036
 gen double readiness = 100*runiform()                 // synthetic 0-100 "readiness index"
 gen double income    = 40000 + 35000*runiform()       // synthetic median household income
-label var readiness "Workforce readiness index (0-100, synthetic)"
+label var readiness "Readiness index (0-100, synthetic)"
 label var income    "Median household income (USD, synthetic)"
 tempfile counties
 save `counties'
@@ -57,10 +63,9 @@ sparkta2 readiness, id(fips) name(county) geo(texas) type(choropleth) ///
     offline noopen export("`mapfile'.html")
 
 * A second, BIVARIATE cut of the same data: two variables at once (readiness x
-* income) on a 3x3 color grid. Passing two numeric vars makes sparkta2 default
-* to type(bivariate).
+* income) on a 3x3 color grid, requested with type(bivariate).
 tempfile bimapfile
-sparkta2 readiness income, id(fips) name(county) geo(texas) ///
+sparkta2 readiness income, id(fips) name(county) geo(texas) type(bivariate) ///
     title("Readiness and income together") ///
     offline noopen export("`bimapfile'.html")
 
@@ -69,8 +74,7 @@ sparkta2 readiness income, id(fips) name(county) geo(texas) ///
 * ═══════════════════════════════════════════════════════════════════════════
 use `counties', clear
 dashboardbuilder init , title("Texas county readiness explorer") ///
-    subtitle("two sparkta2 maps embedded inside a dashboardbuilder dashboard (synthetic demo)") ///
-    tx2036
+    subtitle("two sparkta2 maps embedded inside a dashboardbuilder dashboard (synthetic demo)")
 
 dashboardbuilder tab , name(map)     label("Readiness map")
 dashboardbuilder tab , name(bivar)   label("Two-variable map")
@@ -109,6 +113,6 @@ dashboardbuilder panel hbar , tab(numbers) x(county) y(readiness) ///
 dashboardbuilder build using "dashboard_examples/county_map_dashboard.html", replace ///
     pdf corner ///
     callout("The values here are synthetic; the point of this example is the pattern: build any HTML (here a sparkta2 map) and drop it into a dashboard panel.") ///
-    sourcenote("Demo data are synthetic. Map rendered by sparkta2; dashboard by dashboardbuilder (Texas 2036 Data & Research).")
+    sourcenote("Demo data are synthetic. Map rendered by sparkta2; dashboard by dashboardbuilder.")
 
 di as res _n "done — county_map_dashboard.html embeds the sparkta2 map on the 'Map' tab."

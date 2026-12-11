@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 4.0.6  29aug2026}{...}
+{* *! version 4.0.8  09dec2026}{...}
 {vieweralsosee "[R] round()" "help round()"}{...}
 {viewerjumpto "Syntax" "round_exact##syntax"}{...}
 {viewerjumpto "Description" "round_exact##description"}{...}
@@ -14,30 +14,30 @@
 {title:Title}
 
 {pstd}
-{bf:round_exact} {hline 2} Exact decimal rounding via integer transformation to mitigate floating-point noise.
+{bf:round_exact} {hline 2} Stable decimal rounding via integer transformation to mitigate floating-point noise.
 
 
 {marker syntax}{...}
 {title:Syntax}
 
 {p 8 16 2}
-{cmd:round_exact} {varname} {if} {in} {cmd:,} {opth d(integer)} [{opt gen:erate(newvar)} {opt replace} {opt fromstring}]
+{cmd:round_exact} {varname} {if} {in} {cmd:,} {opth d(integer)} [{opt gen:erate(newvar)} {opt replace} {opt froms:tring}]
 
 {p 8 16 2}
-{cmd:round_exact} {it:#} | {it:"string_literal"} {cmd:,} {opth d(integer)} [{opt fromstring}]
+{cmd:round_exact} {it:#} | {it:"string_literal"} {cmd:,} {opth d(integer)} [{opt froms:tring}]
 
 
 {synoptset 20 tabbed}{...}
 {synopthdr}
 {synoptline}
 {syntab:Main}
-{p2coldent:* {opth d(integer)}}number of decimal places for rounding{p_end}
+{p2coldent:* {opth d(integer)}}number of decimal places for rounding; integer from 0 to 15{p_end}
 {synopt:{opt gen:erate(newvar)}}create a new variable containing rounded values{p_end}
 {synopt:{opt replace}}overwrite the existing variable with rounded values{p_end}
-{synopt:{opt fromstring}}treat input as a string literal or string variable to avoid initial binary conversion noise{p_end}
+{synopt:{opt froms:tring}}read a string variable or quoted string literal as decimal text, avoiding initial binary conversion noise; required for string input{p_end}
 {synoptline}
 {p2colreset}{* }
-{p 4 6 2}* {opt d(integer)} is required.
+{p 4 6 2}* {opt d(integer)} is required and must be an integer between 0 and 15.
 
 
 {marker description}{...}
@@ -69,7 +69,18 @@ for generated vs. changed observations.
 {bf:New in version 4.0.6:} Introduced raw-macro interception for scalar string literals to prevent pre-execution binary
 floating-point evaluation. Replaced string regular expressions with pure string operations to accelerate loop performance on
 large datasets. Fixed string missing-value handling ({cmd:"."} or empty strings) and replaced internal {cmd:strL} temporary variable
-allocations with {cmd:str2045} for improved database memory efficiency.
+allocations with {cmd:str2045} temporary variables to reduce dataset metadata overhead.
+
+{pstd}
+{bf:New in version 4.0.7:} Corrected {opt fromstring} rounding when the first discarded digit is 5 and later discarded digits are
+nonzero (for example, {cmd:"1.2351"} with {cmd:d(2)} now rounds to 1.24).
+
+{pstd}
+{bf:New in version 4.0.8:} Input validation only; results for valid input are unchanged. Text in scientific notation (for example,
+{cmd:"1.5e3"}) now stops with an error when used with {opt fromstring}. In scalar mode, text that Stata cannot read as a number is
+returned as missing, as in variable mode. {opt d()} must be an integer between 0 and 15. The abbreviation {cmd:fromstr} is
+recognized for scalar string literals. A string variable or quoted literal given without {opt fromstring} stops with a clear
+message. Scalar string mode no longer overwrites the global scalars {cmd:__scaled} and {cmd:__res}.
 
 
 {marker remarks}{...}
@@ -114,8 +125,12 @@ representation down to 3.6349999...).
 
 {pstd}
 {cmd:round_exact} modifies stored numeric values rather than display formatting. Unlike display formats (such as {cmd:%9.2f}), which
-affect only presentation, the command ensures that values are stored in a form suitable for exact comparisons and reliable
-use with {cmd:==} and {cmd:assert}.
+affect only presentation, the command stores values so that they compare equal to the corresponding decimal literals in
+{cmd:==} and {cmd:assert} statements, within the limits described under Limitations.
+
+{pstd}
+When {opt replace} is combined with {opt fromstring}, the string variable is dropped and the new double variable is given its name, so
+the converted variable is placed last in the dataset and the original variable's label and format are not kept.
 
 
 {marker examples}{...}
@@ -133,7 +148,7 @@ use with {cmd:==} and {cmd:assert}.
 
 {pstd}Rounding a variable in a dataset (in-place replacement):{p_end}
 {phang2}{cmd:. sysuse nlsw88, clear}{p_end}
-{phang2}{cmd:. round_exact wage, d(4) replace}{p_end}
+{phang2}{cmd:. round_exact wage, d(2) replace}{p_end}
 
 {pstd}Creating a new rounded variable:{p_end}
 {phang2}{cmd:. sysuse auto, clear}{p_end}
@@ -172,19 +187,44 @@ use with {cmd:==} and {cmd:assert}.
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{cmd:r(val)}}rounded value (when rounding a literal {it:#} or string literal){p_end}
 {synopt:{cmd:r(N_generated)}}number of non-missing observations created (when using {opt generate()}){p_end}
-{synopt:{cmd:r(N_changed)}}number of observations where the value actually changed (when using {opt replace}){p_end}
+{synopt:{cmd:r(N_changed)}}number of observations where the value actually changed (when using {opt replace}); with {opt fromstring}, the number of non-missing observations converted from string{p_end}
 
 
 {marker limitations}{...}
 {title:Limitations}
 
 {pstd}
-{cmd:round_exact} improves alignment with expected decimal logic but does not overcome the inherent limits of binary
-floating-point arithmetic. The program does not modify Stata's numerical engine, and any residual ambiguity near rounding
-boundaries reflects binary representation rather than implementation defects. Because the command treats values within
-machine-precision distance of decimal boundaries as equivalent for rounding purposes, distinctions smaller than machine
-precision may occasionally be suppressed. Applications requiring exact decimal precision should use fixed-point
-(scaled-integer) representations instead of floating-point values.
+{cmd:round_exact} is a practical tolerance rule within Stata's floating-point arithmetic. It does not overcome the inherent limits of
+binary floating-point arithmetic and does not alter Stata's numerical engine. Only {opt fromstring} input is rounded exactly,
+because the decimal text is evaluated directly. Applications requiring exact decimal precision beyond these limits should use
+fixed-point (scaled-integer) representations or an external decimal tool.
+
+{pstd}
+{it:Recommended operating range.} The tolerance window grows with the scaled magnitude |x| * 10^{it:d}. For variables stored as
+{cmd:double}, keep |x| * 10^{it:d} below about 10^12; this is a recommendation, not a guarantee of correct rounding below that
+value. Beyond about 5.6 * 10^14, every value is treated as a tie and rounded up.
+
+{pstd}
+{it:float variables.} For {cmd:float} variables the window is based on the single-precision machine epsilon and reaches 0.1 at
+about |x| * 10^{it:d} = 2 * 10^5, so rounding decisions may be incorrect for larger scaled values. Float data that carry more
+digits than {it:d} can also be affected. Recasting a float variable to double before calling {cmd:round_exact} is not a remedy.
+Store such variables as {cmd:double}, or use {opt fromstring} on the original text.
+
+{pstd}
+{it:Accumulated error.} The tolerance reflects the representation error of a single scaling operation, not arbitrary accumulated
+arithmetic error. Rounding intermediate results at each stage that is stored at fixed precision limits the accumulation.
+
+{pstd}
+{it:Differences.} Subtracting two rounded values can reintroduce binary noise (for example, 6.7 - 6.6 is slightly above 0.1 and
+6.6 - 6.5 is slightly below it). Apply {cmd:round_exact} to the difference before comparing it with a threshold.
+
+{pstd}
+{it:Ties.} Exact midpoints are rounded away from zero. For negative values this differs from Stata's {cmd:round()}, which resolves
+exact negative midpoints toward positive infinity (in Stata 19.5, {cmd:round(-2.5)} is -2, whereas {cmd:round_exact} returns -3).
+
+{pstd}
+{it:String input.} With {opt fromstring}, input must be plain decimal text. {cmd:"."}, empty strings, and any other text that Stata
+cannot read as a number are returned as missing. Text in scientific notation stops with an error.
 
 
 {marker references}{...}

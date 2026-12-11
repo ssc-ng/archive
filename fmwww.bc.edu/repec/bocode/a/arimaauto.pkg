@@ -1,23 +1,27 @@
 d 'ARIMAAUTO': module to find the best ARIMA model with the help of a Stata-adjusted Hyndman-Khandakar (2008) algorithm 
 d
-d      arimaauto is de facto an "augmented" Mata-written sister
-d program to Christopher F. Baum's ARMA-limited arimasel with
-d mutually    consistent output, allowing for ARIMA(p,d,q) and
-d multiplicative seasonal ARIMA(p,d,q)(P,D,Q) models, selecting the
-d best model	based on the LLF, AIC or SIC, and returning its
-d estimates at the same time. However, unlike arimasel, the
-d selection is by    default peformed with the help of the
-d Hyndman-Khandakar algorithm, first implemented in the auto.arima
-d function (part of of	  the "forecast" package) in the R
-d language. 
+d   arimaauto selects the best ARIMA(p,d,q) or multiplicative
+d seasonal ARIMA(p,d,q)(P,D,Q) model, optionally with regressors,
+d using the Hyndman-Khandakar (2008) algorithm of the auto.arima()
+d function in R's "forecast" package. It returns the estimates of
+d the selected model as arima does. In the default mode, unit root
+d tests (HEGY, DF-GLS and KPSS) determine the orders of
+d differencing, and the best model is chosen by LLF, AIC, SIC or
+d AICc. With option r, arimaauto reproduces auto.arima() in Mata,
+d including its unit root tests, estimation and stepwise or
+d exhaustive search, and matches R's selected models, information
+d criteria, forecasts and prediction intervals. Forecasts with
+d prediction intervals are returned in both modes. 
 d
 d KW: ARIMA
 d KW: seasonal time series
 d KW: stationarity
+d KW: forecating
+d KW: auto.arima
 d
 d Requires: Stata version 15.1, hegy from SJ/st0453 and kpss from SSC (q.v.) 
 d
-d Distribution-Date: 20251218
+d Distribution-Date: 20261210
 d
 d Author: Ilya Bolotov, Prague University of Economics and Business
 d Support: email ilya.bolotov@@vse.cz

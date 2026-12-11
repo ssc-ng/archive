@@ -1,0 +1,25 @@
+d 'SELDECOMP': module to estimate raking-based reweighting decomposition of group differences in means
+d
+d  seldecomp decomposes the difference in means in a variable y
+d between two groups, a focal group and a reference group, using
+d the reweighting method of Pylypchuk and Selden (2008). This
+d approach relies on reweighting the focal group to match the
+d reference group with respect to the distribution of one or more
+d binary or categorical raking variables, implemented via raking
+d (iterative proportional fitting). 
+d
+d KW: mean diferecnes
+d KW: reweighting
+d KW: grouped data
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261210
+d
+d Author: Thomas A. Hegland, Agency for Healthcare Research and Quality
+d Support: email Thomas.Hegland@@ahrq.hhs.gov
+d
+f seldecomp.ado
+f seldecomp_estat.ado
+f seldecomp.sthlp
+f seldecomp_results.sthlp

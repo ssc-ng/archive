@@ -26,11 +26,11 @@ d Requires: Stata version 17
 d
 d Distribution-Date: 20261209
 d
+d Author: Parush Arora,  Ashoka University
+d Support: email parush.arora@@ashoka.edu.in
+d
 d Author: Rohan Wagle,  Ashoka University
 d Support: email rohan.wagle_ug2023@@ashoka.edu.in
-d
-d Author: Parush Arora,  Ashoka University
-d Support: email NA
 d
 f phdid.ado
 f phdid.sthlp

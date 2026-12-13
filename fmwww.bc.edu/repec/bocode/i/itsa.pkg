@@ -24,16 +24,15 @@ d multiple-group comparison (that is, the single treatment unit is
 d compared to a control group), and (3) a "triple-difference" ITSA,
 d in which a treatment unit is compared to two different sets of
 d controls. Additionally, itsa can estimate treatment effects for
-d multiple treatment periods. Because itsa is a wrapper for glm,
-d praisk, and betark, all available model options are allowed. 
-d
+d multiple sequential treatments. Because itsa is a wrapper for
+d glm, praisk, and betark, all available model options are allowed. d
 d KW: interrupted time series
 d KW: quasi-experimental studies
 d KW: causal inference
 d
 d Requires: Stata version 11
 d
-d Distribution-Date: 20261009
+d Distribution-Date: 20261212
 d
 d Author: Ariel Linden, Linden Consulting Group, LLC
 d Support: email alinden@@lindenconsulting.org

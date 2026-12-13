@@ -1,4 +1,6 @@
 {smcl}
+{* 10Dec2026}{...}
+{* 09Dec2026}{...}
 {* 06Oct2026}{...}
 {* 01Apr2026}{...}
 {* 10Feb2026}{...}
@@ -56,14 +58,16 @@ must be declared. See {helpb tsset}.
 {synopt:{opt sing:le}}indicates that {cmd:itsa} will be used for a single-group analysis {p_end}
 {synopt:{opt treat:id}{cmd:(#)}}specify the treated unit's identifier. Not required when only the treated unit is in the data 
 and {cmd:single} is specified {p_end}
-{synopt:{opt cont:id}{cmd:({it:{help numlist:numlist}}})}specify a list of identifiers to be used as control units in the multiple-group analysis; default is to use all{p_end}
+{synopt:{opt cont:id}{cmd:(}{it:{help numlist:numlist}} | {cmd:auto)}}specify a list of identifiers to be used as control units in the multiple-group analysis, or {cmd:auto} to select them automatically; default is to use all{p_end}
+{synopt:{opt pool}{cmd:({it:{help numlist:numlist}}})}restrict the candidate controls considered by {cmd:contid(auto)}; default is all nontreated units{p_end}
+{synopt:{opt min:cont}{cmd:(#)}}minimum number of controls selected by {cmd:contid(auto)}{p_end}
+{synopt:{opt max:cont}{cmd:(#)}}maximum number of controls selected by {cmd:contid(auto)}{p_end}
 {synopt:{opt contid2}{cmd:({it:{help numlist:numlist}}})}specify a list of identifiers to be used as a second set of control units in a triple difference analysis (DDD-ITSA) {p_end}
 {synopt:{opt praisk}}fit a {helpb praisk} model for continuous dependent variables. Default is to fit a {helpb glm} model with Newey-West standard errors {p_end}
 {synopt:{opt betark}}fit a {helpb betark} model for proportion or rate dependent variables that are greater than 0 and less than 1{p_end}
 {synopt:{opt fig:ure}[{cmd:(}{it:{help twoway_options:twoway_options}}{cmd:)}]}produce an interrupted time-series plot. Specifying {cmd:figure} without options uses the default 
 graph settings {p_end}
-{synopt:{opt low:ess}}plot a lowess smoothed line of {it:depvar} on {it:timevar} on the figure{p_end}
-{synopt:{opt bw:idth}{cmd:(#)}}smoothing parameter for lowess {p_end}
+{synopt:{opt low:ess}[{cmd:(#)}]}plot a lowess smoothed line of {it:depvar} on {it:timevar} on the figure; optionally specify the bandwidth{p_end}
 {synopt:{opt ci}}plot the confidence interval(s) on the figure {p_end}
 {synopt:{opt cf}}plot the counterfactual for the intervention period of a single-group ITSA on the figure {p_end}
 {synopt:{opt shad:e}{cmd:(}{it:{help datetime:date1}} ; {it:{help datetime:date2}}{cmd:)}}plot a shaded area on the figure between two dates, separated by a semicolon (e.g. {cmd:shade(21jan2020 ; 08feb2020)}) {p_end}
@@ -116,7 +120,7 @@ family(binomial) and HAC standard errors.
 comparison (that is, the single treatment unit is compared to a control
 group), and (3) a "triple-difference" ITSA, in which a treatment unit is compared
 to two different sets of controls. Additionally, {cmd:itsa} can estimate treatment 
-effects for multiple treatment periods. Because itsa is a wrapper for {helpb glm}, 
+effects for multiple sequential treatments. Because itsa is a wrapper for {helpb glm}, 
 {helpb praisk}, and {helpb betark}, all available model options are allowed. {p_end}
 
 
@@ -156,6 +160,40 @@ the same units as the panel variable specified in {cmd:tsset} {it:panelvar}
 {it:timevar}; see {helpb tsset}. If {cmd:contid()} is not specified, all
 nontreated units in the data will be used as controls.
 
+{pmore}
+{cmd:contid(auto)} selects the controls automatically. {cmd:itsa} searches for the
+set of candidate units whose simple average most closely tracks the treated unit
+over the preintervention period, on the scale of the specified model (for example,
+the log of the controls' average under a Poisson GLM). The criterion penalizes the
+difference in level, the drift in trend across the preintervention period, and the
+remaining period-to-period discrepancies. When {it:indepvars} are specified, they
+are balanced as well and together receive half of the total weight, shared equally
+among them. A factor variable (for example, {cmd:i.region}) is expanded into an
+indicator for each level and counts as one covariate, its share being split among
+its levels; interactions are not used. Balancing on additional variables may come at the cost of a
+poorer preintervention fit of {it:depvar}. To restrict the selection strictly to units sharing a characteristic
+with the treated unit (for example, the same region), list those units in {cmd:pool()} instead. At least 6
+nonmissing preintervention periods are required, and candidates with missing
+preintervention data are excluded. A selection summary is displayed, and the
+selected controls are returned in {cmd:r(contid)}.
+
+{pmore}
+In every multiple-group analysis (but not DDD-ITSA), {cmd:itsa} displays a
+pretreatment balance table comparing the treated unit with the average of the
+controls on {it:depvar} and {it:indepvars} (one row per level of a factor variable). 
+It reports the difference in level and in linear trend, both raw and standardized by 
+the pooled preintervention standard deviation (the trend as drift over the preintervention 
+period). Standardized values near 0 indicate good balance. The table is returned in {cmd:r(balance)}.
+
+{phang}
+{cmd:pool(}{it:numlist}{cmd:)} restricts the candidate controls considered by
+{cmd:contid(auto)} to the listed units. By default, all nontreated units are candidates.
+
+{phang}
+{cmd:mincont(}{it:#}{cmd:)} and {cmd:maxcont(}{it:#}{cmd:)} set the minimum and
+maximum number of controls that {cmd:contid(auto)} may select. By default, any
+number from 1 to all candidates may be selected.
+
 {phang}
 {cmd:contid2(}{it:numlist}{cmd:)} specifies a list of identifiers to be used as
 a second control group in a triple difference ITSA (DDD-ITA). The values entered must be
@@ -183,13 +221,12 @@ observations are averaged). Specifying {cmd:figure} without options uses the
 default graph settings.
 
 {phang}
-{cmd:lowess} plots a lowess smoothed line of {it:depvar} on {it:timevar}.
-
-{phang}
-{cmd:bwidth(#)} specifies the bandwidth. {cmd:bwidth(.8)} is the default.
-Centered subsets of N*{cmd:bwidth()} observations, {it:N} = number of observations,
+{cmd:lowess}[{cmd:(}{it:#}{cmd:)}] plots a lowess smoothed line of {it:depvar} on {it:timevar}.
+Specifying {cmd:lowess} without an argument uses the default bandwidth of 0.8. Specifying 
+{cmd:lowess(}{it:#}{cmd:)} sets the bandwidth to {it:#}, where 0 < {it:#} {ul:<} 1.
+Centered subsets of N*{it:#} observations, {it:N} = number of observations,
 are used for calculating smoothed values for each point in the data except for 
-endpoints, where smaller, uncentered subsets are used. The greater the {cmd:bwidth()}, 
+endpoints, where smaller, uncentered subsets are used. The greater the bandwidth, 
 the greater the smoothing.
 
 {phang}
@@ -401,7 +438,7 @@ lowess smoother to the graph {p_end}
 {phang3}{bf:{stata "actest, lags(12)": . actest, lags(12)}}{p_end}
 
 {pmore}
-We now specify two treatment periods and shade the area between them on the graph, We also add the confidence interval and lowess smoother to the graph {p_end}
+We now specify two sequential treatment periods and shade the area between them on the graph, We also add the confidence interval and lowess smoother to the graph {p_end}
 
 {phang3}{bf:{stata "itsa cigsale, single trperiod(1986; 1989) shade(1986; 1989) lag(1) fig posttrend ci low replace": . itsa cigsale, single trperiod(1986 ; 1989) shade(1986; 1989) lag(1) fig posttrend ci low replace}}{p_end}
 
@@ -441,7 +478,7 @@ Now we specify {cmd:praisk} to fit an AR(1) model and compute robust standard er
 {phang3}{bf:{stata "itsa cigsale, single treatid(3) trperiod(1989) posttr replace praisk lag(1) vce(robust) fig ci low":. itsa cigsale, single treatid(3) trperiod(1989) posttr replace praisk lag(1) vce(robust) fig ci low}} {p_end}
 
 {pmore}
-Here we specify two treatment periods and shade the area between them, starting in 1982 and 1989 and specify
+Here we specify two sequential treatment periods and shade the area between them, starting in 1982 and 1989 and specify
 that {cmd:xlabel()} shows 5-year increments. We also add a lowess smoother to the graph.
 
 {phang3}{bf:{stata "itsa cigsale, single treat(3) trperiod(1982; 1989) shade(1982; 1989) lag(1) fig low replace":. itsa cigsale, single treatid(3) trperiod(1982; 1989) shade(1982; 1989) lag(1) figure(xlabel(1970(5)2000)) low replace}}{p_end}
@@ -498,12 +535,17 @@ Now we use the rescaled count version of the outcome ({opt cigsale_count}) with 
 {phang3}{bf:{stata "itsa cigsale_count, trperiod(1989) treatid(3) lag(1) contid(4 8 19) replace posttrend f(poisson) fig ci": . itsa cigsale_count, trperiod(1989) treatid(3) lag(1) contid(4 8 19) replace posttrend f(poisson) fig ci}}
 
 {pmore}
+We now let {cmd:itsa} select the controls automatically, balancing on both {cmd:cigsale} and the covariate {cmd:retprice}. We also add a lowess smoother to the graph.
+
+{phang3}{bf:{stata "itsa cigsale retprice, treatid(3) trperiod(1989) contid(auto) lag(1) replace fig posttrend low": . itsa cigsale retprice, treatid(3) trperiod(1989) contid(auto) lag(1) replace fig posttrend low}}{p_end}
+
+{pmore}
 Here we add a covariate {cmd:retprice} to the model and specify that estimates be computed at the 99% level. We also add CIs to the graph. One can see that, with the addition of covariates, the estimates are no longer linear.   
 
 {phang3}{bf:{stata "itsa cigsale retprice, treatid(3) trperiod(1989) lag(1) replace fig posttrend ci level(99)": . itsa cigsale retprice, treatid(3) trperiod(1989) lag(1) replace fig posttrend ci level(99)}}{p_end}
 
 {pmore}
-Here we specify two treatment periods and shade the area between them on the graph. We also add CIs and lowess smoother.
+Here we specify two sequential treatment periods and shade the area between them on the graph. We also add CIs and lowess smoother.
 
 {phang3}{bf:{stata "itsa cigsale, treatid(3) trperiod(1986; 1989) shade(1986 ; 1989) lag(1) replace fig posttr ci low": . itsa cigsale, treatid(3) trperiod(1986; 1989) shade(1986 ; 1989) lag(1) replace fig posttr ci low}}
 
@@ -519,9 +561,9 @@ to the second control group {cmd:contid2()}. Here we assign Idaho and Montana to
 {phang3}{bf:{stata "itsa cigsale, treatid(3) trperiod(1989) lag(1) fig posttrend replace contid(8 19) contid2(4)":. itsa cigsale, treatid(3) trperiod(1989) lag(1) fig posttrend replace contid(8 19) contid2(4)}}{p_end}
 
 {pmore}
-Same as above but we now add a lowess smoother to better track the outcome over time amongst the group. We specify {cmd:bwidth(0.4)} to get better fits.  {p_end}
+Same as above but we now add a lowess smoother to better track the outcome over time amongst the group. We specify {cmd:lowess(0.4)} to set the bandwidth to 0.4 to get better fits.  {p_end}
 
-{phang3}{bf:{stata "itsa cigsale, treatid(3) trperiod(1989) lag(1) fig posttrend replace contid(8 19) contid2(4) low bwidth(0.4)":. itsa cigsale, treatid(3) trperiod(1989) lag(1) fig posttr repl contid(8 19) contid2(4) low bwidth(0.4)}} {p_end}
+{phang3}{bf:{stata "itsa cigsale, treatid(3) trperiod(1989) lag(1) fig posttrend replace contid(8 19) contid2(4) low(0.4)":. itsa cigsale, treatid(3) trperiod(1989) lag(1) fig posttr repl contid(8 19) contid2(4) low(0.4)}} {p_end}
 
 {pmore}
 We now request confidence intervals instead of the lowess smoother.  {p_end}

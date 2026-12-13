@@ -1,3 +1,5 @@
+*! 4.2.0 Ariel Linden 10Dec2026						// added automatic control selection and balance table
+*! 4.1.0 Ariel Linden 09Dec2026						// lowess now accepts an optional bandwidth, lowess(#); bwidth() removed
 *! 4.0.0 Ariel Linden 05Oct2026						// added betark
 *! 3.8.0 Ariel Linden 12Mar2026						// replaced prais with praisk; lag() required with no default
 *! 3.7.0 Ariel Linden 12Jan2026						// streamlined graphing section of MG-ITSA. Now when xvar is specified, graph will be consistent with SG-ITSA
@@ -53,21 +55,64 @@ version 11.0
 	LAG(string)													/// lag order: >= 0 for newey; >= 1 for praisk
 	[ TREATid(numlist min=1 max=1 int sort)						/// the ID of the treated unit
 	SINGle														/// specify single group ITSA
-	CONTid(numlist int sort)									/// IDs of controls (type 3: MG-ITSA)
+	CONTid(string)												/// IDs of controls (type 3: MG-ITSA)
+	POOL(numlist int sort)										///
+	MINcont(integer 0)											///
+	MAXcont(integer 0)											///
 	CONTid2(numlist int sort)									/// IDs of second set of controls for type 4 (DDD-ITSA)
 	PRAISK														/// estimate Prais(k) model
-	BETARK														///
+	BETARK														/// estimate a beta regression model
     POSTTRend													/// produce post-trend estimates
 	FIGure   FIGure2(str asis)									/// generate figure
 	SHADe(string)												/// shading area of graph (for wash-out)
 	SMIN(numlist min=1 max=1)									/// manually adjust min y-label for shade
 	SMAX(numlist min=1 max=1)									///	manually adjust max y-label for shade
 	LOWess														/// lowess smoother line
-	BWidth(string)												/// adjust bandwidth for lowess smoother
+	LOWess2(numlist min=1 max=1 >0 <=1)							/// lowess with bwidth
 	CI															/// confidence interval
 	CF															/// counterfactual (single-group only)
 	NAT(int 5)													/// UNDOCUMENTED change _natscale #_n (for shade())
 	REPLace PREfix(str) *]
+
+	if "`lowess2'" != "" local lowess lowess
+
+	local autoc = 0
+	if "`contid'" != "" {
+		if "`contid'" == "auto" local autoc = 1
+		else {
+			numlist "`contid'", integer sort
+			local contid `r(numlist)'
+		}
+	}
+	if `autoc' == 0 & "`pool'" != "" {
+		di as err "pool() may only be specified with contid(auto)"
+		exit 198
+	}
+	if `autoc' == 0 & `maxcont' != 0 {
+		di as err "maxcont() may only be specified with contid(auto)"
+		exit 198
+	}
+	if `autoc' == 1 & "`contid2'" != "" {
+		di as err "contid(auto) may not be combined with contid2()"
+		exit 198
+	}
+	if `maxcont' < 0 {
+		di as err "maxcont() must be a positive integer"
+		exit 198
+	}
+	if `autoc' == 0 & `mincont' != 0 {
+		di as err "mincont() may only be specified with contid(auto)"
+		exit 198
+	}
+	if `mincont' < 0 {
+		di as err "mincont() must be a positive integer"
+		exit 198
+	}
+	if `maxcont' > 0 & `mincont' > `maxcont' {
+		di as err "mincont() may not exceed maxcont()"
+		exit 198
+	}
+	local dobal = ("`single'" == "" & "`contid2'" == "")
 
 	if "`praisk'" != "" & "`betark'" != "" {
 		di as err "praisk and betark options may not be combined"
@@ -105,6 +150,8 @@ version 11.0
 	}
 
 	gettoken dvar1 xvar : varlist
+	local dname = strtoname("`dvar1'", 0)
+	local dbase = reverse(substr(reverse("`dvar1'"), 1, strpos(reverse("`dvar1'") + ".", ".") - 1))
 
 	di _n // new line between command line and tsset in output
 	quietly {
@@ -279,6 +326,186 @@ version 11.0
 		else if `multi_pnl'== 1 &  "`single'" =="" & "`contid2'" != "" {
 			local atype = 4
 		}
+		local cvx
+		local cvlab
+		local cvgrp
+		local cvn = 0
+		local cvg = 0
+		if (`autoc' | `dobal') & `multi_pnl' {
+			foreach v of local xvar {
+				capture tsunab bvl : `v'
+				if !_rc {
+					foreach bv of local bvl {
+						if "`bv'" != "`dvar1'" & !`: list bv in cvlab' {
+							local ++cvg
+							local ++cvn
+							tempvar cv`cvn'
+							gen double `cv`cvn'' = `bv' if `touse'
+							local cvx `cvx' `cv`cvn''
+							local cvlab `cvlab' `bv'
+							local cvgrp `cvgrp' `cvg'
+						}
+					}
+				}
+				else if !strpos("`v'", "#") {
+					capture _itsa_fvterm `v' if `touse'
+					if !_rc {
+						local fvv `r(vars)'
+						local fvl `r(levs)'
+						local nfv : word count `fvv'
+						if `nfv' > 0 local ++cvg
+						forvalues k = 1/`nfv' {
+							local vn : word `k' of `fvv'
+							local lv : word `k' of `fvl'
+							if "`lv'" == "." local lb `vn'
+							else local lb `lv'.`vn'
+							if !`: list lb in cvlab' {
+								local ++cvn
+								tempvar cv`cvn'
+								if "`lv'" == "." gen double `cv`cvn'' = `vn' if `touse'
+								else gen double `cv`cvn'' = (`vn' == `lv') if `touse' & !missing(`vn')
+								local cvx `cvx' `cv`cvn''
+								local cvlab `cvlab' `lb'
+								local cvgrp `cvgrp' `cvg'
+							}
+						}
+					}
+				}
+			}
+		}
+		if `autoc' {
+			if "`pool'" != "" {
+				levelsof `pvar', local(levp)
+				if !`: list pool in levp' {
+					noi di as err "at least one unit in pool() not found in panel variable: check pool()"
+					exit 498
+				}
+				if `: list treatid in pool' {
+					noi di as err "treated ID appears in pool(): check pool() and treatid()"
+					exit 498
+				}
+				local acpool pool(`pool')
+			}
+			tempvar acy acz acin
+			gen double `acy' = `dvar1' if `touse'
+			local trstart : word 1 of `trperiod'
+			local aclink Identity
+			local aclinkf
+			if "`praisk'" == "" {
+				if "`betark'" != "" {
+					local aclink Logit
+					capture betark `acy' if `touse' & `pvar' == `treatid' & `tvar' < `trstart', lag(`lag') `options'
+					if !_rc & `"`e(linkt)'"' != "" local aclink `e(linkt)'
+				}
+				else {
+					local aclink
+					capture glm2 `acy' if `touse' & `pvar' == `treatid' & `tvar' < `trstart', force nodisplay `options'
+					if !_rc {
+						local aclink `e(linkt)'
+						local aclinkf `e(linkf)'
+					}
+				}
+			}
+			local lk = 0
+			local acpw = 1
+			gen double `acz' = .
+			if "`aclink'" == "Identity" {
+				local lk = 1
+				replace `acz' = `acy'
+			}
+			else if "`aclink'" == "Logit" {
+				local lk = 2
+				replace `acz' = logit(`acy')
+			}
+			else if "`aclink'" == "Probit" {
+				local lk = 3
+				replace `acz' = invnormal(`acy')
+			}
+			else if "`aclink'" == "Log" {
+				local lk = 4
+				replace `acz' = ln(`acy')
+			}
+			else if strpos("`aclink'", "omplementary") {
+				local lk = 5
+				replace `acz' = ln(-ln(1 - `acy'))
+			}
+			else if "`aclink'" == "Log-log" {
+				local lk = 6
+				replace `acz' = -ln(-ln(`acy'))
+			}
+			else if "`aclink'" == "Log complement" {
+				local lk = 7
+				replace `acz' = ln(1 - `acy')
+			}
+			else if "`aclink'" == "Reciprocal" {
+				local lk = 9
+				local acpw = -1
+				replace `acz' = 1/`acy'
+			}
+			else if "`aclink'" == "Power(-2)" {
+				local lk = 9
+				local acpw = -2
+				replace `acz' = 1/(`acy'^2)
+			}
+			else if "`aclink'" == "Power" {
+				if regexm("`aclinkf'", "\(([-0-9.]+)\)") {
+					local lk = 9
+					local acpw = real(regexs(1))
+					replace `acz' = `acy'^`acpw'
+				}
+			}
+			local accov
+			if "`cvx'" != "" local accov covars(`cvx') groups(`cvgrp')
+			gen byte `acin' = (`touse' != 0) & (`tvar' < `trstart')
+			if "`pool'" != "" {
+				tempvar acp
+				gen byte `acp' = `pvar' == `treatid'
+				foreach p of local pool {
+					replace `acp' = 1 if `pvar' == `p'
+				}
+				replace `acin' = `acin' & `acp'
+			}
+			local lkuse = 1
+			if "`betark'" != "" {
+				count if `acin' & !missing(`acy') & missing(`acz')
+				if `lk' == 0 {
+					replace `acz' = `acy'
+					local ac_scale "Raw (no transform for `aclink' link)"
+				}
+				else if r(N) > 0 {
+					replace `acz' = `acy'
+					local ac_scale "Raw (`aclink' link undefined for some values)"
+				}
+				else local ac_scale "`aclink' (mean of transformed values)"
+			}
+			else {
+				count if `acin' & `pvar' == `treatid' & !missing(`acy') & missing(`acz')
+				local acbad = r(N)
+				replace `acz' = `acy'
+				if `lk' == 0 {
+					local ac_scale "Raw (no transform for `aclink' link)"
+					if "`aclink'" == "" local ac_scale "Raw (link not recognized)"
+				}
+				else if `acbad' > 0 local ac_scale "Raw (`aclink' link undefined for treated unit)"
+				else if `lk' == 1 local ac_scale "Raw (identity link)"
+				else {
+					local lkuse = `lk'
+					local ac_scale "`aclink' link of control mean"
+				}
+			}
+			_itsa_autocontrol `acz' if `touse', pvar(`pvar') tvar(`tvar') treatid(`treatid') trstart(`trstart') `acpool' mincont(`mincont') maxcont(`maxcont') link(`lkuse') power(`acpw') `accov'
+			local contid `r(contid)'
+			local ac_contid `r(contid)'
+			local ac_method `r(method)'
+			local ac_npool = r(n_pool)
+			local ac_nuse = r(n_use)
+			local ac_nsel = r(n_sel)
+			local ac_T0 = r(T0)
+			local ac_critval = r(critval)
+			local ac_rmse = r(rmse)
+			tempname acinfo
+			matrix `acinfo' = r(info)
+		}
 		if "`contid'" !="" {
 			/* check if all supplied contids are found in pvar */
 			quietly levelsof `pvar', local(levp)
@@ -312,6 +539,26 @@ version 11.0
 			}
 		}
 		
+		if `multi_pnl' == 0 local dobal = 0
+		if `dobal' {
+			local trstart : word 1 of `trperiod'
+			local bcont
+			if "`contid'" != "" local bcont contid(`contid')
+			local bfirst `dvar1'
+			local blab `dvar1'
+			if "`betark'" != "" {
+				tempvar blogit
+				gen double `blogit' = logit(`dvar1')
+				local bfirst `blogit'
+				local blab logit(`dvar1')
+			}
+			local blab `blab' `cvlab'
+			_itsa_balance `bfirst' `cvx' if `touse', pvar(`pvar') tvar(`tvar') treatid(`treatid') trstart(`trstart') `bcont'
+			tempname acbal
+			matrix `acbal' = r(balance)
+			matrix rownames `acbal' = `dvar1' `cvlab'
+		}
+
 		/* identify specified controls and insert commas */
 		if "`contid'" != "" & !strpos("`contid'", ",") {
 			local contid : subinstr local contid " " ",", all
@@ -343,23 +590,17 @@ version 11.0
 		}
 		
 		/* clone dvar and replace "." with "_" if dvar includes time series operator (e.g. l1. or d1.)  */
-		if strpos("`dvar1'",".") != 0 {
-			tempvar dvar2
-			gen `dvar2' = `dvar1'
-			local dvar = "_" + subinstr("`dvar1'",".","_",.)
-			local dvar  `prefix'`dvar'
-			rename `dvar2' `dvar'
-			local w : variable label `dvar1'
-			if `"`w'"' != "" label variable `dvar' `"`w'"'			
-		}
-		else {
-			tempvar dvar2
-			gen `dvar2' = `dvar1'
-			local dvar _`dvar1'
-			local dvar  `prefix'`dvar'
-			rename `dvar2' `dvar'
-			local w : variable label `dvar1'
-			if `"`w'"' != "" label variable `dvar' `"`w'"'
+		tempvar dvar2
+		gen `dvar2' = `dvar1'
+		local dvar `prefix'_`dname'
+		rename `dvar2' `dvar'
+		local w : variable label `dbase'
+		if `"`w'"' != "" label variable `dvar' `"`w'"'
+		if inlist(`atype', 1, 2) local pname `prefix'_s_`dname'_pred
+		else local pname `prefix'_m_`dvar'_pred
+		if length("`pname'") > 32 {
+			noi di as err "variable name `pname' would exceed 32 characters: use a shorter {it:depvar} name or prefix()"
+			exit 198
 		}
 
 		/* ensure no repeated values of timevar (implying multiple panels) */
@@ -369,6 +610,47 @@ version 11.0
 		sum `_timedif', meanonly
 		local min = r(min)
 	} // end quietly
+	
+	if `autoc' {
+		di as txt "Automatic control selection"
+		di as txt "  Candidate controls:" _col(26) as res `ac_npool'
+		if `ac_nuse' < `ac_npool' {
+			di as txt "  Excluded (missing data):" _col(26) as res `ac_npool' - `ac_nuse'
+		}
+		di as txt "  Pretreatment periods:" _col(26) as res `ac_T0'
+		di as txt "  Matching scale:" _col(26) as res "`ac_scale'"
+		local ac_rmsed : di %9.4f `ac_rmse'
+		di as txt "  Pretreatment RMSE:" _col(26) as res trim("`ac_rmsed'")
+		di as txt "  Selected controls:" _col(26) as res "`ac_contid'"
+		di
+	}
+	if `dobal' {
+		local bw = 12
+		foreach v of local blab {
+			local bw = max(`bw', length("`v'"))
+		}
+		local bw = min(`bw', 32)
+		local bw1 = `bw' + 1
+		local bnote
+		if "`betark'" != "" local bnote ", except the outcome, which is on the logit scale used by betark"
+		di as txt "Pretreatment balance: treated vs. average of controls"
+		di as txt "{hline `bw1'}{c TT}{hline 60}"
+		di as txt "{space `bw1'}{c |}{space 32}[Level diff]{space 4}[Trend diff]"
+		di as txt %`bw's "Variable" " {c |} Periods   Treated  Controls     Diff   Std.     Diff   Std."
+		di as txt "{hline `bw1'}{c +}{hline 60}"
+		local i = 0
+		foreach v of local blab {
+			local ++i
+			di as txt %`bw's abbrev("`v'", `bw') " {c |}" as res " " %7.0f `acbal'[`i',1] " " %9.3f `acbal'[`i',2] " " %9.3f `acbal'[`i',3] " " %8.3f `acbal'[`i',4] " " %6.3f `acbal'[`i',5] " " %8.3f `acbal'[`i',6] " " %6.3f `acbal'[`i',7]
+		}
+		di as txt "{hline `bw1'}{c BT}{hline 60}"
+		di as txt "{p 0 6 2}Note: Periods = number of preintervention periods with no missing values for the treated unit and all controls.{p_end}"
+		di as txt "{p 6 6 2}Level diff = mean difference (treated minus controls).{p_end}"
+		di as txt "{p 6 6 2}Trend diff = difference in linear slopes per period.{p_end}"
+		di as txt "{p 6 6 2}Std. = standardized by the pooled preintervention SD (trend: drift over the preintervention span).{p_end}"
+		di as txt "{p 6 6 2}Values are on the original scale of each variable`bnote'.{p_end}"
+		di
+	}
 	
 	/*************************************************
 	  TYPE 1 ANALYSIS: SINGLE GROUP IN DATA
@@ -395,7 +677,7 @@ version 11.0
 		/* run Praisk or Newey regression */
 		tsset
 		if "`praisk'" != "" {
-			praisk `dvar' `rhs' `xvar' if `touse' , lag(`lag') `options'
+			praisk `dvar1' `rhs' `xvar' if `touse' , lag(`lag') `options'
 			/* create matrix of r(table) to ensure it is available */
 			matrix table = r(table)
 			
@@ -407,13 +689,13 @@ version 11.0
 			local cil `=length("`clv'")'			
 			
 			if "`ci'" == "" {
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() if e(sample)
+				quietly predictnl `prefix'_s_`dname'_pred = predict() if e(sample)
 			}
 			else {
 				tempvar lcl ucl
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() if e(sample), ci(`lcl' `ucl')  df(`e(df_r)') level(`clv')	
+				quietly predictnl `prefix'_s_`dname'_pred = predict() if e(sample), ci(`lcl' `ucl')  df(`e(df_r)') level(`clv')	
 			}
-			local itsavars `dvar' `rhs' `prefix'_s_`dvar1'_pred
+			local itsavars `dvar' `rhs' `prefix'_s_`dname'_pred
 			char def _dta[`prefix'_itsavars] "`itsavars'"
 		} // end praisk
 		/* if betark is specified */
@@ -432,26 +714,26 @@ version 11.0
 			local cil `=length("`clv'")'
 			
 			if "`ci'" == "" {
-				quietly predict `prefix'_s_`dvar1'_pred if e(sample), xb
-				quietly replace `prefix'_s_`dvar1'_pred = invlogit(`prefix'_s_`dvar1'_pred) if e(sample)
+				quietly predict `prefix'_s_`dname'_pred if e(sample), xb
+				quietly replace `prefix'_s_`dname'_pred = invlogit(`prefix'_s_`dname'_pred) if e(sample)
 			}
 			else {
 				tempvar lcl ucl
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict(xb) if e(sample), ci(`lcl' `ucl') level(`clv')
-				quietly replace `prefix'_s_`dvar1'_pred = invlogit(`prefix'_s_`dvar1'_pred) if e(sample)
+				quietly predictnl `prefix'_s_`dname'_pred = predict(xb) if e(sample), ci(`lcl' `ucl') level(`clv')
+				quietly replace `prefix'_s_`dname'_pred = invlogit(`prefix'_s_`dname'_pred) if e(sample)
 				quietly replace `lcl' = invlogit(`lcl') if e(sample)
 				quietly replace `ucl' = invlogit(`ucl') if e(sample)
 			}
-			local itsavars `dvar' `rhs' `prefix'_s_`dvar1'_pred
+			local itsavars `dvar' `rhs' `prefix'_s_`dname'_pred
 			char def _dta[`prefix'_itsavars] "`itsavars'"
 		}
 		/* run a GLM model */
 		else {
 			* first run is to get values for vfactor
-			qui glm2 `dvar' `rhs' `xvar'  if `touse' [`weight' `exp'], force nodisplay `options'
+			qui glm2 `dvar1' `rhs' `xvar'  if `touse' [`weight' `exp'], force nodisplay `options'
 			local vfac =  `e(N)'  /  `e(df)'
 			* rerun it again, now with adjustment for autocorrelation
-			glm2 `dvar' `rhs' `xvar'  if `touse' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'	
+			glm2 `dvar1' `rhs' `xvar'  if `touse' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'	
 			/* create matrix of r(table) to ensure it is available */
 			matrix table = r(table)
 			
@@ -463,13 +745,13 @@ version 11.0
 			local cil `=length("`clv'")'			
 			
 			if "`ci'" == "" {
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() if e(sample)
+				quietly predictnl `prefix'_s_`dname'_pred = predict() if e(sample)
 			}
 			else {
 				tempvar lcl ucl
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() if e(sample), ci(`lcl' `ucl') level(`clv') 
+				quietly predictnl `prefix'_s_`dname'_pred = predict() if e(sample), ci(`lcl' `ucl') level(`clv') 
 			}
-			local itsavars `dvar' `rhs' `prefix'_s_`dvar1'_pred
+			local itsavars `dvar' `rhs' `prefix'_s_`dname'_pred
 			char def _dta[`prefix'_itsavars] "`itsavars'"
 		} // end glm	
 		
@@ -541,8 +823,8 @@ version 11.0
 			
 				// if another power is specified as the link, predict probabilities
 				else if e(linkt) == "Power" {
-					if ustrregexm(e(linkf), "\(([-0-9]+)\)") {
-						local power = ustrregexs(1)
+					if regexm(e(linkf), "\(([-0-9]+)\)") {
+						local power = regexs(1)
 						qui gen `_cf' = `text' if `touse'
 						qui replace `_cf' = `_cf'^(1/`power') if `touse'
 					}
@@ -550,8 +832,8 @@ version 11.0
 			
 				// if odds power link, predict probabilities
 				else if e(linkt) == "Odds power" {
-					if ustrregexm(e(linkf), "\(([-0-9]+)\)") {
-						local power = ustrregexs(1)		
+					if regexm(e(linkf), "\(([-0-9]+)\)") {
+						local power = regexs(1)		
 						qui gen `_cf' = `text' if `touse'	
 						replace `_cf' = 1 / (1 + (1 + `power' * `_cf')^(-1 / `power')) if `touse'
 					}
@@ -631,7 +913,8 @@ version 11.0
 
 		if `"`figure'`figure2'"' != "" {   /* Start Figure Loop */
 			/* graph; get variable labels if they exist */
-			local ydesc : var label `dvar'
+			local ydesc
+			if strpos("`dvar1'", ".") == 0 local ydesc : var label `dvar'
 			if `"`ydesc'"' == "" local ydesc "`dvar1'"
 			local tdesc : var label `tvar'
 			if `"`tdesc'"' == "" local tdesc "`tvar'"
@@ -648,7 +931,7 @@ version 11.0
 		/* CREATE PREDICTED VALUE FOR PLOTS */
 		quietly {
 			tempvar ypred_t
-			gen `ypred_t' = `prefix'_s_`dvar1'_pred
+			gen `ypred_t' = `prefix'_s_`dname'_pred
 			local tct: word count `trperiod'
 			local tmax: word `tct' of `trperiod'
 			local k = 0
@@ -795,8 +1078,8 @@ version 11.0
 
 		/* lowess graph */
 		if "`lowess'" != "" {
-			if "`bwidth'" != "" {
-				local low (lowess `dvar' `tvar' if `touse', lcolor(red) lpattern(solid) bw(`bwidth'))
+			if "`lowess2'" != "" {
+				local low (lowess `dvar' `tvar' if `touse', lcolor(red) lpattern(solid) bw(`lowess2'))
 			}
 			else {
 				local low (lowess `dvar' `tvar' if `touse', lcolor(red) lpattern(solid))				
@@ -869,7 +1152,7 @@ version 11.0
 		/* run Praisk or GLM (Newey) regression */
 		tsset
 		if "`praisk'" != "" {
-			praisk `dvar' `rhs' `xvar' if `touse' & `pvar'==`treatid' , lag(`lag') `options'
+			praisk `dvar1' `rhs' `xvar' if `touse' & `pvar'==`treatid' , lag(`lag') `options'
 			/* create matrix of r(table) to ensure it is available */
 			matrix table =r(table)
 			
@@ -881,13 +1164,13 @@ version 11.0
 			local cil `=length("`clv'")'
 			
 			if "`ci'" == "" {
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() //if e(sample)
+				quietly predictnl `prefix'_s_`dname'_pred = predict() //if e(sample)
 			}
 			else {
 				tempvar lcl ucl
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() if e(sample), ci(`lcl' `ucl')  df(`e(df_r)') level(`clv')	
+				quietly predictnl `prefix'_s_`dname'_pred = predict() if e(sample), ci(`lcl' `ucl')  df(`e(df_r)') level(`clv')	
 			}
-			local itsavars `dvar' `rhs' `prefix'_s_`dvar1'_pred
+			local itsavars `dvar' `rhs' `prefix'_s_`dname'_pred
 			char def _dta[`prefix'_itsavars] "`itsavars'"
 		
 		} // end praisk
@@ -907,26 +1190,26 @@ version 11.0
 			local cil `=length("`clv'")'
 			
 			if "`ci'" == "" {
-				quietly predict `prefix'_s_`dvar1'_pred if e(sample), xb
-				quietly replace `prefix'_s_`dvar1'_pred = invlogit(`prefix'_s_`dvar1'_pred) if e(sample)
+				quietly predict `prefix'_s_`dname'_pred if e(sample), xb
+				quietly replace `prefix'_s_`dname'_pred = invlogit(`prefix'_s_`dname'_pred) if e(sample)
 			}
 			else {
 				tempvar lcl ucl
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict(xb) if e(sample), ci(`lcl' `ucl') level(`clv')
-				quietly replace `prefix'_s_`dvar1'_pred = invlogit(`prefix'_s_`dvar1'_pred) if e(sample)
+				quietly predictnl `prefix'_s_`dname'_pred = predict(xb) if e(sample), ci(`lcl' `ucl') level(`clv')
+				quietly replace `prefix'_s_`dname'_pred = invlogit(`prefix'_s_`dname'_pred) if e(sample)
 				quietly replace `lcl' = invlogit(`lcl') if e(sample)
 				quietly replace `ucl' = invlogit(`ucl') if e(sample)
 			}
-			local itsavars `dvar' `rhs' `prefix'_s_`dvar1'_pred
+			local itsavars `dvar' `rhs' `prefix'_s_`dname'_pred
 			char def _dta[`prefix'_itsavars] "`itsavars'"
 		}
 		/* GLM */
 		else {
 			* first run is to get values for vfactor
-			qui glm2 `dvar' `rhs' `xvar' if `touse' & `pvar'==`treatid' [`weight' `exp'], force nodisplay `options'
+			qui glm2 `dvar1' `rhs' `xvar' if `touse' & `pvar'==`treatid' [`weight' `exp'], force nodisplay `options'
 			local vfac =  `e(N)'  /  `e(df)'
 			* rerun it again, now with adjustment for autocorrelation
-			glm2 `dvar' `rhs' `xvar' if `touse' & `pvar'==`treatid' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'	
+			glm2 `dvar1' `rhs' `xvar' if `touse' & `pvar'==`treatid' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'	
 			/* create matrix of r(table) to ensure it is available */
 			matrix table =r(table)
 			
@@ -938,13 +1221,13 @@ version 11.0
 			local cil `=length("`clv'")'
 			
 			if "`ci'" == "" {
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() if e(sample)
+				quietly predictnl `prefix'_s_`dname'_pred = predict() if e(sample)
 			}
 			else {
 				tempvar lcl ucl
-				quietly predictnl `prefix'_s_`dvar1'_pred = predict() if e(sample), ci(`lcl' `ucl') level(`clv') 
+				quietly predictnl `prefix'_s_`dname'_pred = predict() if e(sample), ci(`lcl' `ucl') level(`clv') 
 			}
-			local itsavars `dvar' `rhs' `prefix'_s_`dvar1'_pred
+			local itsavars `dvar' `rhs' `prefix'_s_`dname'_pred
 			char def _dta[`prefix'_itsavars] "`itsavars'"
 		
 		}
@@ -1017,8 +1300,8 @@ version 11.0
 			
 				// if another power is specified as the link, predict probabilities
 				else if e(linkt) == "Power" {
-					if ustrregexm(e(linkf), "\(([-0-9]+)\)") {
-						local power = ustrregexs(1)
+					if regexm(e(linkf), "\(([-0-9]+)\)") {
+						local power = regexs(1)
 						qui gen `_cf' = `text' if `touse'
 						qui replace `_cf' = `_cf'^(1/`power') if `touse'
 					}
@@ -1026,8 +1309,8 @@ version 11.0
 			
 				// if odds power link, predict probabilities
 				else if e(linkt) == "Odds power" {
-					if ustrregexm(e(linkf), "\(([-0-9]+)\)") {
-						local power = ustrregexs(1)		
+					if regexm(e(linkf), "\(([-0-9]+)\)") {
+						local power = regexs(1)		
 						qui gen `_cf' = `text' if `touse'	
 						replace `_cf' = 1 / (1 + (1 + `power' * `_cf')^(-1 / `power'))
 					}
@@ -1107,7 +1390,8 @@ version 11.0
 		*************************************************/
 		if `"`figure'`figure2'"' != "" {   /* Start Figure Loop */
 			/* graph; get variable labels if they exist */
-			local ydesc : var label `dvar'
+			local ydesc
+			if strpos("`dvar1'", ".") == 0 local ydesc : var label `dvar'
 			if `"`ydesc'"' == "" local ydesc "`dvar1'"
 			local tdesc : var label `tvar'
 			if `"`tdesc'"' == "" local tdesc "`tvar'"
@@ -1128,7 +1412,7 @@ version 11.0
 			/* create predicted values for plots */
 			quietly {
 				tempvar ypred_t
-				gen `ypred_t' = `prefix'_s_`dvar1'_pred
+				gen `ypred_t' = `prefix'_s_`dname'_pred
 
 				local tct: word count `trperiod'
 				local tmax: word `tct' of `trperiod'
@@ -1276,8 +1560,8 @@ version 11.0
 
 				/* lowess graph */
 				if "`lowess'" != "" {
-					if "`bwidth'" != "" {
-						local low (lowess `dvar' `tvar' if `pvar'==`treatid' & `touse', lcolor(red) lpattern(solid) bw(`bwidth'))				
+					if "`lowess2'" != "" {
+						local low (lowess `dvar' `tvar' if `pvar'==`treatid' & `touse', lcolor(red) lpattern(solid) bw(`lowess2'))				
 					}
 					else {
 						local low (lowess `dvar' `tvar' if `pvar'==`treatid' & `touse', lcolor(red) lpattern(solid))			
@@ -1351,7 +1635,7 @@ version 11.0
 		/* run Praisk or Newey regression */
 		tsset
 		if "`praisk'" != "" {
-			praisk `dvar' `rhs' `xvar' if `touse' `if2' , lag(`lag') `options'
+			praisk `dvar1' `rhs' `xvar' if `touse' `if2' , lag(`lag') `options'
 			/* create matrix of r(table) to ensure it is available for -itsamatch- */
 			matrix table =r(table)
 			
@@ -1371,10 +1655,10 @@ version 11.0
 		}
 		else {
 			* first run is to get values for vfactor
-			qui glm2 `dvar' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force nodisplay `options'
+			qui glm2 `dvar1' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force nodisplay `options'
 			local vfac =  `e(N)'  /  `e(df)'
 			* rerun it again, now with adjustment for autocorrelation
-			glm2 `dvar' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'
+			glm2 `dvar1' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'
 			
 			/* create matrix of r(table) to ensure it is available for -itsamatch- */
 			matrix table =r(table)
@@ -1513,7 +1797,8 @@ version 11.0
 		if `"`figure'`figure2'"' != "" {   /* Start Figure Loop */
 
 			/* graph; get variable labels if they exist */
-			local ydesc : var label `dvar'
+			local ydesc
+			if strpos("`dvar1'", ".") == 0 local ydesc : var label `dvar'
 					if `"`ydesc'"' == "" local ydesc "`dvar1'"
 			local tdesc : var label `tvar'
 			if `"`tdesc'"' == "" local tdesc "`tvar'"
@@ -1830,9 +2115,9 @@ version 11.0
 				#delim cr
 
 				if "`lowess'" != "" {
-					if "`bwidth'" != "" {
-						local lowt (lowess `dvar_t'  `tvar', lcolor(red) lpattern(solid) bw(`bwidth')) 
-						local lowc (lowess `dvar_c'  `tvar', lcolor(orange) lpattern(solid) bw(`bwidth'))	
+					if "`lowess2'" != "" {
+						local lowt (lowess `dvar_t'  `tvar', lcolor(red) lpattern(solid) bw(`lowess2')) 
+						local lowc (lowess `dvar_c'  `tvar', lcolor(orange) lpattern(solid) bw(`lowess2'))	
 					}
 					else {
 						local lowt (lowess `dvar_t'  `tvar', lcolor(red) lpattern(solid)) 
@@ -1893,7 +2178,7 @@ version 11.0
 		tsset
 		// praisk model
 		if "`praisk'" != "" {
-			praisk `dvar' `rhs' `xvar' if `touse' `if2' , lag(`lag') `options'
+			praisk `dvar1' `rhs' `xvar' if `touse' `if2' , lag(`lag') `options'
 			matrix table =r(table)
 			local z_t t
 			local z_t_p P>|t|				
@@ -1911,9 +2196,9 @@ version 11.0
 		}
 		// glm model
 		else {
-			qui glm2 `dvar' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force nodisplay `options'
+			qui glm2 `dvar1' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force nodisplay `options'
 			local vfac =  `e(N)'  /  `e(df)'
-			glm2 `dvar' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'
+			glm2 `dvar1' `rhs' `xvar' if `touse' `if2' [`weight' `exp'], force vce(hac nwest `lag') vfactor(`vfac') `options'
 			matrix table =r(table)
 			local z_t z
 			local z_t_p P>|z|			
@@ -2115,7 +2400,8 @@ version 11.0
 		 ************************************************/
 
 		if `"`figure'`figure2'"' != "" {
-			local ydesc : var label `dvar'
+			local ydesc
+			if strpos("`dvar1'", ".") == 0 local ydesc : var label `dvar'
 			if `"`ydesc'"' == "" local ydesc "`dvar1'"
 			local tdesc : var label `tvar'
 			if `"`tdesc'"' == "" local tdesc "`tvar'"
@@ -2496,10 +2782,10 @@ version 11.0
     
 				// lowess
 				if "`lowess'" != "" {
-					if "`bwidth'" != "" {
-						local lowt (lowess `dvar_t' `tvar', lcolor(red) lpattern(solid) bw(`bwidth'))
-						local lowc1 (lowess `dvar_c1' `tvar', lcolor(orange) lpattern(solid) bw(`bwidth'))
-						local lowc2 (lowess `dvar_c2' `tvar', lcolor(purple) lpattern(solid) bw(`bwidth'))
+					if "`lowess2'" != "" {
+						local lowt (lowess `dvar_t' `tvar', lcolor(red) lpattern(solid) bw(`lowess2'))
+						local lowc1 (lowess `dvar_c1' `tvar', lcolor(orange) lpattern(solid) bw(`lowess2'))
+						local lowc2 (lowess `dvar_c2' `tvar', lcolor(purple) lpattern(solid) bw(`lowess2'))
 					}
 					else {
 						local lowt (lowess `dvar_t' `tvar', lcolor(red) lpattern(solid))
@@ -2542,6 +2828,19 @@ version 11.0
 
 	} // end type 4
 	
+	if `autoc' {
+		return local contid "`ac_contid'"
+		return local ac_method "`ac_method'"
+		return local ac_scale "`ac_scale'"
+		return scalar ac_npool = `ac_npool'
+		return scalar ac_nuse = `ac_nuse'
+		return scalar ac_nsel = `ac_nsel'
+		return scalar ac_T0 = `ac_T0'
+		return scalar ac_critval = `ac_critval'
+		return scalar ac_rmse = `ac_rmse'
+		return matrix ac_info = `acinfo'
+	}
+	if `dobal' return matrix balance = `acbal'
 	// save estimation table
 	return matrix table = table	
 
@@ -3047,4 +3346,583 @@ version 11.0
 
 		// save the local		
 		ret local mleg `mleg'			
+end
+
+program define _itsa_fvterm, rclass
+version 11.0
+	syntax anything(name=term) [if]
+	marksample touse, novarlist
+	fvexpand `term' if `touse'
+	local els `r(varlist)'
+	local vars
+	local levs
+	foreach e of local els {
+		if substr("`e'", 1, 2) == "c." {
+			local vars `vars' `=substr("`e'", 3, .)'
+			local levs `levs' .
+		}
+		else {
+			gettoken lv rest : e, parse(".")
+			gettoken dot vn : rest, parse(".")
+			local lv = regexr("`lv'", "[a-z]+", "")
+			if "`lv'" != "" & "`vn'" != "" {
+				local vars `vars' `vn'
+				local levs `levs' `lv'
+			}
+		}
+	}
+	return local vars `vars'
+	return local levs `levs'
+end
+
+program define _itsa_autocontrol, rclass
+version 11.0
+	syntax varname(numeric) [if], PVar(varname) TVar(varname) TREATid(integer) TRStart(real) [ POOL(numlist int) MINcont(integer 0) MAXcont(integer 0) LINK(integer 1) POWER(real 1) COVars(varlist numeric) GRoups(string) ]
+
+	marksample touse, novarlist
+	preserve
+	quietly {
+		keep if `touse' & `tvar' < `trstart'
+		tempvar inp intt nt
+		if "`pool'" == "" gen byte `inp' = 1
+		else {
+			gen byte `inp' = `pvar' == `treatid'
+			foreach p of local pool {
+				replace `inp' = 1 if `pvar' == `p'
+			}
+		}
+		keep if `inp'
+		levelsof `pvar' if `pvar' != `treatid', local(cands)
+		local npool : word count `cands'
+		if `npool' == 0 {
+			noi di as err "no candidate control units available for contid(auto)"
+			exit 498
+		}
+		bysort `tvar': egen byte `intt' = max(`pvar' == `treatid' & !missing(`varlist'))
+		keep if `intt' == 1
+		count if `pvar' == `treatid'
+		local T0 = r(N)
+		if `T0' < 6 {
+			noi di as err "contid(auto) requires at least 6 nonmissing preintervention periods for the treated unit"
+			exit 498
+		}
+		bysort `pvar': egen `nt' = count(`varlist')
+		keep if `nt' == `T0'
+		foreach c of local covars {
+			tempvar trc bad
+			bysort `tvar': egen byte `trc' = max(`pvar' == `treatid' & !missing(`c'))
+			bysort `pvar': egen byte `bad' = max(`trc' == 1 & missing(`c'))
+			drop if `bad'
+			drop `trc' `bad'
+		}
+		levelsof `pvar' if `pvar' != `treatid', local(cands2)
+		local nuse : word count `cands2'
+		if `nuse' == 0 {
+			noi di as err "no candidate control units have complete preintervention data for contid(auto)"
+			exit 498
+		}
+		local maxp = `nuse'
+		if `maxcont' > 0 local maxp = min(`maxp', `maxcont')
+		local minp = max(1, `mincont')
+		keep `pvar' `tvar' `varlist' `covars'
+		sort `pvar' `tvar'
+		tempname info
+		mata: _itsa_ac("`varlist'", "`pvar'", "`tvar'", `treatid', `T0', `maxp', `minp', `link', `power', "`info'", "`covars'", "`groups'")
+	}
+
+	if "`ac_sel'" == "" {
+		if "`ac_fail'" == "2" noi di as err "contid(auto): mincont(`mincont') exceeds the number of controls that can be selected"
+		else noi di as err "contid(auto): automatic control selection failed"
+		exit 498
+	}
+	local nsel : word count `ac_sel'
+	matrix colnames `info' = controls criterion RMSE
+
+	return local contid "`ac_sel'"
+	return local method "`ac_meth'"
+	return scalar n_pool = `npool'
+	return scalar n_use = `nuse'
+	return scalar n_sel = `nsel'
+	return scalar T0 = `T0'
+	return scalar critval = `ac_crit'
+	return scalar rmse = `ac_rmse'
+	return matrix info = `info'
+end
+
+program define _itsa_balance, rclass
+version 11.0
+	syntax varlist(numeric ts) [if], PVar(varname) TVar(varname) TREATid(integer) TRStart(real) [ CONTid(numlist int) ]
+
+	marksample touse, novarlist
+	local nv : word count `varlist'
+	tempname B
+	preserve
+	quietly {
+		local k = 0
+		local cvars
+		foreach v of local varlist {
+			local ++k
+			tempvar c`k'
+			gen double `c`k'' = `v'
+			local cvars `cvars' `c`k''
+		}
+		keep if `touse' & `tvar' < `trstart'
+		tempvar inp
+		if "`contid'" == "" gen byte `inp' = 1
+		else {
+			gen byte `inp' = `pvar' == `treatid'
+			foreach p of local contid {
+				replace `inp' = 1 if `pvar' == `p'
+			}
+		}
+		keep if `inp'
+		keep `pvar' `tvar' `cvars'
+		sort `pvar' `tvar'
+		mata: _itsa_bal("`cvars'", "`pvar'", "`tvar'", `treatid', "`B'")
+	}
+	matrix rownames `B' = `varlist'
+	matrix colnames `B' = periods treated controls diff std_diff trend std_trend
+	return matrix balance = `B'
+end
+
+version 11.0
+mata:
+real scalar _itsa_pos(real matrix u, real scalar v)
+{
+	real scalar j
+
+	for (j=1; j<=rows(u); j++) {
+		if (u[j] == v) return(j)
+	}
+	return(0)
+}
+
+void _itsa_bal(string scalar vars, string scalar pv, string scalar tv, real scalar trid, string scalar bname)
+{
+	real matrix V, P, Tm, ut, uid, B, W, ok, x, tt, y, cc, g, X, b
+	real scalar nv, nt, nu, ti, k, r, ny, sd, span
+
+	V = st_data(., vars)
+	P = st_data(., pv)
+	Tm = st_data(., tv)
+	ut = uniqrows(Tm)
+	uid = uniqrows(P)
+	nt = rows(ut)
+	nu = rows(uid)
+	nv = cols(V)
+	B = J(nv, 7, .)
+	ti = _itsa_pos(uid, trid)
+	if (ti == 0 | nu < 2) {
+		st_matrix(bname, B)
+		return
+	}
+	for (k=1; k<=nv; k++) {
+		W = J(nt, nu, .)
+		for (r=1; r<=rows(P); r++) W[_itsa_pos(ut, Tm[r]), _itsa_pos(uid, P[r])] = V[r, k]
+		ok = rowmissing(W) :== 0
+		ny = sum(ok)
+		B[k, 1] = ny
+		if (ny >= 3) {
+			x = select(W, ok)
+			tt = select(ut, ok)
+			y = x[., ti]
+			cc = (rowsum(x) - y)/(nu - 1)
+			g = y - cc
+			B[k, 2] = mean(y)
+			B[k, 3] = mean(cc)
+			X = J(ny, 1, 1), (tt :- mean(tt))
+			b = invsym(cross(X, X))*cross(X, g)
+			sd = sqrt(variance(vec(x)))
+			span = max(tt) - min(tt)
+			B[k, 4] = b[1]
+			B[k, 6] = b[2]
+			if (sd > 0) {
+				B[k, 5] = b[1]/sd
+				B[k, 7] = b[2]*span/sd
+			}
+		}
+	}
+	st_matrix(bname, B)
+}
+
+real scalar _itsa_argmin(real matrix fv, real matrix inS)
+{
+	real scalar j, b, bv
+
+	b = 0
+	bv = .
+	for (j=1; j<=rows(fv); j++) {
+		if (inS[j] == 0) {
+			if (fv[j] < bv) {
+				bv = fv[j]
+				b = j
+			}
+		}
+	}
+	return(b)
+}
+
+void _itsa_acew(real matrix y, real matrix D, real matrix y0, real matrix D0, real matrix cand, real scalar T0, real scalar maxp0, real scalar minp, string scalar infoname)
+{
+	real matrix G, c, d, bss, bset, idx, paths, S, inS, rG, fv, info, sel
+	real scalar nj, maxp, yy, tol, ncomb, exact, k, i, m, s0, sc, sg, fc, bf, bi, bj, j, ii, bk, bc, f
+
+	nj = cols(D0)
+	maxp = (maxp0 > nj ? nj : maxp0)
+	if (minp > maxp) {
+		st_local("ac_fail", "2")
+		return
+	}
+	G = cross(D, D)
+	c = cross(D, y)
+	yy = cross(y, y)
+	d = diagonal(G)
+	tol = 1e-12*yy
+	bss = J(maxp, 1, .)
+	bset = J(maxp, maxp, 0)
+	ncomb = 0
+	for (k=minp; k<=maxp; k++) ncomb = ncomb + comb(nj, k)
+	exact = (ncomb <= 1e6)
+
+	if (exact) {
+		for (k=minp; k<=maxp; k++) {
+			idx = (1..k)
+			while (1) {
+				f = yy - 2*sum(c[idx, 1])/k + sum(G[idx, idx])/(k*k)
+				if (f < bss[k]) {
+					bss[k] = f
+					bset[k, (1..k)] = idx
+				}
+				i = k
+				while (i >= 1) {
+					if (idx[i] != nj - k + i) break
+					i--
+				}
+				if (i < 1) break
+				idx[i] = idx[i] + 1
+				for (m=i+1; m<=k; m++) idx[m] = idx[m-1] + 1
+			}
+		}
+	}
+	else {
+		paths = J(nj, maxp, 0)
+		for (s0=1; s0<=nj; s0++) {
+			inS = J(nj, 1, 0)
+			inS[s0] = 1
+			paths[s0, 1] = s0
+			sc = c[s0]
+			sg = G[s0, s0]
+			rG = G[., s0]
+			for (k=2; k<=maxp; k++) {
+				fv = yy :- 2*(sc :+ c)/k :+ (sg :+ 2*rG :+ d)/(k*k)
+				j = _itsa_argmin(fv, inS)
+				paths[s0, k] = j
+				inS[j] = 1
+				sc = sc + c[j]
+				sg = sg + 2*rG[j] + d[j]
+				rG = rG + G[., j]
+			}
+		}
+		for (k=minp; k<=maxp; k++) {
+			for (s0=1; s0<=nj; s0++) {
+				S = paths[s0, (1..k)]
+				inS = J(nj, 1, 0)
+				for (m=1; m<=k; m++) inS[S[m]] = 1
+				sc = sum(c[S, 1])
+				sg = sum(G[S, S])
+				rG = rowsum(G[., S])
+				fc = yy - 2*sc/k + sg/(k*k)
+				while (1) {
+					bf = fc
+					bi = 0
+					bj = 0
+					for (ii=1; ii<=k; ii++) {
+						i = S[ii]
+						fv = yy :- 2*(sc - c[i] :+ c)/k :+ (sg - 2*rG[i] + d[i] :+ 2*(rG - G[., i]) :+ d)/(k*k)
+						j = _itsa_argmin(fv, inS)
+						if (j > 0) {
+							if (fv[j] < bf) {
+								bf = fv[j]
+								bi = ii
+								bj = j
+							}
+						}
+					}
+					if (bf < fc - tol) {
+						i = S[bi]
+						j = bj
+						sg = sg - 2*rG[i] + d[i] + 2*(rG[j] - G[i, j]) + d[j]
+						sc = sc - c[i] + c[j]
+						rG = rG - G[., i] + G[., j]
+						inS[i] = 0
+						inS[j] = 1
+						S[bi] = j
+						fc = bf
+					}
+					else break
+				}
+				if (fc < bss[k]) {
+					bss[k] = fc
+					bset[k, .] = J(1, maxp, 0)
+					bset[k, (1..k)] = S
+				}
+			}
+		}
+	}
+
+	info = J(maxp, 3, .)
+	bk = 0
+	bc = .
+	for (k=1; k<=maxp; k++) {
+		info[k, 1] = k
+		if (bss[k] < .) {
+			info[k, 2] = sqrt(bss[k] > 0 ? bss[k] : 0)
+			S = bset[k, (1..k)]
+			info[k, 3] = sqrt(sum((y0 - rowsum(D0[., S])/k):^2)/T0)
+		}
+		if (k >= minp) {
+			if (bss[k] < bc) {
+				bc = bss[k]
+				bk = k
+			}
+		}
+	}
+	st_matrix(infoname, info)
+	if (bk == 0) return
+
+	sel = sort(cand[bset[bk, (1..bk)], 1], 1)
+	st_local("ac_sel", invtokens(strofreal(sel')))
+	st_local("ac_crit", strofreal(info[bk, 2], "%18.0g"))
+	st_local("ac_rmse", strofreal(info[bk, 3], "%18.0g"))
+	st_local("ac_meth", (exact ? "Exhaustive search" : "Multistart swap search"))
+}
+
+real matrix _itsa_g(real matrix x, real scalar lk, real scalar pw)
+{
+	if (lk == 2) return(ln(x:/(1 :- x)))
+	if (lk == 3) return(invnormal(x))
+	if (lk == 4) return(ln(x))
+	if (lk == 5) return(ln(-ln(1 :- x)))
+	if (lk == 6) return(-ln(-ln(x)))
+	if (lk == 7) return(ln(1 :- x))
+	if (lk == 9) return(x:^pw)
+	return(x)
+}
+
+real matrix _itsa_fcols(real matrix gy, real matrix xs, real matrix M, real scalar lk, real scalar pw, real matrix A0, real scalar T0)
+{
+	real matrix R, f, cm
+	real scalar j
+
+	R = gy :- _itsa_g(M[(1::T0), .], lk, pw)
+	cm = colmissing(R)
+	R = A0*editmissing(R, 0)
+	f = colsum(R:^2)'
+	if (rows(M) > T0) f = f + colsum((xs :- M[((T0+1)::rows(M)), .]):^2)'
+	for (j=1; j<=cols(R); j++) {
+		if (cm[j] > 0) f[j] = .
+	}
+	return(f)
+}
+
+void _itsa_acnl(real matrix y, real matrix D0, real matrix xs, real matrix Xs, real matrix A0, real matrix cand, real scalar T0, real scalar maxp0, real scalar minp, real scalar lk, real scalar pw, string scalar infoname)
+{
+	real matrix D, gy, bss, bset, idx, paths, S, inS, sv, fv, info, sel, f, fc, bf
+	real scalar nj, maxp, tol, ncomb, exact, k, i, m, s0, bi, bj, j, ii, bk, bc
+
+	D = D0 \ Xs
+	nj = cols(D)
+	maxp = (maxp0 > nj ? nj : maxp0)
+	if (minp > maxp) {
+		st_local("ac_fail", "2")
+		return
+	}
+	gy = _itsa_g(y, lk, pw)
+	tol = 1e-12*(cross(A0*gy, A0*gy) + cross(xs, xs))
+	bss = J(maxp, 1, .)
+	bset = J(maxp, maxp, 0)
+	ncomb = 0
+	for (k=minp; k<=maxp; k++) ncomb = ncomb + comb(nj, k)
+	exact = (ncomb <= 2e5)
+
+	if (exact) {
+		for (k=minp; k<=maxp; k++) {
+			idx = (1..k)
+			while (1) {
+				f = _itsa_fcols(gy, xs, rowsum(D[., idx])/k, lk, pw, A0, T0)
+				if (f < bss[k]) {
+					bss[k] = f
+					bset[k, (1..k)] = idx
+				}
+				i = k
+				while (i >= 1) {
+					if (idx[i] != nj - k + i) break
+					i--
+				}
+				if (i < 1) break
+				idx[i] = idx[i] + 1
+				for (m=i+1; m<=k; m++) idx[m] = idx[m-1] + 1
+			}
+		}
+	}
+	else {
+		paths = J(nj, maxp, 0)
+		for (s0=1; s0<=nj; s0++) {
+			inS = J(nj, 1, 0)
+			inS[s0] = 1
+			paths[s0, 1] = s0
+			sv = D[., s0]
+			for (k=2; k<=maxp; k++) {
+				fv = _itsa_fcols(gy, xs, (sv :+ D)/k, lk, pw, A0, T0)
+				j = _itsa_argmin(fv, inS)
+				if (j == 0) j = _itsa_argmin(J(nj, 1, 0), inS)
+				paths[s0, k] = j
+				inS[j] = 1
+				sv = sv + D[., j]
+			}
+		}
+		for (k=minp; k<=maxp; k++) {
+			for (s0=1; s0<=nj; s0++) {
+				S = paths[s0, (1..k)]
+				inS = J(nj, 1, 0)
+				for (m=1; m<=k; m++) inS[S[m]] = 1
+				sv = rowsum(D[., S])
+				fc = _itsa_fcols(gy, xs, sv/k, lk, pw, A0, T0)
+				while (1) {
+					bf = fc
+					bi = 0
+					bj = 0
+					for (ii=1; ii<=k; ii++) {
+						i = S[ii]
+						fv = _itsa_fcols(gy, xs, ((sv - D[., i]) :+ D)/k, lk, pw, A0, T0)
+						j = _itsa_argmin(fv, inS)
+						if (j > 0) {
+							if (fv[j] < bf) {
+								bf = fv[j]
+								bi = ii
+								bj = j
+							}
+						}
+					}
+					if (bi > 0 & bf < fc - tol) {
+						i = S[bi]
+						sv = sv - D[., i] + D[., bj]
+						inS[i] = 0
+						inS[bj] = 1
+						S[bi] = bj
+						fc = bf
+					}
+					else break
+				}
+				if (fc < bss[k]) {
+					bss[k] = fc
+					bset[k, .] = J(1, maxp, 0)
+					bset[k, (1..k)] = S
+				}
+			}
+		}
+	}
+
+	info = J(maxp, 3, .)
+	bk = 0
+	bc = .
+	for (k=1; k<=maxp; k++) {
+		info[k, 1] = k
+		if (bss[k] < .) {
+			info[k, 2] = sqrt(bss[k] > 0 ? bss[k] : 0)
+			S = bset[k, (1..k)]
+			info[k, 3] = sqrt(sum((gy - _itsa_g(rowsum(D0[., S])/k, lk, pw)):^2)/T0)
+		}
+		if (k >= minp) {
+			if (bss[k] < bc) {
+				bc = bss[k]
+				bk = k
+			}
+		}
+	}
+	st_matrix(infoname, info)
+	if (bk == 0) return
+
+	sel = sort(cand[bset[bk, (1..bk)], 1], 1)
+	st_local("ac_sel", invtokens(strofreal(sel')))
+	st_local("ac_crit", strofreal(info[bk, 2], "%18.0g"))
+	st_local("ac_rmse", strofreal(info[bk, 3], "%18.0g"))
+	st_local("ac_meth", (exact ? "Exhaustive search" : "Multistart swap search"))
+}
+
+real matrix _itsa_tm(real colvector tt)
+{
+	real colvector u
+	real scalar n, cf
+
+	n = rows(tt)
+	u = tt :- mean(tt)
+	cf = (max(tt) - min(tt))*sqrt(n/cross(u, u))
+	u = u/sqrt(cross(u, u))
+	return(I(n) + (cf - 1)*u*u')
+}
+
+void _itsa_ac(string scalar yv, string scalar pv, string scalar tv, real scalar trid, real scalar T0, real scalar maxp0, real scalar minp, real scalar lk, real scalar pw, string scalar infoname, string scalar cv, string scalar gs)
+{
+	real matrix Y, P, W, ids, ti, y, cand, D, tt, Mt, Xs, xs, X, Wc, r, a, gv, gid, ok, gok
+	real scalar N, m, j, s0, sy, w0, ng
+	string rowvector cvs
+
+	st_local("ac_sel", "")
+	st_local("ac_fail", "0")
+	Y = st_data(., yv)
+	P = st_data(., pv)
+	N = rows(Y)/T0
+	W = colshape(Y, T0)'
+	ids = colshape(P, T0)[., 1]
+	ti = select((1::N), ids:==trid)
+	y = W[., ti]
+	cand = select(ids, ids:!=trid)
+	D = select(W, (ids:!=trid)')
+	tt = colshape(st_data(., tv), T0)[1, .]'
+	Mt = _itsa_tm(tt)
+	cvs = tokens(cv)
+	m = 0
+	Xs = J(0, cols(D), .)
+	xs = J(0, 1, .)
+	if (cols(cvs) > 0) {
+		gid = strtoreal(tokens(gs))'
+		ok = J(cols(cvs), 1, 0)
+		for (j=1; j<=cols(cvs); j++) {
+			X = colshape(st_data(., cvs[j]), T0)'
+			r = (X[., ti] :< .)
+			if (sum(r) >= 3) {
+				s0 = sqrt(variance(vec(select(X, r))))
+				if (s0 > 0 & s0 < .) ok[j] = 1
+			}
+		}
+		if (sum(ok) > 0) {
+			gok = select(gid, ok)
+			m = rows(uniqrows(gok))
+			for (j=1; j<=cols(cvs); j++) {
+				if (ok[j]) {
+					X = colshape(st_data(., cvs[j]), T0)'
+					r = (X[., ti] :< .)
+					Wc = select(X, r)
+					s0 = sqrt(variance(vec(Wc)))
+					ng = sum(gok :== gid[j])
+					a = _itsa_tm(select(tt, r))*sqrt(0.5/(m*ng))/(s0*sqrt(sum(r)))
+					Xs = Xs \ a*select(Wc, (ids:!=trid)')
+					xs = xs \ a*Wc[., ti]
+				}
+			}
+		}
+	}
+	w0 = 1/sqrt(T0)
+	if (m > 0) {
+		gv = _itsa_g(vec(W), lk, pw)
+		gv = select(gv, gv:<.)
+		sy = sqrt(variance(gv))
+		if (sy > 0) {
+			if (sy < .) w0 = sqrt(0.5)/(sy*sqrt(T0))
+		}
+	}
+	if (lk == 1) _itsa_acew((w0*Mt*y) \ xs, (w0*Mt*D) \ Xs, y, D, cand, T0, maxp0, minp, infoname)
+	else _itsa_acnl(y, D, xs, Xs, w0*Mt, cand, T0, maxp0, minp, lk, pw, infoname)
+}
 end

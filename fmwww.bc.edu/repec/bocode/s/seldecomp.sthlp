@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  18nov2026}{...}
+{* *! version 1.1.0  12dec2026}{...}
 {vieweralsosee "oaxaca" "help oaxaca"}{...}
 {vieweralsosee "fairlie" "help fairlie"}{...}
 {vieweralsosee "[R] bootstrap" "help bootstrap"}{...}
@@ -136,7 +136,7 @@ including {cmd:estat bootstrap}, {cmd:esttab}, and the use of
 {phang}
 {opt insup:port} - drop focal group observations with raking variable levels not represented in the reference group. These 
 observations should normally get raked to a weight of 0. Specifying this option ensures they are dropped from initial mean
- calculations as well.
+ calculations as well. With {opt chain}, the exclusion is specific to each pair.
 
 {phang}
 {opt chain} - allows specifying a categorical {it:groupvar} in {opt by()}. The lowest value is taken as the focal 
@@ -431,7 +431,7 @@ DOI: {browse "https://doi.org/10.1111/1475-6773.13164":10.1111/1475-6773.13164}
 {title:Authorship}
 
 {pstd}
-Tom Selden & Thomas A. Hegland (thomas.selden@ahrq.hhs.gov, thomas.hegland@ahrq.hhs.gov)
+Thomas A. Hegland (thomas.hegland@ahrq.hhs.gov)
 
 {pstd}
 Source code: {browse "https://github.com/thegland/seldecomp"}
@@ -439,8 +439,9 @@ Source code: {browse "https://github.com/thegland/seldecomp"}
 {pstd}
 Suggested citation:{p_end}
 {pmore}
-Selden, Thomas and Thomas A. Hegland (2026). "seldecomp: Stata module to compute raking (reweighting)
-decompositions of group differences in means." Statistical Software Components, Boston College Department of Economics.
+Hegland, Thomas A. “SELDECOMP: Stata module to estimate raking-based reweighting
+decomposition of group differences in means.” Statistical Software Components S460088,
+Boston College Department of Economics, Dec 2026.
 
 {pstd}
 Please also cite Pylypchuk and Selden (2008) for the method.
@@ -484,8 +485,9 @@ States government.  {p_end}
     weights{p_end}
 {synopt:{cmd:e(converged)}}1 if the raking of every stage converged and met
     its targets; 0 otherwise{p_end}
-{synopt:{cmd:e(targets_met)}}1 if every raking margin of every stage was met
-    within {cmd:ctrltolerance()}; 0 otherwise{p_end}
+{synopt:{cmd:e(targets_met)}}1 if all main stages met every target within
+    {cmd:ctrltolerance()}, 0 otherwise. This excludes the additional
+    {cmd:detail} and {cmd:reverse} stages, which {cmd:e(converged)} includes.{p_end}
 {synopt:{cmd:e(N_reps)}}number of completed bootstrap replicates{p_end}
 
 {synoptset 22 tabbed}{...}

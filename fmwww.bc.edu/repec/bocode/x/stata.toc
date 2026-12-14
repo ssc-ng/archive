@@ -197,6 +197,7 @@ p xtpvarcoint module to perform Panel VAR Modeling with Cointegration, Structura
 p xtqptest module to perform Born & Breitung Bias-corrected LM-based test for serial correlation
 p xtqqr module to perform panel quantile-on-quantile regression and panel QQKRLS
 p xtqreg module to compute quantile regression with fixed effects
+p xtqregark module for quantile regression for panel data with serially and cross-sectionally correlated errors.
 p xtqrplot module to compute entity-specific marginal effects from panel quantile regression
 p xtqsh module to implement Quantile Regression Slope Homogeneity Test for Panel Data 
 p xtquantilebreak module to perform shrinkage quantile regression for panel data with multiple structural breaks 

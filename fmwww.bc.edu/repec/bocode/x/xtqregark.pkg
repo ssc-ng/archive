@@ -1,0 +1,29 @@
+d 'XTQREGARK': module for quantile regression for panel data with serially and cross-sectionally correlated errors.
+d
+d  xtqregark fits linear quantile regression models to panel data
+d whose errors are serially correlated within panels and correlated
+d across panels at the same time point. It offers two ways of
+d handling the serial correlation: (1) By default, a
+d Prais-Winsten-type estimator is used (with an option for the
+d conditional Cochrane-Orcutt-type estimator of Tian et al.
+d (2018)), and (2) the heteroskedasticity- and
+d autocorrelation-consistent estimator of Driscoll and Kraay
+d (1998). 
+d
+d KW: quantile regression
+d KW: panel dsta
+d KW: autocorrelation
+d KW: Prais-Winsten
+d KW: Cochrane-Orcutt
+d KW: Driscoll & Kraay
+d
+d Requires: Stata version 13
+d
+d Distribution-Date: 20261212
+d
+d Author: Ariel Linden, Linden Consulting Group, LLC
+d Support: email alinden@@lindenconsulting.org
+d
+f xtqregark.ado
+f xtqregark.sthlp
+f xtqregark_p.ado

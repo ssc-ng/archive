@@ -24111,6 +24111,7 @@ fmwww.bc.edu/repec/bocode/x/xsvmat.sthlp
 fmwww.bc.edu/repec/bocode/x/xtseqreg.sthlp
 fmwww.bc.edu/repec/bocode/x/xtserialpm.sthlp
 fmwww.bc.edu/repec/bocode/x/xtgets_example.do
+fmwww.bc.edu/repec/bocode/x/xtqregark.pkg
 fmwww.bc.edu/repec/bocode/x/xtbetark.ado
 fmwww.bc.edu/repec/bocode/x/xtutest_apec.dta
 fmwww.bc.edu/repec/bocode/x/xtdpdgmm.pkg
@@ -24141,6 +24142,7 @@ fmwww.bc.edu/repec/bocode/x/xtpanelcoint.ado
 fmwww.bc.edu/repec/bocode/x/xtrobust.ado
 fmwww.bc.edu/repec/bocode/x/xtdcce2_p.ado
 fmwww.bc.edu/repec/bocode/x/xtmg.pkg
+fmwww.bc.edu/repec/bocode/x/xtqregark.sthlp
 fmwww.bc.edu/repec/bocode/x/x13as_linux
 fmwww.bc.edu/repec/bocode/x/xtfifevd_graph.ado
 fmwww.bc.edu/repec/bocode/x/xhdfe1122.pkg
@@ -24640,6 +24642,7 @@ fmwww.bc.edu/repec/bocode/x/xtoutliers.ado
 fmwww.bc.edu/repec/bocode/x/xtpanelgarch_armagarch.ado
 fmwww.bc.edu/repec/bocode/x/xtflexur.sthlp
 fmwww.bc.edu/repec/bocode/x/xtgmmfa.sthlp
+fmwww.bc.edu/repec/bocode/x/xtqregark_p.ado
 fmwww.bc.edu/repec/bocode/x/xtptqr_estat.ado
 fmwww.bc.edu/repec/bocode/x/xtpstr_methods.sthlp
 fmwww.bc.edu/repec/bocode/x/xtqqr_example.do
@@ -24759,6 +24762,7 @@ fmwww.bc.edu/repec/bocode/x/xthpool_methods.sthlp
 fmwww.bc.edu/repec/bocode/x/xtmiss.pkg
 fmwww.bc.edu/repec/bocode/x/xfepout.sthlp
 fmwww.bc.edu/repec/bocode/x/xtptr.sthlp
+fmwww.bc.edu/repec/bocode/x/xtqregark.ado
 fmwww.bc.edu/repec/bocode/x/xtmod.ado
 fmwww.bc.edu/repec/bocode/x/xtserialpm.ado
 fmwww.bc.edu/repec/bocode/x/xtdpdserial.sthlp

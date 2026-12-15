@@ -1,6 +1,7 @@
 p m_stats module to implement interpoint distance distribution analysis
 p mac_unab module to unabbreviate Global Macro Lists
 p macrof module to compute the macroF evaluation criterion for multi-class outcomes
+p macsim module to build, estimate, solve and simulate macroeconometric models
 p madfuller module to perform Dickey-Fuller test on panel data
 p madot module to create dot plot for summarizing pooled estimates of multiple outcomes from meta-analysis
 p mads module to calculate Median Absolute Deviations

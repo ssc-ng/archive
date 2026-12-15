@@ -1,0 +1,34 @@
+d 'GRF': module to provide generalized random forests (GRF)
+d
+d      Generalized random forests (GRF) estimate treatment-effect
+d heterogeneity and provide consistent estimates with valid	  
+d confidence intervals.    grf calls econml's CausalForest class
+d from Stata to estimate conditional average treatment effects
+d (CATE). It is the	   Stata-side counterpart of the R package
+d grf and its causal_forest(). The underlying algorithm runs in
+d Python; Stata        handles syntax parsing, data bridging, and
+d output of results.	grf generates the CATE point estimate and
+d its lower and upper confidence bounds (bounds only for
+d learner(cf)). 
+d
+d KW: random forests
+d KW: treatment effects
+d
+d Requires: Stata version 16 and Python modules econml, numpy, scikit-learn, joblib, and sfi.
+d
+d Distribution-Date: 20261214
+d
+d Author: Wang Qiang, Xi'an Jiaotong University
+d Support: email  740130359@@qq.com
+d
+f grf.ado
+f grf.sthlp
+f grf_bridge.py
+f grf_cml_importance.ado
+f grf_estat.ado
+f grf_estat.sthlp
+f grf_forests.py
+f grf_meta.py
+f grf_p.ado
+f grf_p.sthlp
+f grf_policies.py

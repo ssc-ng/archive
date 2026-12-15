@@ -1,0 +1,82 @@
+d 'MACSIM': module to build, estimate, solve and simulate macroeconometric models
+d
+d  macsim builds, estimates, solves and analyses small, medium and
+d large macroeconometric models in Stata. Models combine estimated
+d equations, imported directly from Stata estimation results
+d (regress, cnsreg, ivregress, sureg, reg3, var, svar, vec, dsge,
+d dsgenl and Bayesian estimates, and its own Bayesian regression
+d with Normal priors and Minnesota-prior Bayesian VAR), with
+d identities and calibrated equations, including nonlinear
+d simultaneous systems and model-consistent expectations. The model
+d is decomposed into recursive and simultaneous blocks and solved
+d by Gauss-Seidel, Newton, Broyden, Fair-Taylor or stacked-time
+d methods. The module provides scenarios with exogenization and
+d target-instrument inversion, add-factors, stochastic simulation
+d with residual and coefficient uncertainty, multipliers and
+d impulse responses, Shapley attribution of scenario differences,
+d equation-level decomposition, optimal control, stability and
+d sensitivity analysis, historical validation and out-of-sample
+d backtests with Diebold-Mariano tests. For several countries it
+d offers panel estimators (pooled, fixed, random and between
+d effects, Driscoll-Kraay, difference and system GMM, dynamic fixed
+d effects, mean group, common correlated effects, pooled mean group
+d with Hausman and cross-sectional dependence tests, empirical
+d Bayes random coefficients, and panel quantile regression),
+d country-specific or common models solved country by country,
+d linking of country models, import of World Bank WDI and IMF World
+d Economic Outlook data into country-year panels, and offline
+d import of the user's own Excel, CSV or Stata files in any common
+d layout, with country names matched to ISO codes. Models can be
+d exchanged with EViews, the World Bank's modelflow and Dynare, and
+d results are reported to Excel or Word and as fan charts.
+d Templates provide a quarterly projection model, a New Keynesian
+d model, an oil-exporting small open economy, a debt-sustainability
+d model and a climate-economy model. 
+d
+d KW: macroeconometric model
+d KW: simulation
+d KW: forecasting
+d KW: policy analysis
+d KW: scenario
+d KW: rational expectations
+d KW: optimal control
+d KW: stochastic simulation
+d KW: VAR
+d KW: Bayesian VAR
+d KW: DSGE
+d KW: panel data
+d KW: pooled mean group
+d KW: common correlated effects
+d KW: GMM
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261214
+d
+d Author: A. A. Kilishi, Department of Economics, Faculty of Social Sciences, University of Ilorin, Ilorin, Nigeria
+d Support: email meetkilishi@@yahoo.com
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email ytoyinyusuf@@gmail.com
+d
+d Author: Adebiyi Musa Ayodeji, University of Ilorin, Ilorin, Nigeria
+d Support: email musa.adebiyi88@@gmail.com
+d
+f macsim.ado
+f macsim.sthlp
+f ../l/lmacsim.mata
+f macsim_bayes_example.do
+f macsim_dsge_example.do
+f macsim_forecast_example.do
+f macsim_international_example.do
+f macsim_io_cge_example.do
+f macsim_cert.do
+f macsim_countries.dta
+f macsim_offline_example.do
+f macsim_panel_example.do
+f macsim_policy_example.do
+f macsim_timeseries_example.do
+f ../n/nigeria_macro.csv
+f ../n/nigeria_macro.dta
+f ../n/nigeria_model.do
+f ../w/weo_panel.dta

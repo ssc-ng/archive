@@ -1,0 +1,32 @@
+d 'POLICYTREE': module to call DR policy tree / policy learning 
+d
+d      policydr calls Python econml's DRPolicyTree / DRPolicyForest
+d classes from Stata and, starting directly from the raw outcome,  
+d      treatment, and covariate triple, learns a decision tree that
+d maximizes the estimated policy value using doubly robust	 
+d methods.    It differs from policytree in its input: policytree
+d takes two pre-computed DR score columns, whereas policydr takes
+d the raw	 Y/T/X triple. 
+d
+d KW: policy tree
+d KW: policy learning
+d
+d Requires: Stata version 16 and Python modules econml, numpy, scikit-learn, joblib, and sfi  
+d
+d Distribution-Date: 20261214
+d
+d Author: Wang Qiang, Xi'an Jiaotong University
+d Support: email  740130359@@qq.com
+d
+f policytree.ado
+f policytree.sthlp
+f policydr_estat.ado
+f policydr.ado
+f policydr.sthlp
+f policytree_bridge.py
+f policytree_cml_importance.ado
+f policytree_estat.ado
+f policytree_estat.sthlp
+f policytree_forests.py
+f policytree_meta.py
+f policytree_policies.py

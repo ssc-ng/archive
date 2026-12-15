@@ -1,0 +1,30 @@
+d 'FASTXTBREAK': module to provide fast prefix-sum dynamic programming for Bai-Perron univariate structural breaks
+d
+d    fastxtbreak estimates global Sum-of-Squared-Residuals (SSR)
+d minimizing break dates for multiple structural breaks in a   
+d univariate time series following Bai and Perron (1998, 2003).  By
+d default, it estimates breaks in mean (level shifts). When   
+d trend or trendvar() is specified, it estimates joint breaks in
+d level and linear time trend without requiring the user to   
+d generate auxiliary trend variables. Using O(1) closed-form prefix
+d sums in Mata, fastxtbreak solves large daily samples (e.g.,	 N
+d > 4,000) in around one second. 
+d
+d KW: time series
+d KW: breaks
+d KW: Bai-Perron
+d KW: xtbreak
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261214
+d
+d Author:   Matthew Yeung,   Hong Kong Metropolitan University
+d Support: email  myeung@@hkmu.edu.hk
+d
+d Author:  Aaron Tao,   Hong Kong Metropolitan University
+d Support: email NA
+d
+f fastxtbreak.ado
+f fastxtbreak.sthlp
+f fastxtbreak_example.dta

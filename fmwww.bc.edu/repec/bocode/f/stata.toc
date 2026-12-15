@@ -15,6 +15,7 @@ p fastcd module to automate changing directories
 p fastgini module to calculate Gini coefficient with jackknife standard errors
 p fastreshape module for efficient implementation of reshape for big datasets
 p fastrgini module to provide fast calculation of conventional and reciprocal Gini coefficients, bilateral inequality level, and orientation
+p fastxtbreak module to provide fast prefix-sum dynamic programming for Bai-Perron univariate structural breaks
 p fastxtile module to generate a variable of quantile categories
 p favplots module for formatted added-variable plot(s)
 p fbar module to produce bar charts showing frequencies of categorical variables 

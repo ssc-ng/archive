@@ -120,6 +120,7 @@ p poisml module to estimate maximum likelihood Poisson regression models
 p poissark module to perform Poisson regression with integer-valued autoregressive-corrected standard errors
 p polar module to plot polar coordinates
 p polarspike module for polar spike graphs
+p policytree module to call DR policy tree / policy learning 
 p polishpaper module to Generate a Structured Polishing Template for Academic Papers
 p polycopula module to compute Copula-based association for ordinal variables:  Gaussian (polychoric), Frank, Clayton and Gumbel
 p polycorr module to compute polychoric, polyserial and Pearson correlations with a joint covariance matrix, bivariate-normality diagnostics and positive-definite repair

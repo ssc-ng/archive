@@ -1,8 +1,10 @@
 d 'SUMMARIZEBY': module to use statsby functionality with summarize
 d
-d  This routine combines the summarize command with statsby. It
-d iteratively collects summarize results for each variable with
-d statsby and saves the result to memory or to a Stata .dta file. 
+d  summarizeby combines the functionality of summarize and statsby
+d to calculate descriptive statistics for all or selected numeric
+d variables, optionally by groups and with weights. The results are
+d collected in a single dataset with one observation per variable
+d and group. 
 d
 d KW: data management
 d KW: summarize
@@ -10,7 +12,7 @@ d KW: statsby
 d
 d Requires: Stata version 8
 d
-d Distribution-Date: 20251130
+d Distribution-Date: 20261215
 d
 d Author:  Ilya Bolotov, Prague University of Economics and Business
 d Support: email ilya.bolotov@@vse.cz

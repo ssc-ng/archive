@@ -1,0 +1,41 @@
+d 'XTXDIFF': module to provide  X-differencing and the panel fully aggregated estimator (PFAE) of a dynamic panel AR(p) with fixed effects
+d
+d	xtxdiff estimates the autoregressive coefficients of a
+d dynamic panel with fixed effects by X-differencing (Han, Phillips
+d & Sul    2014). For a panel AR(p)	       y_it = alpha_i +
+d rho_1 y_i,t-1 + ... + rho_p y_i,t-p + e_it	the fixed effect is
+d removed by differencing the equation at time t with the equation
+d at an earlier time s written backward,    giving for every pair s
+d < t		 y_it - y_is = sum_k rho_k (y_i,t-k - y_i,s+k) +
+d (e_it - e*_is)    in which the regressors (y_i,t-k - y_i,s+k) are
+d uncorrelated with the error when s <= t-p-1. Each pair (t, s)
+d gives an unbiased    estimating equation; the panel fully
+d aggregated estimator (PFAE, eq. 15) pools every admissible pair
+d by least squares. The PFAE	has no incidental-parameter bias,
+d needs no instruments, and has a Gaussian limit that holds
+d uniformly for stationary panels,    panels with a unit root, and
+d panels in between; its convergence rate is sqrt(nT). It is the
+d panel counterpart of the time-series	  differencing estimator of
+d Han, Phillips & Sul (2011), implemented in xdiffar. 
+d
+d KW: panel data
+d KW: x-differencing
+d KW: AR(p) errors
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261215
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f xtxdiff.ado
+f xtxdiff.sthlp
+f xdiffar.ado
+f xdiffar.sthlp
+f xtxdiff_example.do
+f xtxdiff_methods.sthlp
+f xtxdiffplot.ado
+f xtxdiffplot.sthlp
+f xtxdiffselect.ado
+f xtxdiffselect.sthlp

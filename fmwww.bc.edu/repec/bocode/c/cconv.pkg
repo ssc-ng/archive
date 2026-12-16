@@ -13,11 +13,11 @@ d KW: ISO
 d
 d Requires: Stata version 15
 d
-d Distribution-Date: 20261209
+d Distribution-Date: 20261215
 d
 d Author: Ilya Bolotov, Prague University of Economics and Business
 d Support: email ilya.bolotov@@vse.cz
 d
 f cconv.ado
-F cconv_classification.json
+f cconv_classification.json
 f cconv.sthlp

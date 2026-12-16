@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  09dec2026}{...}
+{* *! version 1.0.2  11dec2026}{...}
 {vieweralsosee "etsauto" "help etsauto"}{...}
 {vieweralsosee "[TS] tssmooth" "help tssmooth"}{...}
 {vieweralsosee "" "--"}{...}
@@ -132,7 +132,7 @@ the panels. The panels are heterogeneous: nothing is pooled.
 {pstd}
 {helpb etsauto} is a port of {cmd:ets()} of the R package {bf:forecast}, so
 {cmd:xtetsu} corresponds to {cmd:panelauto()} of the R package
-{bf:rpanelauto} 1.2.0 with {cmd:estimate = forecast::ets}.
+{bf:rpanelauto} 1.1.0 with {cmd:estimate = forecast::ets}.
 
 {pstd}
 {cmd:xtetsu} is an estimation command: the estimates of every panel are
@@ -186,7 +186,7 @@ deviation.
 
 {pstd}
 {bf:Comparison with R.} {cmd:xtetsu} corresponds to {cmd:panelauto()} of
-{bf:rpanelauto} 1.2.0:
+{bf:rpanelauto} 1.1.0:
 
 {p2colset 9 32 34 2}{...}
 {p2col:{it:xtetsu}}{it:R's rpanelauto}{p_end}
@@ -225,7 +225,7 @@ into the dataset, e.g.
 
 {pstd}
 {bf:Agreement with R.} The selected models, criteria, forecasts and
-prediction intervals agree with {cmd:panelauto()} of {bf:rpanelauto} 1.2.0:
+prediction intervals agree with {cmd:panelauto()} of {bf:rpanelauto} 1.1.0:
 on the Grunfeld data, all models are identical, the AICc agree within
 2.1e-5 and the forecasts within 1.5e-5 (relative), and
 {cmd:r(heterogeneity)} is identical.
@@ -233,7 +233,7 @@ on the Grunfeld data, all models are identical, the AICc agree within
 {pstd}
 {bf:Equivalents in other languages.} The same panel wrapper is available in
 R ({browse "https://github.com/econcz/rpanelauto":rpanelauto}; version
-1.2.0 is needed, which is on GitHub while CRAN has 1.0.0), Python
+1.1.0 is needed, which is on GitHub while CRAN has 1.0.0), Python
 ({browse "https://github.com/econcz/pypanelauto":pypanelauto}) and Julia
 ({browse "https://github.com/econcz/PanelAuto.jl":PanelAuto.jl}, a port of
 rpanelauto). They give the same models, criteria and forecasts, e.g. for
@@ -259,7 +259,7 @@ Their READMEs contain similar examples with their output.
 Examples 1 to 4 show the use of {cmd:xtetsu} with Stata data, including its
 Stata-specific features (pre- and postestimation commands, stored
 estimates). Examples 5 and 6 reproduce {cmd:panelauto()} of {bf:rpanelauto}
-1.2.0; the lines {cmd:* in R:} show the call that gives the same models, and
+1.1.0; the lines {cmd:* in R:} show the call that gives the same models, and
 the comments below them the result of R ({bf:forecast} 9.0.2) and of
 {cmd:xtetsu}.
 
@@ -427,12 +427,20 @@ intervals (multiplicative trends, some models of {opt norestrict}),
 ({cmd:float}) differ slightly from R's doubles.{p_end}
 
 {marker whatsnew}{...}
+{title:What's new in version 1.0.2}
+
+{pstd}
+Version 1.0.2 changes the documentation only: the citation below points to
+the entry of {cmd:xtetsu} in RePEc, and the R package {bf:rpanelauto} is
+referred to by its current version, 1.1.0. The results are those of
+version 1.0.0.
+
 {title:What's new in version 1.0.0}
 
 {pstd}
 Version 1.0.0 is the first release. {cmd:xtetsu} runs {helpb etsauto} in
 every panel and corresponds to {cmd:panelauto()} of the R package
-{bf:rpanelauto} 1.2.0 with {cmd:estimate = forecast::ets} (and to the Python
+{bf:rpanelauto} 1.1.0 with {cmd:estimate = forecast::ets} (and to the Python
 package {bf:pypanelauto} and the Julia package {bf:PanelAuto.jl}):
 
 {p 8 10 2}
@@ -466,7 +474,8 @@ assistant.
 {p 8 8 2}
     Bolotov, I. (2026). XTETSU: Stata module to find the best exponential
     smoothing state space models in heterogeneous panels with the help of
-    etsauto. Available from {browse "https://github.com/econcz/stata-xtetsu"}.
+    etsauto. Available from
+    {browse "https://ideas.repec.org/c/boc/bocode/s460086.html"}.
 
 {marker references}{...}
 {title:References}

@@ -1,4 +1,4 @@
-*! version 1.0.0  09dec2026  I I Bolotov
+*! version 1.0.2  11dec2026  I I Bolotov
 program define etsauto_p
 	version 16.0
 	/*

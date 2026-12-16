@@ -437,6 +437,7 @@ Koenker, R. 2005. {it:Quantile Regression}. New York: Cambridge University Press
 {phang}
 Linden, A. 2026. Quantile regression for panel data with higher-order autoregressive
 errors: Estimation and panel-robust inference. Preprint {it:arXiv}
+https://doi.org/10.48550/arXiv.2612.22660
 
 {marker P1991}{...}
 {phang}
@@ -467,7 +468,7 @@ to the research community, like a paper. Please cite it as such: {p_end}
 
 {p 4 8 2}
 Linden, A. 2026. XTQREGARK: Stata module for quantile regression for panel data
-with serially and cross-sectionally correlated errors. Statistical Software Components sXXXXXX, Boston College Department
+with serially and cross-sectionally correlated errors. Statistical Software Components S460091, Boston College Department
 of Economics.{p_end}
 
 

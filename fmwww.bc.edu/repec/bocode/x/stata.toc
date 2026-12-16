@@ -149,6 +149,7 @@ p xtmis module to report missing observations for each variable in xt data
 p xtmispanel module to provide Comprehensive Missing Data Detection, Imputation and Diagnostics for Panel Data
 p xtmiss module to report missing observations of individual and time variables in panel data
 p xtmissingfill module to balance panel datasets and fill in missing values
+p xtmiv module to provide modified instrumental-variable (MIV) estimation of dynamic panel AR(p) and VAR(p) equations with fixed effects
 p xtmixed_corr module to compute model-implied intracluster correlations after xtmixed
 p xtmixediou module to estimate Linear mixed effects Integrated Ornstein-Uhlenbeck model
 p xtmixedroot module to compute the fraction of nonstationary (unit-root) units in a mixed panel: the Ng (2008) estimator with Westerlund (2016) bias-adjusted fixed-T inference
@@ -248,6 +249,8 @@ p xtvar2 module to compute panel vector autoregression
 p xtvc module to compute confidence intervals for the variance component of random-intercept linear models
 p xtvfreg module for estimating variance function panel regression
 p xtvif module to calculate Variance inflation factors for OLS-based estimators in linear panel data models
+p xtvol module for panel volatility (panel GARCH) models, diagnostics and forecasting
 p xtwest module for testing for cointegration in heterogeneous panels
 p xtxai module providing explainability tools for estimation and machine-learning models
+p xtxdiff module to provide  X-differencing and the panel fully aggregated estimator (PFAE) of a dynamic panel AR(p) with fixed effects
 p xvalols module to crossvalidate an OLS regression

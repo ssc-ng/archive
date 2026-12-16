@@ -1,0 +1,113 @@
+d 'XTVOL': module for panel volatility (panel GARCH) models, diagnostics and forecasting
+d
+d  xtvol fits panel volatility models by (quasi-)maximum likelihood
+d with a separate variance recursion for each panel, unit fixed
+d effects in the mean, optional unit-specific variance intercepts,
+d Gaussian or Student t errors, and OIM, OPG, panel-clustered,
+d Driscoll-Kraay or bootstrap (filtered-residual or panel-unit)
+d standard errors, with AIC, BIC and HQIC. The suite contains
+d xtvolegarch (panel EGARCH), xtvolgjr (panel GJR-GARCH and Zakoian
+d TGARCH), xtvolaparch (panel asymmetric power ARCH), xtvolgarchm
+d (panel GARCH-in-mean), xtvolfigarch (panel FIGARCH), xtvolmidas
+d (panel GARCH-MIDAS), xtvolrgarch (panel realized GARCH), xtvolsp
+d (spatiotemporal GARCH with a spatial weights matrix), xtvolst
+d (panel smooth-transition and threshold GARCH), xtvolgarchx (panel
+d GARCH-X) with xtvolmargins (short- and long-run volatility
+d marginal effects), xtvolmg (mean-group heterogeneous panel GARCH
+d with a homogeneity test), xtvoldcc (panel DCC within units or
+d across units by composite likelihood) and xtvolbekk (panel BEKK
+d with unit variance targeting). Postestimation commands are
+d xtvolcd (cross-sectional dependence tests on standardized
+d residuals and their squares, and CSD-robust panel ARCH-LM tests),
+d xtvoldiag (normality, Ljung-Box, McLeod-Li, ARCH-LM, Engle-Ng
+d sign and size bias, heteroskedasticity, equal-scale and panel
+d Nyblom-Hansen stability tests), xtvolgraph (volatility paths,
+d news impact curves with confidence bands, Q-Q, ACF, shock decay,
+d unit-estimate and VaR graphs), xtvolfcast (multi-step and
+d hold-out volatility forecasts and VaR), xtvoleval (MSE and QLIKE
+d losses, panel Diebold-Mariano tests and Kupiec and Christoffersen
+d VaR backtests) and xtvolbc (split-panel jackknife bias correction
+d for short panels). 
+d
+d KW: panel data
+d KW: GARCH
+d KW: volatility
+d KW: EGARCH
+d KW: GJR-GARCH
+d KW: APARCH
+d KW: GARCH-in-mean
+d KW: FIGARCH
+d KW: GARCH-MIDAS
+d KW: realized GARCH
+d KW: spatial GARCH
+d KW: smooth-transition GARCH
+d KW: DCC
+d KW: BEKK
+d KW: mean group
+d KW: cross-sectional dependence
+d KW: Driscoll-Kraay
+d KW: bootstrap
+d KW: news impact curve
+d KW: value at risk
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261215
+d
+d Author: Muktar Sabi Adamu, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email muktar.adamu@@kwasu.edu.ng
+d
+d Author: Yusuf Toyin Yusuf, Department of Economics and Development Studies, Kwara State University, Malete, Nigeria
+d Support: email yusuf.yusuf@@kwasu.edu.ng
+d
+f xtvol.ado
+f xtvol.mata
+f xtvol.sthlp
+f ../_/_xtvol_display.ado
+f ../_/_xtvol_load.ado
+f ../_/_xtvol_vceparse.ado
+f xtvol_cert.do
+f xtvol_example.do
+f xtvol_p.ado
+f xtvol_postestimation.sthlp
+f xtvol_simdata.do
+f xtvolaparch.ado
+f xtvolaparch.sthlp
+f xtvolbc.ado
+f xtvolbc.sthlp
+f xtvolbekk.ado
+f xtvolbekk.sthlp
+f xtvolcd.ado
+f xtvolcd.sthlp
+f xtvoldcc.ado
+f xtvoldcc.sthlp
+f xtvoldiag.ado
+f xtvoldiag.sthlp
+f xtvolegarch.ado
+f xtvolegarch.sthlp
+f xtvoleval.ado
+f xtvoleval.sthlp
+f xtvolfcast.ado
+f xtvolfcast.sthlp
+f xtvolfigarch.ado
+f xtvolfigarch.sthlp
+f xtvolgarchm.ado
+f xtvolgarchm.sthlp
+f xtvolgarchx.ado
+f xtvolgarchx.sthlp
+f xtvolgjr.ado
+f xtvolgjr.sthlp
+f xtvolgraph.ado
+f xtvolgraph.sthlp
+f xtvolmargins.ado
+f xtvolmargins.sthlp
+f xtvolmg.ado
+f xtvolmg.sthlp
+f xtvolmidas.ado
+f xtvolmidas.sthlp
+f xtvolrgarch.ado
+f xtvolrgarch.sthlp
+f xtvolsp.ado
+f xtvolsp.sthlp
+f xtvolst.ado
+f xtvolst.sthlp

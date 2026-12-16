@@ -1,0 +1,32 @@
+d 'LPFRONTIER': module to provide frontier local projection estimators for time series and panels
+d
+d    lpfrontier collects five 2026 estimators of impulse responses
+d by local projection (LP), each implemented step by step from its 
+d   paper, together with a plotting command. 
+d
+d KW: time series
+d KW: panel data
+d KW: local projections
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261215
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f lpavg.ado
+f lpavg.sthlp
+f lpdr.ado
+f lpdr.sthlp
+f lpfrontier_example.do
+f lpfrontier_methods.sthlp
+f lpfrontier.sthlp
+f lpfrontierplot.ado
+f lpfrontierplot.sthlp
+f lpgmm.ado
+f lpgmm.sthlp
+f ../x/xtlpcd.ado
+f ../x/xtlpcd.sthlp
+f ../x/xtmrlp.ado
+f ../x/xtmrlp.sthlp

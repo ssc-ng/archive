@@ -1,4 +1,4 @@
-*! version 1.0.0  09dec2026  I I Bolotov
+*! version 1.0.2  11dec2026  I I Bolotov
 program define xtetsu, rclass
 	version 16.0
 	/*
@@ -7,10 +7,10 @@ program define xtetsu, rclass
 		of xtarimau. The user can run a command or program before and after
 		each estimation, generating new variables, and export the estimates to
 		a .ster file. It corresponds to panelauto() of the R package
-		rpanelauto 1.2.0 with estimate = forecast::ets.
+		rpanelauto 1.1.0 with estimate = forecast::ets.
 
 		Author: Ilya Bolotov, MBA, Ph.D.
-		Date: 9 December 2026
+		Date: 11 December 2026
 	*/
 	tempname panelval models hetero fcast row F
 	tempfile tmpf

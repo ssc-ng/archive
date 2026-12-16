@@ -1,0 +1,30 @@
+d 'QUADMATCH': module to perform quadratic-match temporal disaggregation
+d
+d      quadmatch converts annual, quarterly or monthly data into
+d higher-frequency quarterly, monthly or weekly data. It implements
+d    the quadratic-match approach also available in the Python
+d package quadmatch.	The command supports two aggregation
+d constraints:	      method(sum) ensures that the high-frequency
+d observations sum to the corresponding low-frequency observation.
+d This is	     appropriate for flow variables such as
+d expenditure, investment and production.	 method(average)
+d ensures that the average of the high-frequency observations
+d equals the corresponding low-frequency	    observation.
+d This is appropriate for rates, ratios and index levels.    The
+d command replaces the dataset in memory with the resulting
+d high-frequency dataset. The output contains a date variable,	 
+d named date by default, and the disaggregated series with their
+d original variable names. 
+d
+d KW: time seriess
+d KW: temporal disaggregation
+d
+d Requires: Stata version 17
+d
+d Distribution-Date: 20261215
+d
+d Author: Muili Hamid Adebayo,  NA
+d Support: email hamidmuili@@gmail.com
+d
+f quadmatch.ado
+f quadmatch.sthlp

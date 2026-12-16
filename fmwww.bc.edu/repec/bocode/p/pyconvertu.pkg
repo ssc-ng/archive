@@ -13,13 +13,13 @@ d KW: Python
 d
 d Requires: Stata version 16 and Python 3
 d
-d Distribution-Date: 20261209
+d Distribution-Date: 20261215
 d
 d Author: Ilya Bolotov, Prague University of Economics and Business
 d Support: email ilya.bolotov@@vse.cz
 d
 f pyconvertu.ado
-F pyconvertu_classification.json
+f pyconvertu_classification.json
 f pyconvertu.sthlp
 f ../i/iso0639-2_all.json
 f ../i/iso3166-1_all.json

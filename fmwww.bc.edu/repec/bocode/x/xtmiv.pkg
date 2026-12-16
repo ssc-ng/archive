@@ -1,0 +1,43 @@
+d 'XTMIV': module to provide modified instrumental-variable (MIV) estimation of dynamic panel AR(p) and VAR(p) equations with fixed effects
+d
+d	xtmiv is the main command of a package for short dynamic
+d panels with fixed effects. It is built around the modified IV
+d estimator    of Mehic & Nordström (2026) and the estimators that
+d the paper uses as benchmarks:    xtmiv	    MIV-m, IV,
+d Anderson-Hsiao (levels and differences, with the Phillips-Han
+d 2015 analytic variance)    xtfdls	      first-difference
+d least squares (FDLS), first-difference GMM, double-difference
+d least squares for incidental			     trends,
+d exogenous regressors and panel unit-root tests (Han & Phillips
+d 2010)    xtpvarqml	    fixed-effects quasi maximum likelihood
+d estimation of a panel VAR(1) (Binder, Hsiao & Pesaran 2005), with
+d			impulse responses    xtmivcompare     MIV-m
+d next to IV, Anderson-Hsiao, FDLS, FE-QML, LSDV, the
+d Hahn-Kuersteiner corrected LSDV and Arellano-Bond /		   
+d	  Blundell-Bond GMM on the same data	xtmivplot	
+d coefficient, differencing-set, bootstrap, comparison and
+d impulse-response graphs  
+d
+d KW: panel data
+d KW: instrumental variables
+d KW: dynamic panel model
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261215
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f xtmiv.ado
+f xtmiv.sthlp
+f xtfdls.ado
+f xtfdls.sthlp
+f xtmiv_example.do
+f xtmiv_methods.sthlp
+f xtmivcompare.ado
+f xtmivcompare.sthlp
+f xtmivplot.ado
+f xtmivplot.sthlp
+f xtpvarqml.ado
+f xtpvarqml.sthlp

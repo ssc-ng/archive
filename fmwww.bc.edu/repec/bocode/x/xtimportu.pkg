@@ -1,23 +1,19 @@
 d 'XTIMPORTU': module to import monthly, quarterly, half-yearly or yearly time series and panel data as panelvar timevar valuevar from a supported file format to memory or a file
 d
-d  xtimportu imports long or wide (pivoted) monthly, quarterly
-d half-yearly or yearly time series and panel data    from a
-d supported file type using standard Stata import syntax, filtering
-d cross-sectional units with regular	expressions
-d (case-sensitive!) and encoding the matches (each match to a
-d string, spaces are replaced with    underscores "_") (if
-d required), and returns long data as panelvar timevar valuevar to
-d memory and/or to a file    using standard Stata export and/or
-d save syntax. Imported data are assumed to be wide if timevar is
-d omitted. 
+d  xtimportu imports time series and panel data from wide or long
+d tables, including files with multiple header rows, merged cells,
+d several identifiers and multiple series. It supports, among
+d others, files exported from the IMF World Economic Outlook
+d database. The resulting dataset contains one observation per unit
+d and time period and one or more value variables. 
 d
 d KW: data management
 d KW: panel data
 d KW: import
 d
-d Requires: Stata version 14 and sxpose2 from SSC (q.v.)
+d Requires: Stata version 16
 d
-d Distribution-Date: 20251130
+d Distribution-Date: 20261215
 d
 d Author:  Ilya Bolotov, Prague University of Economics and Business
 d Support: email ilya.bolotov@@vse.cz

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  09dec2026}{...}
+{* *! version 1.0.2  11dec2026}{...}
 {vieweralsosee "arimaauto" "help arimaauto"}{...}
 {vieweralsosee "xtetsu" "help xtetsu"}{...}
 {vieweralsosee "" "--"}{...}
@@ -584,6 +584,12 @@ states, the Nelder-Mead path can end at a slightly different point than in
 R (forecasts within about 0.05%).{p_end}
 
 {marker whatsnew}{...}
+{title:What's new in version 1.0.2}
+
+{pstd}
+Version 1.0.2 changes the documentation only: the citation below points to
+the entry of {cmd:etsauto} in RePEc. The results are those of version 1.0.0.
+
 {title:What's new in version 1.0.0}
 
 {pstd}
@@ -636,7 +642,7 @@ prepared with the assistance of Claude (Anthropic), an AI assistant.
     Bolotov, I. (2026). ETSAUTO: Stata module to find the best exponential
     smoothing state space model, as the ets() function of the R package
     forecast. Available from
-    {browse "https://github.com/econcz/stata-etsauto"}.
+    {browse "https://ideas.repec.org/c/boc/bocode/s460085.html"}.
 
 {marker references}{...}
 {title:References}

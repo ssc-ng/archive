@@ -1,4 +1,4 @@
-*! version 1.0.0  09dec2026  I I Bolotov
+*! version 1.0.2  11dec2026  I I Bolotov
 program define etsauto, eclass byable(recall) sortpreserve
 	version 16.0
 	/*
@@ -11,7 +11,7 @@ program define etsauto, eclass byable(recall) sortpreserve
 		It is the exponential smoothing sister program of arimaauto.
 
 		Author: Ilya Bolotov, MBA, Ph.D.
-		Date: 9 December 2026
+		Date: 11 December 2026
 	*/
 	// predict (called by etsauto_p: the Mata functions of an ado-file are
 	// private to it)

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.5.0  13dec2026}{...}
+{* *! version 1.5.0  17dec2026}{...}
 {vieweralsosee "[TS] forecast" "help forecast"}{...}
 {vieweralsosee "[DSGE] dsge" "help dsge"}{...}
 {viewerjumpto "Syntax" "macsim##syntax"}{...}
@@ -30,20 +30,33 @@
 {p 8 16 2}{cmd:macsim eq} [{it:label}{cmd::}] {it:lhs} {cmd:=} {it:expression}{p_end}
 {p 8 16 2}{cmd:macsim id} [{it:label}{cmd::}] {it:lhs} {cmd:=} {it:expression}{p_end}
 {p 8 16 2}{cmd:macsim param} {it:name} {cmd:=} {it:value} [{it:name} {cmd:=} {it:value} ...]{p_end}
-{p 8 16 2}{cmd:macsim estimates} [{it:estnames}] [{cmd:,} {opt lab:el(name)} {opt pre:fix(name)} {opt add:term(expression)} {opt chol:esky} {opt noshock:s} {opt bmat:rix(name)} {opt vmat:rix(name)}]{p_end}
+{p 8 16 2}{cmd:macsim estimates} [{it:estnames}] [{cmd:,} {opt lab:el(name)} {opt pre:fix(name)} {opt add:term(expression)} {opt chol:esky}
+{opt noshock:s} {opt bmat:rix(name)} {opt vmat:rix(name)}]{p_end}
 {p 8 16 2}{cmd:macsim dsge} [{cmd:,} {opt pre:fix(string)}]{p_end}
-{p 8 16 2}{cmd:macsim breg} {it:depvar} [{it:indepvars}] [{it:if}] [{it:in}] [{cmd:,} {opt pri:or(coef mean sd ...)} {opt draw:s(#)} {opt burn:in(#)} {opt rseed(#)} {opt nocons:tant} {opt lab:el(name)} {opt noimp:ort}]{p_end}
-{p 8 16 2}{cmd:macsim bvar} {it:varlist} [{it:if}] [{it:in}] [{cmd:,} {opt lag:s(#)} {opt tight:ness(#)} {opt dec:ay(#)} {opt cross:weight(#)} {opt mean(#)} {opt white:noise} {opt exo:g(varlist)} {opt nocons:tant} {opt chol:esky} {opt noimp:ort}]{p_end}
-{p 8 16 2}{cmd:macsim xt} {it:depvar} [{it:indepvars}] [{it:if}] [{it:in}]{cmd:,} {opt met:hod(name)} [{opt lr(varlist)} {opt sr(varlist)} {opt csl:ags(#)} {opt lag:s(#)} {opt q:uantile(#)} {opt gmm:opts(string)} {opt vce(vcetype)} {opt stub(path)} {opt lab:el(name)} {opt noimp:ort}]{p_end}
+{p 8 16 2}{cmd:macsim breg} {it:depvar} [{it:indepvars}] [{it:if}] [{it:in}] [{cmd:,} {opt pri:or(coef mean sd ...)} {opt draw:s(#)} {opt burn:in(#)}
+{opt rseed(#)} {opt nocons:tant} {opt lab:el(name)} {opt noimp:ort}]{p_end}
+{p 8 16 2}{cmd:macsim bvar} {it:varlist} [{it:if}] [{it:in}] [{cmd:,} {opt lag:s(#)} {opt tight:ness(#)} {opt dec:ay(#)} {opt cross:weight(#)}
+{opt mean(#)} {opt white:noise} {opt exo:g(varlist)} {opt nocons:tant} {opt chol:esky} {opt noimp:ort}]{p_end}
+{p 8 16 2}{cmd:macsim xt} {it:depvar} [{it:indepvars}] [{it:if}] [{it:in}]{cmd:,} {opt met:hod(name)} [{opt lr(varlist)} {opt sr(varlist)}
+{opt csl:ags(#)} {opt lag:s(#)} {opt q:uantile(#)} {opt gmm:opts(string)} {opt vce(vcetype)} {opt stub(path)} {opt lab:el(name)}
+{opt noimp:ort}]{p_end}
 {p 8 16 2}{cmd:macsim panel} [{cmd:,} {opt stub(path)} {opt unit:s(list)} {opt est:opts(options)} {opt qui:etly}]{cmd::} {it:command}{p_end}
-{p 8 16 2}{cmd:macsim xtgraph} {it:varlist} [{it:if}] [{it:in}]{cmd:,} {opt t:ype}({cmd:compare}|{cmd:paths}|{cmd:fan}|{cmd:spaghetti}|{cmd:scatter}) [{opt at(period)} {opt unit:s(list)} {opt nam:e(name)} {opt sav:ing(file)} {opt ti:tle(text)} {opt yti:tle(text)} {opt lab1(text)} {opt lab2(text)} {opt leg:end(options)} {opt nodraw}]{p_end}
+{p 8 16 2}{cmd:macsim xtgraph} {it:varlist} [{it:if}] [{it:in}]{cmd:,} {opt t:ype}({cmd:compare}|{cmd:paths}|{cmd:fan}|{cmd:spaghetti}|{cmd:scatter})
+[{opt at(period)} {opt unit:s(list)} {opt nam:e(name)} {opt sav:ing(file)} {opt ti:tle(text)} {opt yti:tle(text)} {opt lab1(text)} {opt lab2(text)}
+{opt leg:end(options)} {opt nodraw}]{p_end}
 {p 8 16 2}{cmd:macsim xtcheck} {it:varlist}{cmd:,} {opt from(period)} {opt to(period)} [{opt drop}]{p_end}
-{p 8 16 2}{cmd:macsim data import using} {it:file} [{cmd:,} {opt sheet(name)} {opt cell:range(range)} {opt cou:ntries(iso3 codes)} {opt year:s(y1:y2)} {opt unit(country)} {opt nam:e(name)} {opt isomap(name=ISO, ...)} {opt cnamevar(column)} {opt isovar(column)} {opt timevar(column)} {opt ser:ies(column)} {opt nocon:cepts} {opt fill(ipolate|none)} {opt hold(names)} {opt holdall} {opt nofl:ags} {opt sav:ing(file)} {opt merge} {opt clear}]{p_end}
-{p 8 16 2}{cmd:macsim data get} {it:concepts} [{cmd:,} {opt from(file)} {opt fromonly} {opt off:line} {opt cou:ntries(iso3 codes)} {opt year:s(y1:y2)} {opt weo:file(file)} {opt nowdi} {opt fill(ipolate|none)} {opt hold(names)} {opt holdall} {opt nofl:ags} {opt merge} {opt clear}]{p_end}
+{p 8 16 2}{cmd:macsim data import using} {it:file} [{cmd:,} {opt sheet(name)} {opt cell:range(range)} {opt cou:ntries(iso3 codes)} {opt year:s(y1:y2)}
+{opt unit(country)} {opt nam:e(name)} {opt isomap(name=ISO, ...)} {opt cnamevar(column)} {opt isovar(column)} {opt timevar(column)}
+{opt ser:ies(column)} {opt nocon:cepts} {opt fill(ipolate|none)} {opt hold(names)} {opt holdall} {opt nofl:ags} {opt sav:ing(file)} {opt merge}
+{opt clear}]{p_end}
+{p 8 16 2}{cmd:macsim data get} {it:concepts} [{cmd:,} {opt from(file)} {opt fromonly} {opt off:line} {opt cou:ntries(iso3 codes)} {opt year:s(y1:y2)}
+{opt weo:file(file)} {opt nowdi} {opt fill(ipolate|none)} {opt hold(names)} {opt holdall} {opt nofl:ags} {opt merge} {opt clear}]{p_end}
 {p 8 16 2}{cmd:macsim data show} {it:varlist} [{it:if}] [{it:in}] [{cmd:,} {opt exc:el(file)} {opt replace} {opt nolis:t}]{p_end}
 {p 8 16 2}{cmd:macsim data catalog}{p_end}
-{p 8 16 2}{cmd:macsim data wdi,} {opt ind:icators(codes)} [{opt cou:ntries(iso3 codes)} {opt nam:es(names)} {opt year:s(y1:y2)} {opt merge} {opt clear}]{p_end}
-{p 8 16 2}{cmd:macsim data weo using} {it:file}{cmd:,} {opt ind:icators(codes)} [{opt cou:ntries()} {opt nam:es()} {opt sheet()} {opt world} {opt merge} {opt clear}]{p_end}
+{p 8 16 2}{cmd:macsim data wdi,} {opt ind:icators(codes)} [{opt cou:ntries(iso3 codes)} {opt nam:es(names)} {opt year:s(y1:y2)} {opt merge}
+{opt clear}]{p_end}
+{p 8 16 2}{cmd:macsim data weo using} {it:file}{cmd:,} {opt ind:icators(codes)} [{opt cou:ntries()} {opt nam:es()} {opt sheet()} {opt world}
+{opt merge} {opt clear}]{p_end}
 {p 8 16 2}{cmd:macsim link using} {it:filename}{cmd:,} {opt pre:fix(string)} [{opt share:d(names)}]{p_end}
 {p 8 16 2}{cmd:macsim exog} {it:names}{p_end}
 {p 8 16 2}{cmd:macsim drop} {it:label}{p_end}
@@ -63,21 +76,30 @@
 {p 8 16 2}{cmd:macsim scenario list}{p_end}
 {p 8 16 2}{cmd:macsim scenario drop} {it:name}{p_end}
 {p 8 16 2}{cmd:macsim addfactor} [{cmd:,} {opt hbeg:in()} {opt hend()} {opt rule(zero|hold|decay|none)} {opt rho(#)} {opt fend()}]{p_end}
-{p 8 16 2}{cmd:macsim solve} [{cmd:,} {opt sc:enario(name)} {it:period_options} {opt suf:fix(string)} {opt static} {opt act:ual} {opt replace} {it:solver_options}]{p_end}
+{p 8 16 2}{cmd:macsim solve} [{cmd:,} {opt sc:enario(name)} {it:period_options} {opt suf:fix(string)} {opt static} {opt act:ual} {opt replace}
+{it:solver_options}]{p_end}
 
 {pstd}{ul:Analysis}{p_end}
 
-{p 8 16 2}{cmd:macsim validate} [{cmd:,} {opt static} {opt add:factors} {opt var:s(names)} {opt suf:fix()} {it:period_options} {it:solver_options}]{p_end}
-{p 8 16 2}{cmd:macsim stochastic} [{cmd:,} {opt rep:s(#)} {opt res:iduals(bootstrap|normal)} {opt coef:ficients} {opt lev:el(#)} {opt hbeg:in()} {opt hend()} {opt seed()} {opt suf:fix()} {opt sc:enario()} {it:period_options}]{p_end}
-{p 8 16 2}{cmd:macsim multiplier}{cmd:,} {opt sh:ock(x|eq:y)} [{opt size(#)} {opt pcts:hock} {opt pctr:esponse} {opt trans:ient} {opt var:s()} {opt gen:erate(stub)} {opt sc:enario()} {it:period_options}]{p_end}
-{p 8 16 2}{cmd:macsim attribute} [{it:endogvars}]{cmd:,} {opt alt(scenario)} [{opt base(scenario)} {opt decomp:osition(shapley|oneatatime)} {it:period_options}]{p_end}
+{p 8 16 2}{cmd:macsim validate} [{cmd:,} {opt static} {opt add:factors} {opt var:s(names)} {opt suf:fix()} {it:period_options}
+{it:solver_options}]{p_end}
+{p 8 16 2}{cmd:macsim stochastic} [{cmd:,} {opt rep:s(#)} {opt res:iduals(bootstrap|normal)} {opt coef:ficients} {opt lev:el(#)} {opt hbeg:in()}
+{opt hend()} {opt seed()} {opt suf:fix()} {opt sc:enario()} {it:period_options}]{p_end}
+{p 8 16 2}{cmd:macsim multiplier}{cmd:,} {opt sh:ock(x|eq:y)} [{opt size(#)} {opt pcts:hock} {opt pctr:esponse} {opt trans:ient} {opt var:s()}
+{opt gen:erate(stub)} {opt sc:enario()} {it:period_options}]{p_end}
+{p 8 16 2}{cmd:macsim attribute} [{it:endogvars}]{cmd:,} {opt alt(scenario)} [{opt base(scenario)} {opt decomp:osition(shapley|oneatatime)}
+{it:period_options}]{p_end}
 {p 8 16 2}{cmd:macsim explain} {it:endogvar}{cmd:,} {opt from(suffix)} {opt to(suffix)} [{it:period_options}]{p_end}
-{p 8 16 2}{cmd:macsim control}{cmd:,} {opt inst:ruments(names)} {opt tar:gets(y=value|path[:weight] ...)} [{opt sm:ooth([x:]lambda)} {opt iter:ate(#)} {opt suf:fix()} {opt sc:enario()} {it:period_options}]{p_end}
+{p 8 16 2}{cmd:macsim control}{cmd:,} {opt inst:ruments(names)} {opt tar:gets(y=value|path[:weight] ...)} [{opt sm:ooth([x:]lambda)} {opt iter:ate(#)}
+{opt suf:fix()} {opt sc:enario()} {it:period_options}]{p_end}
 {p 8 16 2}{cmd:macsim stability} [{cmd:,} {opt at(period)} {opt suf:fix()} {opt lev:els}]{p_end}
-{p 8 16 2}{cmd:macsim backtest} {it:endogvars}{cmd:,} {opt from(period)} {opt to(period)} [{opt hor:izon(#)} {opt sc:enario()} {opt sav:ing(filename)} {it:solver_options}]{p_end}
+{p 8 16 2}{cmd:macsim backtest} {it:endogvars}{cmd:,} {opt from(period)} {opt to(period)} [{opt hor:izon(#)} {opt sc:enario()} {opt sav:ing(filename)}
+{it:solver_options}]{p_end}
 {p 8 16 2}{cmd:macsim sensitivity} [{cmd:,} {opt par:ams(names)} {opt var:s(names)} {opt step(#)} {it:period_options}]{p_end}
-{p 8 16 2}{cmd:macsim report using} {it:file.xlsx|.csv|.docx}{cmd:,} {opt var:s(names)} [{opt sc:enarios(names)} {opt pct:dev(scenario)} {opt format(%fmt)} {it:period_options} {opt replace}]{p_end}
-{p 8 16 2}{cmd:macsim graph} {it:varname} [{cmd:,} {opt sc:enarios(names)} {opt band(suffix)} {opt noband} {opt act:ual} {it:period_options} {it:twoway_options}]{p_end}
+{p 8 16 2}{cmd:macsim report using} {it:file.xlsx|.csv|.docx}{cmd:,} {opt var:s(names)} [{opt sc:enarios(names)} {opt pct:dev(scenario)}
+{opt format(%fmt)} {it:period_options} {opt replace}]{p_end}
+{p 8 16 2}{cmd:macsim graph} {it:varname} [{cmd:,} {opt sc:enarios(names)} {opt band(suffix)} {opt noband} {opt act:ual} {it:period_options}
+{it:twoway_options}]{p_end}
 
 {synoptset 24 tabbed}{...}
 {synopthdr:period_options}
@@ -143,7 +165,8 @@ left-hand-side variables are exogenous.
 {cmd:macsim estimates} turns stored results from linear estimators ({helpb regress},
 {helpb ivregress}, {helpb reg3}, {helpb sureg}, {helpb newey}, ...) into equations. The coefficients become
 parameters ({cmd:_b_}{it:label}{cmd:_}{it:k}), and their covariance matrix is kept so that
-{cmd:macsim stochastic, coefficients} can draw parameter uncertainty. {opt addterm()} appends a term that is not estimated, typically an exogenous shift variable used
+{cmd:macsim stochastic, coefficients} can draw parameter uncertainty. {opt addterm()} appends a term that is not estimated, typically an exogenous
+shift variable used
 as an instrument for {opt target()}. Constrained estimates from {helpb cnsreg} are accepted. Interactions
 ({cmd:c.x#c.z}) are supported. Factor variables must be turned into indicator variables first.
 
@@ -261,13 +284,18 @@ scenarios, actual data and stochastic bands.
 {p2col:{cmd:pooled}}pooled OLS with standard errors clustered by panel unit{p_end}
 {p2col:{cmd:fe}, {cmd:re}, {cmd:be}}fixed, random and between effects ({cmd:xtreg}){p_end}
 {p2col:{cmd:dk}}fixed effects with Driscoll-Kraay standard errors ({cmd:xtscc}, from SSC){p_end}
-{p2col:{cmd:gmm}}Arellano-Bond difference GMM, two-step with robust standard errors ({cmd:xtabond}), with the serial-correlation tests; {opt lags(#)} lags of the dependent variable, {opt gmmopts()} further options{p_end}
+{p2col:{cmd:gmm}}Arellano-Bond difference GMM, two-step with robust standard errors ({cmd:xtabond}), with the serial-correlation tests; {opt lags(#)}
+lags of the dependent variable, {opt gmmopts()} further options{p_end}
 {p2col:{cmd:sysgmm}}Blundell-Bond system GMM ({cmd:xtdpdsys}), as above{p_end}
 {p2col:{cmd:dfe}}dynamic fixed effects in error-correction form, with the long-run coefficients by {cmd:nlcom}{p_end}
 {p2col:{cmd:mg}}Pesaran-Smith mean group: unit-by-unit OLS, coefficients averaged, standard errors from their dispersion{p_end}
-{p2col:{cmd:cce}}Pesaran (2006) common correlated effects mean group: each unit regression is augmented with cross-section averages of the dependent variable and regressors and, with {opt cslags(#)}, their lags (CS-ARDL){p_end}
-{p2col:{cmd:pmg}}Pesaran-Shin-Smith pooled mean group: common long-run coefficients by maximum likelihood, unit-specific short-run coefficients and speeds of adjustment; with the Hausman test of MG against PMG{p_end}
-{p2col:{cmd:ebayes}}Swamy random coefficients with empirical Bayes unit coefficients (Hsiao, Pesaran and Tahmiscioglu 1999): the reported coefficients are the Swamy GLS mean, and each country's coefficients are shrunk toward it in proportion to their imprecision, which steadies country models estimated on short samples; works with {opt lr()}/{opt sr()} and {opt stub()}{p_end}
+{p2col:{cmd:cce}}Pesaran (2006) common correlated effects mean group: each unit regression is augmented with cross-section averages of the dependent
+variable and regressors and, with {opt cslags(#)}, their lags (CS-ARDL){p_end}
+{p2col:{cmd:pmg}}Pesaran-Shin-Smith pooled mean group: common long-run coefficients by maximum likelihood, unit-specific short-run coefficients and
+speeds of adjustment; with the Hausman test of MG against PMG{p_end}
+{p2col:{cmd:ebayes}}Swamy random coefficients with empirical Bayes unit coefficients (Hsiao, Pesaran and Tahmiscioglu 1999): the reported coefficients
+are the Swamy GLS mean, and each country's coefficients are shrunk toward it in proportion to their imprecision, which steadies country models
+estimated on short samples; works with {opt lr()}/{opt sr()} and {opt stub()}{p_end}
 {p2col:{cmd:qreg}}panel quantile regression with fixed effects (Canay 2011 two-step) at {opt quantile(#)}{p_end}
 {p2colreset}{...}
 
@@ -301,7 +329,9 @@ results back into the panel. The command can be any {cmd:macsim} subcommand ({cm
 {cmd:validate}, {cmd:addfactor}, {cmd:scenario}, {cmd:multiplier}, {cmd:stochastic},
 {cmd:backtest}, {cmd:id}, {cmd:eq}, ...) or an estimation command ({cmd:regress}, {cmd:cnsreg},
 {cmd:ivregress}, {cmd:var}, ...), which is estimated country by country and added to that
-country's model with {cmd:macsim estimates} (options in {opt estopts()}). A DSGE model ({cmd:dsge}, {cmd:dsgenl} or {cmd:bayes: dsge}) is estimated country by country and imported with {cmd:macsim dsge} (for example {cmd:estopts(prefix(e_))}). The coefficients of every country are returned as {cmd:r(b_}{it:country}{cmd:)}.
+country's model with {cmd:macsim estimates} (options in {opt estopts()}). A DSGE model ({cmd:dsge}, {cmd:dsgenl} or {cmd:bayes: dsge}) is estimated
+country by country and imported with {cmd:macsim dsge} (for example {cmd:estopts(prefix(e_))}). The coefficients of every country are returned as
+{cmd:r(b_}{it:country}{cmd:)}.
 
 {phang}
 With {opt stub(path)}, each country has its own model, kept in the file {it:path}{cmd:_}{it:country}{cmd:.mdl}
@@ -401,7 +431,8 @@ point labelled with the country, with a fitted line; {cmd:type(fan)} shows the c
 median, mean, interquartile range and 10-90 percentile range of one variable over time;
 {cmd:type(spaghetti)} draws every country's path with the cross-country mean; {cmd:type(paths)}
 draws one or two variables (for example {it:var}{cmd:_base} and {it:var}{cmd:_}{it:scenario}) over time
-in one small panel per country, with {opt lab1()} and {opt lab2()} naming the two lines in the legend (no quotes needed). {opt units()} restricts the graph to some countries, {opt name()}
+in one small panel per country, with {opt lab1()} and {opt lab2()} naming the two lines in the legend (no quotes needed). {opt units()} restricts the
+graph to some countries, {opt name()}
 names it and {opt saving()} exports it (.png, .pdf, .svg, ...). {cmd:panel_example.do} draws all of them.
 
 {phang}
@@ -413,7 +444,8 @@ estimated and solved for all remaining countries over the same period. It return
 {phang}
 The dataset {cmd:weo_panel.dta}, installed with macsim, holds IMF WEO October 2026 series for
 all 197 WEO countries, 1980-2031: real GDP, growth, inflation, government revenue, expenditure
-and gross debt (% of GDP), the current account (% of GDP) and the oil price. The file {cmd:panel_example.do} builds, estimates, backtests, validates, projects and
+and gross debt (% of GDP), the current account (% of GDP) and the oil price. The file {cmd:panel_example.do} builds, estimates, backtests, validates,
+projects and
 shocks a model for 40 countries in this way.
 
 
@@ -462,14 +494,19 @@ deviation of the coefficient of lag {it:l} of variable {it:j} in the equation of
 where s are residual standard deviations of univariate AR({opt lags()}) regressions. Constants and
 {opt exog()} variables have diffuse priors. A large {opt tightness()} reproduces {cmd:var}; a small one
 pulls the model toward the prior. With {opt cholesky}, orthogonalized shocks are added as after
-{cmd:var}. Stored: {cmd:e(b)}, {cmd:e(V)}, {cmd:e(Sigma)} and the hyperparameters. The file {cmd:bayes_example.do} shows the Bayesian commands for one country (Nigeria: {cmd:breg} with priors and the Gibbs sampler, Bayesian fan charts, {cmd:bayes: regress} imported, {cmd:bvar} under three priors and a BVAR forecast) and for a panel of 20 countries ({cmd:ebayes} against mean group, a Bayesian equation and a BVAR for every country with {cmd:macsim panel}). With {cmd:macsim panel}, the posterior means of every country are returned as {cmd:r(b_}{it:country}{cmd:)}.
+{cmd:var}. Stored: {cmd:e(b)}, {cmd:e(V)}, {cmd:e(Sigma)} and the hyperparameters. The file {cmd:bayes_example.do} shows the Bayesian commands for one
+country (Nigeria: {cmd:breg} with priors and the Gibbs sampler, Bayesian fan charts, {cmd:bayes: regress} imported, {cmd:bvar} under three priors and
+a BVAR forecast) and for a panel of 20 countries ({cmd:ebayes} against mean group, a Bayesian equation and a BVAR for every country with
+{cmd:macsim panel}). With {cmd:macsim panel}, the posterior means of every country are returned as {cmd:r(b_}{it:country}{cmd:)}.
 
 {phang}
 DSGE models: macsim solves models with leads ({cmd:F.}) by stacked time under perfect
 foresight, so forward-looking New Keynesian models are written directly with {cmd:macsim eq}
 (see the {cmd:nk} and {cmd:qpm} templates) and solved, shocked, simulated and controlled like any
 other model. Models estimated by Stata's {cmd:dsge}, {cmd:dsgenl} or {cmd:bayes: dsge} are
-imported with {cmd:macsim dsge}, below, and {cmd:macsim export dynare} writes a model for Dynare. The file {cmd:dsge_example.do} shows both: impulse responses of the {cmd:nk} template under two policy rules, a model estimated by {cmd:dsge} and imported (its impulse responses checked against {cmd:irf}), the same model estimated by {cmd:bayes: dsge}, and the model estimated on Nigerian data.
+imported with {cmd:macsim dsge}, below, and {cmd:macsim export dynare} writes a model for Dynare. The file {cmd:dsge_example.do} shows both: impulse
+responses of the {cmd:nk} template under two policy rules, a model estimated by {cmd:dsge} and imported (its impulse responses checked against
+{cmd:irf}), the same model estimated by {cmd:bayes: dsge}, and the model estimated on Nigerian data.
 
 {phang}
 {cmd:macsim dsge} imports the linear solution of a model estimated by {cmd:dsge},
@@ -588,7 +625,8 @@ CO2 concentration and temperature, with a {cmd:policy} decarbonization scenario.
 {pstd}{cmd:macsim stability}: {cmd:r(eig)}, {cmd:r(maxmod)}, {cmd:r(n_unstable)}, {cmd:r(n_unit)}.{p_end}
 {pstd}{cmd:macsim sensitivity}: {cmd:r(elast)}, {cmd:r(elast_avg)}.{p_end}
 {pstd}{cmd:macsim stochastic}: {cmd:r(reps)}, {cmd:r(failed)}, {cmd:r(n_resid)}.{p_end}
-{pstd}{cmd:macsim panel}: {cmd:r(N_units)}, {cmd:r(N_failed)}, {cmd:r(units)}, {cmd:r(failed)}, and {cmd:r(}{it:matrix}{cmd:_}{it:country}{cmd:)}.{p_end}
+{pstd}{cmd:macsim panel}: {cmd:r(N_units)}, {cmd:r(N_failed)}, {cmd:r(units)}, {cmd:r(failed)}, and
+{cmd:r(}{it:matrix}{cmd:_}{it:country}{cmd:)}.{p_end}
 {pstd}{cmd:macsim backtest}: {cmd:r(backtest)}, {cmd:r(origins)}, {cmd:r(horizon)}.{p_end}
 {pstd}{cmd:macsim describe}: {cmd:r(neq)}, {cmd:r(n_endog)}, {cmd:r(n_exog)}, {cmd:r(maxlag)}, {cmd:r(maxlead)}, {cmd:r(endog)}, {cmd:r(exog)}.{p_end}
 
@@ -597,25 +635,40 @@ CO2 concentration and temperature, with a {cmd:policy} decarbonization scenario.
 {title:References}
 
 {phang}Diebold, F. X., and R. S. Mariano. 1995. Comparing predictive accuracy. {it:Journal of Business and Economic Statistics} 13: 253-263.{p_end}
-{phang}Arellano, M., and S. Bond. 1991. Some tests of specification for panel data: Monte Carlo evidence and an application to employment equations. {it:Review of Economic Studies} 58: 277-297.{p_end}
-{phang}Blundell, R., and S. Bond. 1998. Initial conditions and moment restrictions in dynamic panel data models. {it:Journal of Econometrics} 87: 115-143.{p_end}
+{phang}Arellano, M., and S. Bond. 1991. Some tests of specification for panel data: Monte Carlo evidence and an application to employment equations.
+{it:Review of Economic Studies} 58: 277-297.{p_end}
+{phang}Blundell, R., and S. Bond. 1998. Initial conditions and moment restrictions in dynamic panel data models. {it:Journal of Econometrics} 87:
+115-143.{p_end}
 {phang}Canay, I. A. 2011. A simple approach to quantile regression for panel data. {it:Econometrics Journal} 14: 368-386.{p_end}
-{phang}Driscoll, J. C., and A. C. Kraay. 1998. Consistent covariance matrix estimation with spatially dependent panel data. {it:Review of Economics and Statistics} 80: 549-560.{p_end}
+{phang}Driscoll, J. C., and A. C. Kraay. 1998. Consistent covariance matrix estimation with spatially dependent panel data.
+{it:Review of Economics and Statistics} 80: 549-560.{p_end}
 {phang}Fair, R. C. 1984. {it:Specification, Estimation, and Analysis of Macroeconometric Models}. Cambridge, MA: Harvard University Press.{p_end}
-{phang}Fair, R. C., and J. B. Taylor. 1983. Solution and maximum likelihood estimation of dynamic nonlinear rational expectations models. {it:Econometrica} 51: 1169-1185.{p_end}
-{phang}Doan, T., R. Litterman, and C. Sims. 1984. Forecasting and conditional projection using realistic prior distributions. {it:Econometric Reviews} 3: 1-100.{p_end}
+{phang}Fair, R. C., and J. B. Taylor. 1983. Solution and maximum likelihood estimation of dynamic nonlinear rational expectations models.
+{it:Econometrica} 51: 1169-1185.{p_end}
+{phang}Doan, T., R. Litterman, and C. Sims. 1984. Forecasting and conditional projection using realistic prior distributions. {it:Econometric Reviews}
+3: 1-100.{p_end}
 {phang}Gali, J. 2015. {it:Monetary Policy, Inflation, and the Business Cycle}. 2nd ed. Princeton: Princeton University Press.{p_end}
-{phang}Harvey, D., S. Leybourne, and P. Newbold. 1997. Testing the equality of prediction mean squared errors. {it:International Journal of Forecasting} 13: 281-291.{p_end}
-{phang}Hsiao, C., M. H. Pesaran, and A. K. Tahmiscioglu. 1999. Bayes estimation of short-run coefficients in dynamic panel data models. In {it:Analysis of Panels and Limited Dependent Variable Models}, ed. C. Hsiao, K. Lahiri, L.-F. Lee, and M. H. Pesaran, 268-296. Cambridge: Cambridge University Press.{p_end}
-{phang}Laxton, D., P. Isard, H. Faruqee, E. Prasad, and B. Turtelboom. 1998. MULTIMOD Mark III: The core dynamic and steady-state models. IMF Occasional Paper 164.{p_end}
-{phang}Litterman, R. B. 1986. Forecasting with Bayesian vector autoregressions: Five years of experience. {it:Journal of Business and Economic Statistics} 4: 25-38.{p_end}
-{phang}Pesaran, M. H. 2006. Estimation and inference in large heterogeneous panels with a multifactor error structure. {it:Econometrica} 74: 967-1012.{p_end}
+{phang}Harvey, D., S. Leybourne, and P. Newbold. 1997. Testing the equality of prediction mean squared errors.
+{it:International Journal of Forecasting} 13: 281-291.{p_end}
+{phang}Hsiao, C., M. H. Pesaran, and A. K. Tahmiscioglu. 1999. Bayes estimation of short-run coefficients in dynamic panel data models. In
+{it:Analysis of Panels and Limited Dependent Variable Models}, ed. C. Hsiao, K. Lahiri, L.-F. Lee, and M. H. Pesaran, 268-296. Cambridge: Cambridge
+University Press.{p_end}
+{phang}Laxton, D., P. Isard, H. Faruqee, E. Prasad, and B. Turtelboom. 1998. MULTIMOD Mark III: The core dynamic and steady-state models. IMF
+Occasional Paper 164.{p_end}
+{phang}Litterman, R. B. 1986. Forecasting with Bayesian vector autoregressions: Five years of experience.
+{it:Journal of Business and Economic Statistics} 4: 25-38.{p_end}
+{phang}Pesaran, M. H. 2006. Estimation and inference in large heterogeneous panels with a multifactor error structure. {it:Econometrica} 74:
+967-1012.{p_end}
 {phang}Pesaran, M. H. 2021. General diagnostic tests for cross-sectional dependence in panels. {it:Empirical Economics} 60: 13-50.{p_end}
-{phang}Pesaran, M. H., Y. Shin, and R. P. Smith. 1999. Pooled mean group estimation of dynamic heterogeneous panels. {it:Journal of the American Statistical Association} 94: 621-634.{p_end}
-{phang}Pesaran, M. H., and R. Smith. 1995. Estimating long-run relationships from dynamic heterogeneous panels. {it:Journal of Econometrics} 68: 79-113.{p_end}
-{phang}Shapley, L. S. 1953. A value for n-person games. In {it:Contributions to the Theory of Games II}, ed. H. W. Kuhn and A. W. Tucker, 307-317. Princeton: Princeton University Press.{p_end}
+{phang}Pesaran, M. H., Y. Shin, and R. P. Smith. 1999. Pooled mean group estimation of dynamic heterogeneous panels.
+{it:Journal of the American Statistical Association} 94: 621-634.{p_end}
+{phang}Pesaran, M. H., and R. Smith. 1995. Estimating long-run relationships from dynamic heterogeneous panels. {it:Journal of Econometrics} 68:
+79-113.{p_end}
+{phang}Shapley, L. S. 1953. A value for n-person games. In {it:Contributions to the Theory of Games II}, ed. H. W. Kuhn and A. W. Tucker, 307-317.
+Princeton: Princeton University Press.{p_end}
 {phang}Swamy, P. A. V. B. 1970. Efficient inference in a random coefficient regression model. {it:Econometrica} 38: 311-323.{p_end}
-{phang}Theil, H., and A. S. Goldberger. 1961. On pure and mixed statistical estimation in economics. {it:International Economic Review} 2: 65-78.{p_end}
+{phang}Theil, H., and A. S. Goldberger. 1961. On pure and mixed statistical estimation in economics. {it:International Economic Review} 2:
+65-78.{p_end}
 {phang}Theil, H. 1966. {it:Applied Economic Forecasting}. Amsterdam: North-Holland.{p_end}
 
 

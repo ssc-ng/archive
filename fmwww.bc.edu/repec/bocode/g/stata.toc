@@ -121,6 +121,7 @@ p goprobit2 module to perform generalized ordered probit regression
 p gpfobl module to perform rotation after factor / principal components
 p gphepssj module to translate Stata graph files to .eps as used for The Stata Journal
 p gphudak module to estimate long memory in a timeseries
+p gpm module to perform network meta-analysis by generalized pairwise modelling (GPM)
 p gprefscode module to report on graphics preferences
 p gpreg module to estimate regressions with two dimensional fixed effects
 p gpreset module to reset preferences for a custom graphics scheme to their original values

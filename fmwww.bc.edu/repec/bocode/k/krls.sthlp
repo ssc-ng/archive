@@ -172,7 +172,7 @@ By default, {cmd:krls}  ereturns the following results, which can be displayed b
 {synopt:{cmd:e(sigma)}}  the sigma value used (manual or selected via optimization){p_end}
 {synopt:{cmd:e(lambda)}}  the sigma value used (manual or selected via optimization){p_end}
 {synopt:{cmd:e(R2)}}  the R squared of the final model{p_end}
-{synopt:{cmd:e(Looloss)}}  the sum of squared leave-out-one (LOO) error{p_end}
+{synopt:{cmd:e(Looloss)}}  the sum of squared leave-one-out (LOO) errors, in squared units of the outcome{p_end}
 {synopt:{cmd:e(Eff_Degrees)}}  the effective degrees of freedom{p_end}
 
 {synoptset 15 tabbed}{...}
@@ -184,6 +184,10 @@ By default, {cmd:krls}  ereturns the following results, which can be displayed b
 {synoptset 15 tabbed}{...}
 {p2col 5 15 19 2: Matrices}{p_end} 
 {synopt:{cmd: e(Output)}} the output table of pointwise derivatives and first differences in matrix form {p_end}
+
+{pstd}
+Before version 1.04, {cmd:e(Looloss)} was reported too small by a factor equal to the standard deviation of the outcome. 
+The selection of lambda was not affected.{p_end}
 
 {title:References}
 

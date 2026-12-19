@@ -12,6 +12,7 @@
 
 {p 4 8 2}
 {cmdab:kpredict} {it:{help varname:newvar}}
+[{it:{help if}}]
 [{cmd:,}
 {it:options}]
 {p_end}
@@ -33,6 +34,10 @@
 {opt kpredict} is a post-estimation command used after running Kernel-based Regularized Least Squares ({help krls}), a machine learning method to fit multidimensional functions y = f(x)  for regression and classification problems without relying on linearity or additivity assumptions. KRLS finds the best fitting function by minimizing the squared loss of a Tikhonov regularization problem, 
 using Gaussian kernels as radial basis functions. For further details see Hainmueller and Hazlett (2013). {p_end}
 
+{pstd}
+Predictions are calculated for every observation selected by {it:if}, whether or not it was used in estimation. Observations with missing covariates receive missing values. 
+The dataset may be sorted, edited, or subset after {cmd:krls}; {cmd:kpredict} uses the training data saved at estimation. 
+Results refer to the most recent {cmd:krls} model. Only one of {opt fitted}, {opt se}, and {opt residuals} may be specified.{p_end}
 
 {title:Options}
 

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 4.0.8  09dec2026}{...}
+{* *! version 4.0.9  13dec2026}{...}
 {vieweralsosee "[R] round()" "help round()"}{...}
 {viewerjumpto "Syntax" "round_exact##syntax"}{...}
 {viewerjumpto "Description" "round_exact##description"}{...}
@@ -81,6 +81,15 @@ nonzero (for example, {cmd:"1.2351"} with {cmd:d(2)} now rounds to 1.24).
 returned as missing, as in variable mode. {opt d()} must be an integer between 0 and 15. The abbreviation {cmd:fromstr} is
 recognized for scalar string literals. A string variable or quoted literal given without {opt fromstring} stops with a clear
 message. Scalar string mode no longer overwrites the global scalars {cmd:__scaled} and {cmd:__res}.
+
+{pstd}
+{bf:New in version 4.0.9:} Corrected two rounding errors affecting {cmd:float} variables in numeric mode in version 4.0.8 and
+earlier: (1) rounding to an incorrect adjacent decimal value (for example, 12345.62 with {cmd:d(2)} returned 12345.63 and now
+returns 12345.62) and (2) incorrectly rounding integer-valued floats (for example, 20000 returned 20000.01 and now returns 20000).
+Both errors resulted from an excessively wide tolerance window, previously 4 * epsfloat * z, where z = |x| * 10^{it:d}. For z above
+approximately 10^6, this window could span the entire interval between consecutive integers. Version 4.0.9 replaces it with
+epsfloat * z + 1e-12, capped at 0.25. Rounding of float values entered as decimals (for example, 3.05) is unaffected. Results for
+{cmd:double} variables and for {opt fromstring} remain unchanged.
 
 
 {marker remarks}{...}
@@ -205,10 +214,13 @@ fixed-point (scaled-integer) representations or an external decimal tool.
 value. Beyond about 5.6 * 10^14, every value is treated as a tie and rounded up.
 
 {pstd}
-{it:float variables.} For {cmd:float} variables the window is based on the single-precision machine epsilon and reaches 0.1 at
-about |x| * 10^{it:d} = 2 * 10^5, so rounding decisions may be incorrect for larger scaled values. Float data that carry more
-digits than {it:d} can also be affected. Recasting a float variable to double before calling {cmd:round_exact} is not a remedy.
-Store such variables as {cmd:double}, or use {opt fromstring} on the original text.
+{it:float variables.} For {cmd:float} variables the window is epsfloat * z + 1e-12 (epsfloat = 2^-23), twice the largest conversion
+error of a float, and never more than 0.25. It reaches 0.1 at about |x| * 10^{it:d} = 8 * 10^5. Above about 4 * 10^6 a float can
+no longer resolve the requested decimal places, so rounding decisions may be incorrect. Float data that carry more digits than
+{it:d} can also be affected. I strongly recommend against recasting a float variable to double before calling {cmd:round_exact}: the stored values do not
+change, but the command then no longer allows for float precision and the rounded results can differ. Pass float variables as
+they are. Variables stored as {cmd:double} from the start need no preparation. To avoid the problem for float data, store such
+variables as {cmd:double} when they are created, or use {opt fromstring} on the original text.
 
 {pstd}
 {it:Accumulated error.} The tolerance reflects the representation error of a single scaling operation, not arbitrary accumulated

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.5.6  10nov2026  Eric Booth}{...}
+{* *! version 0.5.8  10dec2026  Eric A. Booth, Sr Researcher, Texas 2036}{...}
 {vieweralsosee "[D] merge" "help merge"}{...}
 {vieweralsosee "[D] append" "help append"}{...}
 {vieweralsosee "[D] joinby" "help joinby"}{...}
@@ -58,10 +58,12 @@ self-contained HTML page when it does not.{p_end}
 {marker install}{...}
 {title:Installation}
 
-{pstd}
-From GitHub:{p_end}
+{phang2}{cmd:. ssc install mergemap}{p_end}
 
-{phang2}{cmd:. net install mergemap, from("https://raw.githubusercontent.com/ericabooth/mergemap-stata-public/main/") replace}{p_end}
+{pstd}
+The development version installs from the GitHub repository:{p_end}
+
+{phang2}{cmd:. net install mergemap, from("https://raw.githubusercontent.com/ericabooth/mergemap-stata-public/main/") replace force}{p_end}
 
 {pstd}
 or from a copy of the repository on your machine:{p_end}
@@ -73,9 +75,9 @@ or from a copy of the repository on your machine:{p_end}
 external programs.{p_end}
 
 {pstd}
-The test battery is an ancillary file, so {helpb net install} does not place it.
-{helpb net get:net get mergemap} puts it in the current directory if you want to run
-it.{p_end}
+The test battery is an ancillary file, so a plain install does not download it.
+{cmd:ssc install mergemap, all} (or {helpb net get:net get mergemap} from GitHub) copies it
+into the current directory if you want to run it.{p_end}
 
 {marker syntax}{...}
 {title:Syntax}
@@ -526,6 +528,7 @@ them as {it:N} {cmd:using-only kept}.{p_end}
 {synopt :{opt embed}}HTML as a fragment for someone else's page; see below{p_end}
 {synopt :{opt acc:ent(hex)}}the one colour used for flags and arrowheads{p_end}
 {synopt :{opt page(dofile)}}PNG/SVG as one image per do-file{p_end}
+{synopt :{opt wid:th(#)}}pixel width of the PNG, a whole number from 400 to 8000; default 1600{p_end}
 {synopt :{opt wrap(#)}}label wrap width{p_end}
 {synopt :{opt replace}}overwrite a file named in {opt saving()}; the default {cmd:mergemap_map} images are always overwritten{p_end}
 {synopt :{opt noopen}}write the HTML but do not open the browser{p_end}
@@ -811,6 +814,21 @@ slide. A long pipeline reads better as one image per do-file: ask for that with
 dense to read.{p_end}
 
 {pstd}
+The PNG is 1600 pixels wide unless you ask otherwise. {opt width(#)} sets
+the width, from 400 to 8000 pixels, and the height follows the drawing's
+shape. A long or horizontal map, or a figure for a large-format poster,
+reads better wider:{p_end}
+
+{phang2}{cmd:. mergemap draw, export(png) saving(figures/pipeline) width(2400) replace}{p_end}
+
+{pstd}
+{opt width()} applies to {cmd:export(png)} and to {cmd:export(svg)}, which
+writes the PNG alongside the SVG; the SVG itself is scalable and has no pixel
+width. With any other export, {cmd:draw} prints a note and ignores
+{opt width()}. A value that is not a whole number from 400 to 8000 is an
+error, r(198), whatever the export.{p_end}
+
+{pstd}
 For an HTML report, {cmd:export(html)} writes a self-contained page: no internet,
 no JavaScript, nothing to install. Inside a {cmd:webdoc} or {cmd:webdoc2} report,
 add {opt embed} to get a fragment instead: a stylesheet scoped so it cannot
@@ -868,15 +886,22 @@ Do not nest {cmd:mergemap run} inside {cmd:webdoc do}. Both take control of how 
 do-file is executed.{p_end}
 
 {phang2}
-On Stata 16, run mode cannot hold the sort seed steady, because {cmd:c(sortseed)}
-came in after that release. The instrumentation's own bookkeeping advances
-Stata's sort RNG, so a later {cmd:sort} or {cmd:collapse} that breaks a tie at
-random can resolve differently than it would in a plain run. The gap shows up below
-display precision, and run mode says so when it starts. Scan mode, the default,
-does not execute anything and is unaffected. On a newer Stata, run mode restores
-the seed and the output is identical to a plain run, which
-the transparency test in the package's GitHub repository
-({cmd:tests/runmode/transparency.do}) checks.{p_end}
+Stata's {cmd:sort} puts tied rows in an order that a randomizer picks, and run
+mode sorts where a plain run does not: the scanner sorts before your do-files
+start, and the receipt sorts after they finish. Run mode reads the randomizer's
+state before it sorts anything, sets that state back just before your first
+command, and as its last step sets the state your last command left. Your
+pipeline, and every {cmd:sort}, {cmd:merge} or {cmd:collapse} you run after
+{cmd:mergemap run}, therefore order tied rows exactly as they would after a
+plain run. Run mode reads and sets the state through {cmd:c(sortrngstate)}
+where Stata has it, and through {cmd:query sortseed} and {cmd:set sortseed}
+otherwise; Stata 16.1 has only the second route, and it gives the same result.
+If a Stata offered neither route, run mode would print a note when it starts,
+because tied rows could then come out in a different order than in a plain run
+and a {cmd:collapse} mean could differ in the last bits. {cmd:mergemap} draws no
+random numbers, so it leaves {cmd:c(rngstate)} alone. Two tests in the
+package's GitHub repository check this: {cmd:tests/runmode/transparency.do}
+and {cmd:tests/runmode/sortstate.do}.{p_end}
 
 {marker results}{...}
 {title:Stored results}

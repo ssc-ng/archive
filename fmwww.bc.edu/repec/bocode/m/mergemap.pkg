@@ -14,7 +14,7 @@ d KW: merge; append; joinby; data pipeline; do-file; diagram; data provenance
 d
 d Requires: Stata version 16
 d
-d Distribution-Date: 20261128
+d Distribution-Date: 20261218
 d
 d Author: Eric Booth, Texas 2036
 d Support: email eric.a.booth@@gmail.com

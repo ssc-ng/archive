@@ -190,6 +190,7 @@ p xtpretest module to provide a Comprehensive Panel Data Pre-Testing Suite
 p xtprobitunbal module to estimate Dynamic Probit Random Effects Models with Unbalanced Panels
 p xtpsse module to estimate a conditional fixed-effects Poisson panel regression
 p xtpstr module to estimate panel smooth transition regression (PSTR) with fixed effects 
+p xtpsvarcsd module to estimate panel VAR and structural panel VAR models under cross-sectional dependence
 p xtptcoint module to perform Nonlinear panel unit-root and cointegration tests, error-correction models and regime-wise Granger causality
 p xtptqr module to perform Multi-kink quantile regression for longitudinal and cross-section data:
 p xtptr module to perform Panel threshold and panel kink regression with fixed effects

@@ -1,0 +1,35 @@
+d 'GPM': module to perform network meta-analysis by generalized pairwise modelling (GPM)
+d
+d    gpm performs network meta-analysis using the generalized
+d pairwise modelling (GPM) framework of Doi and Barendregt (Int J
+d Evid Based Healthc 2018;16:187-194). It is a Stata port of the
+d network meta-analysis module of the Excel add-in MetaXL 5.3. Each
+d direct comparison is pooled with metan under any model the user
+d chooses. Indirect estimates are built by repeated adjusted
+d indirect comparisons through a common comparator, and direct and
+d indirect estimates are combined with the inverse variance
+d heterogeneity (IVhet) model. Network consistency is summarised by
+d the H statistic. gpm displays direct, indirect and network
+d estimates with their sources, draws a network forest plot, and
+d can optionally draw the network plot and a comparison-adjusted
+d funnel plot. The three MetaXL network examples are included as
+d datasets (gpm_glucose, gpm_thrombolytics, gpm_af). 
+d
+d KW: network meta-analysis
+d KW: indirect comparison
+d KW: generalized pairwise modelling
+d KW: IVhet
+d KW: MetaXL
+d
+d Requires: Stata version 14 and metan from SSC (q.v.)
+d
+d Distribution-Date: 20261218
+d
+d Author:   Suhail AR Doi,  College of Medicine, Qatar University
+d Support: email   sardoi@@gmx.net
+d
+f gpm.ado
+f gpm.sthlp
+f gpm_mf.dta
+f gpm_glocuse.dta
+f gpm_thrombolytics.dta

@@ -1,11 +1,12 @@
-*! version 0.8.5  26nov2026  Eric Booth
+*! version 0.8.7  11dec2026  Eric A. Booth, Sr Researcher, Texas 2036
 *! _sm_rendertw : draw a surveymap journal (schema v2) as a native twoway
 *!            boxes-and-arrows figure, for a paper or a slide
 *!
 *! syntax:  _sm_rendertw using <journal.tsv>, saving(stub)
-*!              [maxnodes(#) name(text) noprovenance]
+*!              [maxnodes(#) width(#) name(text) noprovenance]
 *!
-*! Writes <stub>.svg and <stub>.png (width 2000) from one twoway call: boxes
+*! Writes <stub>.svg and <stub>.png (width(#) pixels wide, default 2000,
+*! 400 to 8000) from one twoway call: boxes
 *! from pci segments, arrows from pcarrowi, labels from text().  Items run
 *! left to right; a gate fans the sample into lanes that rejoin the spine,
 *! and a cell the lane was routed around is drawn dashed and grey.
@@ -22,7 +23,12 @@
 program define _sm_rendertw
     version 16
     syntax using/, SAVing(string) [MAXnodes(integer 14) NAME(string) ///
-        noPROVenance replace]
+        WIDth(integer 2000) noPROVenance replace]
+
+    if `width' < 400 | `width' > 8000 {
+        display as error "_sm_rendertw: width() must be from 400 to 8000 pixels"
+        exit 198
+    }
 
     * forgive a pasted extension on the stub
     foreach e in .png .svg {
@@ -47,8 +53,9 @@ program define _sm_rendertw
         local badc = _rc
         capture confirm variable gatevar
         if `badc' | _rc {
-            display as error "`using' is not a surveymap journal (no " ///
-                "class/gatevar column; see proto/JOURNAL_SCHEMA.md in the GitHub repository)"
+            display as error "`using' is not a surveymap journal"
+            display as error "    (no class/gatevar column; see proto/JOURNAL_SCHEMA.md"
+            display as error "    in the GitHub repository)"
             exit 459
         }
         foreach v in seq class var position vallabel value gatevar n_asked ///
@@ -248,7 +255,7 @@ program define _sm_rendertw
         display as error "_sm_rendertw: `ncol' drawn columns is past maxnodes(`maxnodes')"
         display as error "    A figure this wide is not readable. Draw fewer items with a"
         display as error "    varlist or exclude(), or use export(html), which scrolls and"
-        display as error "    carries the full record on hover."
+        display as error "    shows the full record on hover."
         exit 134
     }
 
@@ -452,7 +459,7 @@ program define _sm_rendertw
     * and PDF export the same graph without complaint.  So: try the PNG,
     * and when the engine refuses, remove the zero-byte remnant and rebuild
     * the PNG from a PDF export with the system converter where one exists.
-    capture quietly graph export `"`saving'.png"', width(2000) replace
+    capture quietly graph export `"`saving'.png"', width(`width') replace
     local prc = _rc
     if `prc' {
         capture erase `"`saving'.png"'
@@ -461,7 +468,7 @@ program define _sm_rendertw
         if "`c(os)'" == "MacOSX" | strpos("`c(machine_type)'", "Mac") {
             capture quietly graph export `"`saving'.pdf"', replace
             if !_rc {
-                shell /usr/bin/sips -s format png --resampleWidth 2000 "`saving'.pdf" --out "`saving'.png" > /dev/null 2>&1
+                shell /usr/bin/sips -s format png --resampleWidth `width' "`saving'.pdf" --out "`saving'.png" > /dev/null 2>&1
                 capture confirm file `"`saving'.png"'
                 if !_rc {
                     local prc 0
@@ -474,9 +481,10 @@ program define _sm_rendertw
 
     if `prc' {
         display as text "_sm_rendertw: wrote " as result "`saving'.svg" ///
-            as text " (`ncol' columns). The bitmap engine refused the PNG" ///
-            " (graph export returned " as result `prc' as text ") and no" ///
-            " system converter was available; the SVG carries the figure."
+            as text " (`ncol' columns), but no PNG:"
+        display as text "    the bitmap engine refused it (graph export returned " ///
+            as result `prc' as text "), and no"
+        display as text "    system converter was available, so the figure is in the SVG only."
     }
     else {
         display as text "_sm_rendertw: wrote " as result "`saving'.png" ///

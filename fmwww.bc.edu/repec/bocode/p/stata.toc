@@ -131,6 +131,7 @@ p polyspline module to generate sensible bases for polynomials and other splines
 p polytest module to provide tests of the latent-normality assumption behind tetrachoric, polychoric and polyserial correlations
 p pooledsd module to calculate pooled standard deviation for a continuous variable by a factor variable
 p poparms module for potential outcome parameter estimation
+p popmortsim module to simulate expected survival from population mortality rates
 p popsim module to simulate completed fertility and birth intervals for two generations
 p postrcspline module containing post-estimation commands for models using a restricted cubic spline
 p postrri module to calculate posterior relative risks

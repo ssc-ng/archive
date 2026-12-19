@@ -1,4 +1,4 @@
-*! version 1.03  Jeremy Ferwerda / Hainmueller / Hazlett 04/29/2026
+*! version 1.04  Jeremy Ferwerda / Hainmueller / Hazlett 12/17/2026
 
 program krls, eclass
 	version 13
@@ -198,7 +198,7 @@ void m_goldensection_recursivecache(L, U, s1, s2, iteration, itcap,passeval,pass
  } else {
 	if (noisy == 1){
 		printf("{txt}Iteration = %2.0f,",iteration - 1)
-  		printf(" Looloss: %-9.0g \n",opasseval * Sdy)
+  		printf(" Looloss: %-9.0g \n",opasseval * Sdy^2)
 	}
 			
 	// Caching
@@ -368,7 +368,8 @@ void m_krls(string scalar yname, ///
     		Ginv = cross(EVec,((EVal :+ lambda) :^-1),EVec) 
     		Coeffs = cross(Ginv,SY) 
     		Rw = Coeffs :/ diagonal(Ginv)
-    		Le = cross(Rw, Rw) * Sdy
+    		// Sum of squared LOO errors: rescale by the outcome variance
+    		Le = cross(Rw, Rw) * vy
 		
 			// Free memory
 			Rw = 0
@@ -454,6 +455,8 @@ void m_krls(string scalar yname, ///
        		
 			// Remaining saved values
 			st_matrix("Coeffs",Coeffs)
+			// Standardized training data, row-aligned with Coeffs, for kpredict
+			st_matrix("k9tmp_Xtrain",SX)
 			st_numscalar("k9tmp_R2",r2)	
 			st_numscalar("k9tmp_sigma",sigma)
 			st_numscalar("k9tmp_eff_df",trace)

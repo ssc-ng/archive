@@ -1,0 +1,33 @@
+d 'MARDL': module to estimate modal autoregressive distributed lag (MARDL) regression
+d
+d   mardl estimates the autoregressive distributed lag model for
+d the conditional mode of a cointegrated time series, following
+d Jing and Cho (2026, Yonsei University working paper 2026rwp-298).
+d The estimator maximizes a kernel-based objective with the modal
+d EM algorithm. The command reports long-run, adjustment and
+d short-run parameters with the asymptotic standard errors of the
+d paper. estat wald provides its Wald tests; estat compare,
+d bandwidth, roll and residuals, predict, and mardlplot complete
+d the package. 
+d
+d KW: ARDL model
+d KW: cointegrated time series
+d
+d Requires: Stata version 17
+d
+d Distribution-Date: 20261218
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f mardl.ado
+f mardl.sthlp
+f mardlplot.ado
+f mardlplot.sthlp
+f ../_/_mardl_engine.ado
+f mardl_estat.ado
+f mardl_example.do
+f mardl_mc.do
+f mardl_methods.sthlp
+f mardl_p.ado
+f mardl_postestimation.sthlp

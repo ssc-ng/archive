@@ -1,0 +1,28 @@
+d 'IGRAS': module for Imputation-Initialized Generalized RAS
+d
+d   igras estimates missing cells in a table using tmpinvi and
+d subsequently balances the estimated table to known row and column
+d totals using generalized RAS (GRAS), preserving zeros and the
+d signs of individual cells during balancing. It accommodates both
+d positive and negative values. With the noimpute option, a
+d complete table can be balanced directly. The accompanying
+d igras_balance command applies GRAS independently to a Stata
+d matrix. 
+d
+d KW: matrix balancing
+d KW: imputation
+d KW: generalized RAS
+d KW: GRAS
+d KW: input-output tables
+d
+d Requires: Stata version 16, tmpinvi and tmpinv from SSC (q.v.)
+d
+d Distribution-Date: 20261218
+d
+d Author: Ilya Bolotov, Prague University of Economics and Business
+d Support: email ilya.bolotov@@vse.cz
+d
+f igras.ado
+f igras.sthlp
+f igras_balance.ado
+f igras_balance.sthlp

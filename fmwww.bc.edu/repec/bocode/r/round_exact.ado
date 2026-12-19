@@ -1,7 +1,21 @@
 
 
-*! version 4.0.8 09dec2026
+*! version 4.0.9 13dec2026
 *! Anne Fengyan Shi (AShi@pewresearch.org)
+*
+* Changes from v4.0.8 to v4.0.9 (numeric mode, float variables only;
+* results for double variables and for fromstring are unchanged):
+*
+* 1. The tolerance window for float variables was 4 * epsfloat * z, which
+*    is about eight times the largest error of a float and grows with the
+*    scaled value z = |x| * 10^d. For z above about 10^6 it covered the
+*    whole interval between integers, so that, for example, the float
+*    12345.62 with d(2) returned 12345.63 and an integer-valued float such
+*    as 20000 returned 20000.01. The window for float variables is now
+*    epsfloat * z + 1e-12, never more than 0.25. It still covers the
+*    conversion error of a float, so that float values entered as decimals
+*    (for example 3.05) are rounded as before. Above z of about 4 * 10^6 a
+*    float can no longer resolve the decimal places requested.
 *
 * Changes from v4.0.7 to v4.0.8 (input validation only; results for
 * valid input are unchanged):
@@ -498,14 +512,17 @@ program define round_exact, rclass
 
         local vtype : type `input'
 
-        local eps = cond( ///
-            `"`vtype'"' == "float", ///
-            c(epsfloat), ///
-            c(epsdouble) ///
-        )
+        // Tolerance window: 4 * epsdouble * z + 1e-12 for double
+        // variables; epsfloat * z + 1e-12, at most 0.25, for float
+        // variables (see the header, v4.0.9).
+        local isfloat = (`"`vtype'"' == "float")
+
+        local eps  = cond(`isfloat', c(epsfloat), c(epsdouble))
+        local mult = cond(`isfloat', 1, 4)
+        local wcap = cond(`isfloat', 0.25, 1e+300)
 
         quietly gen double `tolz' = ///
-            4 * `eps' * `z' + 1e-12 ///
+            min(`mult' * `eps' * `z' + 1e-12, `wcap') ///
             if `touse'
 
         quietly gen double `iround' = ///

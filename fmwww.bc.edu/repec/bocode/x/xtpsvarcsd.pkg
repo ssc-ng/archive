@@ -1,0 +1,66 @@
+d 'XTPSVARCSD': module to estimate panel VAR and structural panel VAR models under cross-sectional dependence
+d
+d   xtpsvarcsd estimates reduced-form, structural and Bayesian
+d panel vector autoregressions for panels whose units are hit by
+d common shocks. Each subcommand implements one paper: the
+d factor-augmented fully modified panel VAR of Huang (2008); the
+d structural panel VAR with common and idiosyncratic shocks of
+d Pedroni (2013); proxy and Cholesky panel SVARs with a panel block
+d bootstrap (Empting, Ozturk, Maxand and Wagner 2026); Granger
+d non-causality after PANIC or PANICCA defactoring (Nazlioglu and
+d Karul 2024); pooled and mean-group estimators (Rebucci 2010); the
+d hierarchical Bayesian panel VAR with factors of Gilhooly, Weale
+d and Wieladek (2012); stochastic search specification selection
+d (Koop and Korobilis 2016); and the index-form and time-varying
+d Bayesian panel VARs of Canova and Ciccarelli (2009, 2004).
+d Pre-tests (cross-sectional dependence, lag order, number of
+d factors), tables (screen, LaTeX, CSV) and graphs are included. 
+d
+d KW: panel data
+d KW: panel VAR
+d KW: common shocks
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261218
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f xtpsvarcsd.ado
+f xtpsvarcsd.sthlp
+f xtpsvarcsd_causality.sthlp
+f xtpsvarcsd_csd.sthlp
+f xtpsvarcsd_example.do
+f xtpsvarcsd_factors.sthlp
+f xtpsvarcsd_fmvar.sthlp
+f xtpsvarcsd_hbayes.sthlp
+f xtpsvarcsd_index.sthlp
+f xtpsvarcsd_lagsel.sthlp
+f xtpsvarcsd_methods.sthlp
+f xtpsvarcsd_montecarlo.do
+f xtpsvarcsd_plot.sthlp
+f xtpsvarcsd_pool.sthlp
+f xtpsvarcsd_proxy.sthlp
+f xtpsvarcsd_s4.sthlp
+f xtpsvarcsd_svar.sthlp
+f xtpsvarcsd_table.sthlp
+f xtpsvarcsd_tvp.sthlp
+f ../_/_xtpsvarcsd_bayes.mata
+f ../_/_xtpsvarcsd_causality.ado
+f ../_/_xtpsvarcsd_core.mata
+f ../_/_xtpsvarcsd_csd.ado
+f ../_/_xtpsvarcsd_factors.ado
+f ../_/_xtpsvarcsd_fmvar.ado
+f ../_/_xtpsvarcsd_hbayes.ado
+f ../_/_xtpsvarcsd_index.ado
+f ../_/_xtpsvarcsd_lagsel.ado
+f ../_/_xtpsvarcsd_plot.ado
+f ../_/_xtpsvarcsd_pool.ado
+f ../_/_xtpsvarcsd_proxy.ado
+f ../_/_xtpsvarcsd_s4.ado
+f ../_/_xtpsvarcsd_svar.ado
+f ../_/_xtpsvarcsd_table.ado
+f ../_/_xtpsvarcsd_tools.ado
+f ../_/_xtpsvarcsd_tvp.ado
+f ../_/_xtpsvarcsd_tvp.mata

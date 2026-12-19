@@ -10,9 +10,9 @@ d KW: flow diagram
 d KW: alluvial
 d KW: codebook
 d
-d Requires: Stata version 16.0 and datadictionary from SSC (q.v.)
+d Requires: Stata version 16.0 
 d
-d Distribution-Date: 20261127
+d Distribution-Date: 20261218
 d
 d Author: Eric Booth, Texas 2036
 d Support: email eric.a.booth@@gmail.com

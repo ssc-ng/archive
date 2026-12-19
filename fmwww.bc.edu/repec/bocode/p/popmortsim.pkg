@@ -1,0 +1,29 @@
+d 'POPMORTSIM': module to simulate expected survival from population mortality rates
+d
+d  popmortsim simulates survival time and death status for
+d individuals using age-, calendar year-, and optionally other
+d characteristic-specific mortality rates from a population
+d mortality file. For each individual, the age at diagnosis and
+d date of diagnosis are used to construct intervals during
+d follow-up over which age and/or calendar year changes, and the
+d corresponding population mortality rate is obtained for each
+d interval. Death is assumed to occur at the time at which the
+d cumulative hazard exceeds a random threshold. The command
+d generates two new variables: the simulated survival time and a
+d simulated event indicator, where 1 indicates death and 0
+d indicates that the individual remains alive until the end of
+d follow-up. 
+d
+d KW: survival time
+d KW: population mortality
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261218
+d
+d Author: Rebecka Johansson,  rebecka.johansson.2@ki.se
+d Support: email Karolinska Institutet
+d
+f popmortsim.ado
+f popmortsim.sthlp
+f popmortsim_example.ado

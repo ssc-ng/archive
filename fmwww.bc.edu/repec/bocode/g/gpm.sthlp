@@ -259,16 +259,19 @@ as in MetaXL (Doi and Barendregt 2018).
 {title:Examples}
 
 {pstd}
-The example datasets are the three network examples supplied with MetaXL. They
-are installed with {cmd:gpm}. Click a command to run it; load the example data
-first (this replaces the data in memory). The examples use the abbreviations
+The example datasets are the three network examples supplied with MetaXL. Click
+a command to run it; load the example data first (this replaces the data in
+memory). The data are read from the SSC archive, so an internet connection is
+needed. For local copies, type {cmd:ssc install gpm, all replace}, which copies
+the datasets to the current working directory; then, for example,
+{cmd:use gpm_glucose, clear}. The examples use the abbreviations
 {cmd:a()}, {cmd:c()}, {cmd:ref()}, {cmd:netp}, {cmd:fun} and {cmd:funnelo()} for
 {cmd:active()}, {cmd:control()}, {cmd:reference()}, {cmd:netplot}, {cmd:funnel}
 and {cmd:funnelopts()}, and {cmd:bycomp} for {cmd:netfunnel}'s {cmd:bycomparison}.
 
 {pstd}{bf:MetaXL OralGlucoseNetwork example} (Senn et al. 2013): HbA1c, weighted
 mean difference, continuous data (n, mean, SD per arm), placebo as reference{p_end}
-{phang2}{stata "sysuse gpm_glucose, clear"}{p_end}
+{phang2}{stata "use http://fmwww.bc.edu/repec/bocode/g/gpm_glucose.dta, clear"}{p_end}
 {phang2}{stata "gpm n1 m1 sd1 n2 m2 sd2, a(active) c(control) ref(placebo) md model(ivhet) study(study)"}{p_end}
 
 {pstd}With the network plot and the comparison-adjusted funnel plot (requires the
@@ -278,7 +281,7 @@ network graphs package){p_end}
 {pstd}{bf:MetaXL ThrombolyticsNetwork example} (Caldwell et al. 2005): mortality
 after acute myocardial infarction, odds ratios, binary data (cases and non-cases
 per arm), PTCA as reference{p_end}
-{phang2}{stata "sysuse gpm_thrombolytics, clear"}{p_end}
+{phang2}{stata "use http://fmwww.bc.edu/repec/bocode/g/gpm_thrombolytics.dta, clear"}{p_end}
 {phang2}{stata "gpm cases1 noncases1 cases2 noncases2, a(active) c(control) ref(PTCA) or model(ivhet)"}{p_end}
 
 {pstd}Random-effects (DerSimonian-Laird) direct estimates, with graphs; the funnel
@@ -295,12 +298,13 @@ reproduce MetaXL's stored results:{p_end}
 fibrillation, rate ratios. MetaXL's rate-ratio input (person-time and events) is
 entered as pre-calculated log rate ratios ({cmd:lnrr}) and standard errors
 ({cmd:selnrr}, from 1/cases1 + 1/cases2), with aspirin as reference{p_end}
-{phang2}{stata "sysuse gpm_af, clear"}{p_end}
+{phang2}{stata "use http://fmwww.bc.edu/repec/bocode/g/gpm_af.dta, clear"}{p_end}
 {phang2}{stata "gpm lnrr selnrr, a(active) c(control) ref(Asp) model(ivhet) eform"}{p_end}
 
-{pstd}Quality effects model for the direct estimates (requires a quality score
-variable, here called {cmd:quality}){p_end}
-{phang2}{cmd:. gpm cases1 noncases1 cases2 noncases2, a(active) c(control) ref(PTCA) or model(qe, qwt(quality))}{p_end}
+{pstd}Quality effects model for the direct estimates (requires a count of
+implemented safeguards from a quality assessment tool, here called
+{cmd:qi}){p_end}
+{phang2}{cmd:. gpm cases1 noncases1 cases2 noncases2, a(active) c(control) ref(PTCA) or model(qe, qwt(qi))}{p_end}
 
 
 {marker results}{...}

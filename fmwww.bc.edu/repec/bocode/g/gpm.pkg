@@ -30,6 +30,6 @@ d Support: email   sardoi@@gmx.net
 d
 f gpm.ado
 f gpm.sthlp
-f gpm_mf.dta
-f gpm_glocuse.dta
+f gpm_af.dta
+f gpm_glucose.dta
 f gpm_thrombolytics.dta

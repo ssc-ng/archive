@@ -67,6 +67,7 @@ f ../_/_mm_run.ado
 f ../_/_mm_rw.ado
 f ../_/_mm_save.ado
 f ../_/_mm_sev.ado
+f ../_/_mm_srng.ado
 f ../_/_mm_sql.ado
 f ../_/_mm_tag.ado
 f ../_/_mm_use.ado

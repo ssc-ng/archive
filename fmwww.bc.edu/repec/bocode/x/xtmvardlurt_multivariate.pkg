@@ -36,4 +36,6 @@ f ../_/_xtmvu_mata.ado
 f xtmvardlurt_multivariate_example.do
 F xtmvardlurt_multivariate_expected.txt
 f xtmvardlurt_multivariate_graph.ado
+f xtmvardlurt_multivariate_estat.ado
+f xtmvardlurt_multivariate_estat.sthlp
 f xtmvardlurt_multivariate_testdata.csv

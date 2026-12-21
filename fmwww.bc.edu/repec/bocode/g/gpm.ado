@@ -1,4 +1,4 @@
-*! version 1.5.1  17dec2026  Suhail AR Doi
+*! version 1.6.0  20dec2026  Suhail AR Doi
 *! gpm: network meta-analysis by generalized pairwise modelling (GPM)
 *! Stata port of the MANetwork function of MetaXL 5.3 (EpiGear International)
 *! Method: Doi SAR, Barendregt JJ. Int J Evid Based Healthc 2018;16:187-194
@@ -12,7 +12,7 @@ program define gpm, rclass
 		Active(varname) Control(varname) REFerence(string)     ///
 		[ MODel(string asis) STudy(varname)                    ///
 		  EFORM LINear Level(cilevel)                          ///
-		  noTABle noGRaph NETPlot FUNnel                       ///
+		  noTABle noGRaph NETPlot FUNnel METAXL noLFK          ///
 		  SAVing(string asis)                                  ///
 		  FORESTopts(string asis) NETOpts(string asis)         ///
 		  FUNNELopts(string asis) * ]
@@ -189,11 +189,30 @@ program define gpm, rclass
 	qui gen double `ES' = .
 	qui gen double `SE' = .
 	qui gen double `K'  = .
-	tempvar sES sSE
+	tempvar sES sSE I2 LFK
 	qui gen double `sES' = .
 	qui gen double `sSE' = .
+	qui gen double `I2'  = .
+	qui gen double `LFK' = .
 	local measure
 	local mtxt
+	// LFK index of each direct comparison from doiplot (version 2.0 or later,
+	// which returns r(lfk)); only for comparisons with 5 or more studies.
+	// doiplot always draws a graph, so graphics are switched off while it runs.
+	local dolfk = ("`lfk'" == "")
+	local lfkmiss 0
+	if `dolfk' {
+		capture which doiplot
+		if _rc {
+			local dolfk 0
+			local lfkmiss 1
+		}
+	}
+	local nlfk 0
+	local nlfktry 0
+	local gset = c(graphics)
+	local vabb = c(varabbrev)
+	if `dolfk' set graphics off
 	forvalues c = 1/`ncomp' {
 		qui summarize `obs' if `cid' == `c', meanonly
 		local o = r(min)
@@ -205,6 +224,7 @@ program define gpm, rclass
 			local ca = `A'[`o']
 			local cc = `C'[`o']
 			di as err `"metan failed for comparison `ca' vs `cc' (return code `rc'); metan output follows:"'
+			set graphics `gset'
 			capture noisily metan `wlist' if `cid' == `c', `modopt' `metanopts' ///
 				nograph prefix(_gpm)
 			exit `rc'
@@ -212,6 +232,8 @@ program define gpm, rclass
 		qui replace `ES' = r(eff)    if `obs' == `o'
 		qui replace `SE' = r(se_eff) if `obs' == `o'
 		qui replace `K'  = r(k)      if `obs' == `o'
+		// I-squared (percent) from metan; undefined for a single study
+		qui replace `I2' = cond(r(k) > 1, r(Isq), .) if `obs' == `o'
 		if `c' == 1 {
 			local measure `"`r(measure)'"'
 			local mtxt    `"`r(model)'"'
@@ -221,31 +243,51 @@ program define gpm, rclass
 		if !_rc {
 			qui replace `sES' = _gpm_ES   if `cid' == `c'
 			qui replace `sSE' = _gpm_seES if `cid' == `c'
+			if `dolfk' & `K'[`o'] >= 5 & !missing(`K'[`o']) {
+				local ++nlfktry
+				set varabbrev on
+				capture quietly doiplot _gpm_ES _gpm_seES if `cid' == `c'
+				local lrc = _rc
+				set varabbrev `vabb'
+				if !`lrc' & !missing(r(lfk)) {
+					qui replace `LFK' = r(lfk) if `obs' == `o'
+					local ++nlfk
+				}
+			}
 		}
 		capture drop _gpm_*
 		capture drop _rsample
 		if missing(`ES'[`o']) | missing(`SE'[`o']) {
+			set graphics `gset'
 			di as err "metan did not return r(eff) and r(se_eff)"
 			di as err "gpm requires metan version 4 or later; type {stata ssc install metan, replace}"
 			exit 498
 		}
 	}
+	set graphics `gset'
+	if `nlfktry' capture graph drop Graph
 
 	// ------------------------------------------------------------------
 	// GPM network algorithm (Mata) -> results dataset in memory
 	// ------------------------------------------------------------------
 	if "`netplot'`funnel'" != "" {
 		tempfile studyfile
-		qui keep `A' `C' `sES' `sSE' `obs' `first' `cid' `ES' `SE' `K'
+		qui keep `A' `C' `sES' `sSE' `obs' `first' `cid' `ES' `SE' `K' `I2' `LFK'
 		qui save `"`studyfile'"'
 	}
 	qui keep if `obs' == `first'
 	sort `cid'
+	tempname HL
+	mkmat `I2' `LFK', matrix(`HL')
 	local gpm_rc 0
-	mata: gpm_main("`A'", "`C'", "`ES'", "`SE'", "`K'", `"`reference'"', "`Hval'")
+	local byval = ("`metaxl'" != "")
+	mata: gpm_main("`A'", "`C'", "`ES'", "`SE'", "`K'", `"`reference'"', "`Hval'", `byval')
 	if `gpm_rc' {
 		di as err "Error: unattached nodes in dataset"
-		di as err `"one or more treatments cannot be connected to the reference {bf:`reference'}"'
+		di as err `"`gpm_nunatt' treatment(s) have no path to the reference {bf:`reference'} through any chain of comparisons:"'
+		di as err `"    `gpm_unatt'"'
+		di as err "check that each treatment is spelled identically throughout, or exclude these"
+		di as err "treatments (e.g. with {bf:if}) or analyse their network separately"
 		exit 459
 	}
 
@@ -288,7 +330,15 @@ program define gpm, rclass
 	label variable Q        "Cochran's Q across pooled estimates"
 	label variable sources  "IDs of source estimates"
 	label variable extended "Extended indirect estimate"
-	order section id label active control eff eff_lci eff_uci es se lci uci k Q sources extended
+	qui gen double i2  = .
+	qui gen double lfk = .
+	forvalues j = 1/`=rowsof(`HL')' {
+		qui replace i2  = `HL'[`j', 1] if section == 1 & id == `j'
+		qui replace lfk = `HL'[`j', 2] if section == 1 & id == `j'
+	}
+	label variable i2  "Direct: I-squared (%) from metan"
+	label variable lfk "Direct: LFK index from doiplot"
+	order section id label active control eff eff_lci eff_uci es se lci uci k i2 lfk Q sources extended
 
 	// ------------------------------------------------------------------
 	// Display
@@ -299,14 +349,15 @@ program define gpm, rclass
 		di as txt "Reference (control) treatment: " as res `"`reference'"'
 		di as txt "Direct estimates pooled by metan using: " as res `"`mtxt'"'
 		di as txt "Direct and indirect estimates combined using: " as res "IVhet"
+		if `byval' di as txt "Duplicate indirect estimates identified by point estimate (MetaXL rule)"
 		if `nflip' di as txt "Note: `nflip' observation(s) entered in reverse direction were re-oriented"
 		if `nmulti' di as txt "Warning: `nmulti' stud(y/ies) contribute to more than one comparison;" ///
 			_n "         multi-arm trials violate the independence assumption of GPM"
 		local eh = substr(`"`efflab'"', 1, 9)
-		di as txt "{hline 79}"
+		di as txt "{hline 96}"
 		di as txt "  ID" _col(7) "Estimate (sources)" _col(50) %9s `"`eh'"' ///
-			_col(61) "[`level'% Conf. Interval]"
-		di as txt "{hline 79}"
+			_col(61) "[`level'% Conf. Interval]" _col(84) "I2(%)" _col(93) "LFK"
+		di as txt "{hline 96}"
 		local prev 0
 		forvalues i = 1/`=_N' {
 			local s = section[`i']
@@ -320,9 +371,16 @@ program define gpm, rclass
 			else        local lab = label[`i'] + " (" + sources[`i'] + ")"
 			local idtxt = cond(`s' == 3, "", strofreal(id[`i']))
 			di as txt %4s "`idtxt'" _col(7) substr(`"`lab'"', 1, 42) ///
-				as res _col(50) %9.3f eff[`i'] _col(61) %9.3f eff_lci[`i'] _col(71) %9.3f eff_uci[`i']
+				as res _col(50) %9.3f eff[`i'] _col(61) %9.3f eff_lci[`i'] _col(71) %9.3f eff_uci[`i'] _c
+			if `s' == 1 di as res _col(82) %7.1f i2[`i'] _col(90) %7.2f lfk[`i']
+			else di ""
 		}
-		di as txt "{hline 79}"
+		di as txt "{hline 96}"
+		di as txt "I2: from metan (2 or more studies).  LFK index: from doiplot (5 or more studies);"
+		di as txt "  |LFK| < 1 no asymmetry, 1 to 2 minor, > 2 major asymmetry"
+		if `lfkmiss' di as txt "  (LFK not computed: requires doiplot version 2.0 or later; type {stata ssc install doiplot})"
+		else if `nlfktry' & !`nlfk' di as txt "  (LFK not computed: requires doiplot version 2.0 or later, which returns r(lfk))"
+		else if "`lfk'" != "" di as txt "  (LFK not computed: option nolfk)"
 		local hv = scalar(`Hval')
 		local hint = cond(`hv' < 3, "minimal inconsistency", cond(`hv' <= 6, "modest inconsistency", "gross inconsistency"))
 		di as txt "Network consistency H = " as res %6.3f `hv' as txt "  (`hint'; <3 minimal, 3-6 modest, >6 gross)"
@@ -332,7 +390,7 @@ program define gpm, rclass
 	// Stored matrices
 	// ------------------------------------------------------------------
 	tempname MD MI MR
-	mkmat es se lci uci k if section == 1, matrix(`MD')
+	mkmat es se lci uci k i2 lfk if section == 1, matrix(`MD')
 	local rn
 	forvalues i = 1/`=_N' {
 		if section[`i'] == 1 local rn `rn' `=strtoname(label[`i'])'
@@ -573,6 +631,7 @@ program define gpm, rclass
 	return scalar N_extended = `next'
 	return scalar level      = `level'
 	return scalar eform      = `expo'
+	return scalar metaxl     = `byval'
 	return local  reference  `"`reference'"'
 	return local  treatments `"`treats'"'
 	return local  measure    `"`measure'"'
@@ -624,6 +683,9 @@ real scalar gpm_pos(string colvector v, string scalar s)
 
 string colvector gpm_drop(string colvector v, real scalar t)
 {
+	// dropping the only element: select() on a 1 x 1 vector returns a
+	// 0 x 0 matrix, not a column vector, so return an empty column
+	if (rows(v) <= 1) return(J(0, 1, ""))
 	return(select(v, (1::rows(v)) :!= t))
 }
 
@@ -661,16 +723,27 @@ real scalar gpm_newind(string matrix IS, real matrix ID, string scalar A,
 	return(ok)
 }
 
-// TmetamultiNW.dindmatch: add indirect estimate unless an identical one exists
+// TmetamultiNW.dindmatch: add indirect estimate unless it duplicates one
+// already found for the same treatment pair.  Default: a duplicate is one
+// built from the same two source estimates.  byval = 1 (option metaxl):
+// MetaXL rule, a duplicate is one with an identical point estimate, which
+// also discards distinct paths that happen to give the same value (the
+// result then depends on the order of the data).
 void gpm_dind(string matrix IS, real matrix ID, real scalar nextid,
 	string scalar A, string scalar C, real scalar es, real scalar se,
-	real scalar id1, real scalar id2, real scalar ext)
+	real scalar id1, real scalar id2, real scalar ext, real scalar byval)
 {
 	real scalar i
 	string scalar nm
 
 	for (i = 1; i <= rows(IS); i++) {
-		if (IS[i, 2] == A & IS[i, 3] == C & ID[i, 1] == es) return
+		if (IS[i, 2] == A & IS[i, 3] == C) {
+			if (byval) {
+				if (ID[i, 1] == es) return
+			}
+			else if ((ID[i, 4] == id1 & ID[i, 5] == id2) |
+				(ID[i, 4] == id2 & ID[i, 5] == id1)) return
+		}
 	}
 	nm = "Indirect " + A + " vs " + C
 	if (ext) nm = "Extended " + nm
@@ -683,7 +756,8 @@ void gpm_dind(string matrix IS, real matrix ID, real scalar nextid,
 real scalar gpm_core(string colvector nm, string colvector a, string colvector c,
 	real colvector es, real colvector se, string scalar ref,
 	string colvector tl, string matrix IS, real matrix ID,
-	string matrix RS, real matrix RD, real scalar H)
+	string matrix RS, real matrix RD, real scalar H, string colvector un,
+	real scalar byval)
 {
 	real scalar n, i, j, t, dn, nextid, ntr, before, m, sumn, singles, sumQ
 	real scalar W, mu, Q, t2
@@ -694,6 +768,7 @@ real scalar gpm_core(string colvector nm, string colvector a, string colvector c
 	real colvector ee, ss, ii, w
 
 	n = rows(es)
+	un = J(0, 1, "")
 	tl = ref
 	for (i = 1; i <= n; i++) {
 		if (!anyof(tl, a[i])) tl = tl \ a[i]
@@ -715,7 +790,7 @@ real scalar gpm_core(string colvector nm, string colvector a, string colvector c
 			if (DS[j, 2] == ref & DS[i, 3] == DS[j, 3] & DS[i, 2] != DS[j, 2]) {
 				if (gpm_newind(IS, ID, DS[i, 2], DS[j, 2], DD[i, 3], DD[j, 3], n)) {
 					gpm_dind(IS, ID, nextid, DS[i, 2], DS[j, 2], DD[i, 1] - DD[j, 1],
-						sqrt(DD[i, 2]^2 + DD[j, 2]^2), DD[i, 3], DD[j, 3], 0)
+						sqrt(DD[i, 2]^2 + DD[j, 2]^2), DD[i, 3], DD[j, 3], 0, byval)
 				}
 			}
 		}
@@ -726,7 +801,7 @@ real scalar gpm_core(string colvector nm, string colvector a, string colvector c
 			if (DS[i, 3] != DS[j, 3] & DS[i, 2] == DS[j, 2] & DS[i, 3] == ref) {
 				if (gpm_newind(IS, ID, DS[j, 3], DS[i, 3], DD[j, 3], DD[i, 3], n)) {
 					gpm_dind(IS, ID, nextid, DS[j, 3], DS[i, 3], DD[i, 1] - DD[j, 1],
-						sqrt(DD[j, 2]^2 + DD[i, 2]^2), DD[j, 3], DD[i, 3], 0)
+						sqrt(DD[j, 2]^2 + DD[i, 2]^2), DD[j, 3], DD[i, 3], 0, byval)
 				}
 			}
 		}
@@ -745,7 +820,7 @@ real scalar gpm_core(string colvector nm, string colvector a, string colvector c
 					for (t = 1; t <= rows(chains); t++) {
 						if (DS[j, 3] == chains[t]) {
 							gpm_dind(IS, ID, nextid, DS[j, 3], IS[i, 3], ID[i, 1] - DD[j, 1],
-								sqrt(DD[j, 2]^2 + ID[i, 2]^2), DD[j, 3], ID[i, 3], 1)
+								sqrt(DD[j, 2]^2 + ID[i, 2]^2), DD[j, 3], ID[i, 3], 1, byval)
 							chains = gpm_drop(chains, t)
 							break
 						}
@@ -755,7 +830,11 @@ real scalar gpm_core(string colvector nm, string colvector a, string colvector c
 		}
 		if (rows(IS) == before) break
 	}
-	if (rows(chains) > 0) return(1)
+	if (rows(chains) > 0) {
+		// treatments with no path to the reference (unattached nodes)
+		un = chains
+		return(1)
+	}
 
 	// network estimates: IVhet pooling of all direct and indirect estimates
 	RS = J(ntr, 2, "")
@@ -815,9 +894,10 @@ real scalar gpm_core(string colvector nm, string colvector a, string colvector c
 }
 
 void gpm_main(string scalar avar, string scalar cvar, string scalar esvar,
-	string scalar sevar, string scalar kvar, string scalar ref, string scalar Hname)
+	string scalar sevar, string scalar kvar, string scalar ref, string scalar Hname,
+	real scalar byval)
 {
-	string colvector a, c, nm, tl, lab, act, ctl, srcs
+	string colvector a, c, nm, tl, lab, act, ctl, srcs, un
 	string matrix IS, RS
 	real colvector es, se, k, sec, idv, esv, sev, kv, qv, ext
 	real matrix ID, RD
@@ -831,9 +911,13 @@ void gpm_main(string scalar avar, string scalar cvar, string scalar esvar,
 	n  = rows(es)
 	nm = a :+ " vs " :+ c
 
-	rc = gpm_core(nm, a, c, es, se, ref, tl, IS, ID, RS, RD, H)
+	rc = gpm_core(nm, a, c, es, se, ref, tl, IS, ID, RS, RD, H, un, byval)
 	st_local("gpm_rc", strofreal(rc))
-	if (rc) return
+	if (rc) {
+		st_local("gpm_unatt", invtokens(rowshape(un, 1), ", "))
+		st_local("gpm_nunatt", strofreal(rows(un)))
+		return
+	}
 	st_numscalar(Hname, H)
 
 	nI  = rows(ID)

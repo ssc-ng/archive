@@ -81,6 +81,18 @@
     var name = (meta.scheme || (meta.tx2036style ? "tx2036" : "blues")).toLowerCase();
     return PALETTES[name] || PALETTES["default"];
   }
+  // Color stops for type(geo). Diverging ramps keep every stop, so the middle
+  // value gets the light center and both ends stay dark. Sequential ramps use
+  // five stops spread from lightest to darkest.
+  function geoRamp(meta) {
+    var name = (meta.scheme || (meta.tx2036style ? "tx2036" : "blues")).toLowerCase();
+    var p = paletteFor(meta);
+    if (name === "rdbu" || name === "rdylgn") return p.slice();
+    if (name === "blues" || name === "default" || name === "tx2036" || p.length <= 5) return p.slice(0, 5);
+    var out = [];
+    for (var i = 0; i < 5; i++) out.push(p[Math.round(i * (p.length - 1) / 4)]);
+    return out;
+  }
   // Text colors: neutral by default; the house navy/slate only with
   // tx2036style.
   function inkColor(meta)   { return meta && meta.tx2036style ? "#1B2D55" : "#202124"; }
@@ -772,7 +784,7 @@
       width: +meta.width || 980, height: +meta.height || 560,
       region: region === "WORLD" ? "world" : region,
       resolution: resolution,
-      colorAxis: { colors: paletteFor(meta).slice(0, 5) },
+      colorAxis: { colors: geoRamp(meta) },
       datalessRegionColor: "#E4E7EB",
       backgroundColor: "transparent"
     });
@@ -1035,10 +1047,135 @@
   //   Pew-style diverging stacked bar.  Google Charts has no
   //   native diverging mode; we fake it with isStacked:true and
   //   sign-flipped negative-side series.  Center level (e.g.
-  //   "Neutral") is split 50/50 across the midline as two
-  //   half-share series.
+  //   "Neutral") is drawn just right of the midline, between the
+  //   disagreeing and agreeing levels.
   // ============================================================
   function renderDivbar(meta, data) {
+    if (meta.splitcenter) return renderDivbarSplit(meta, data);
+    var levels = (meta.levelorder || "").split("|").filter(Boolean);
+    if (!levels.length) {
+      // Fall back to first-seen order from the data
+      var seen = {}; levels = [];
+      data.forEach(function (r) {
+        var lv = r.lev; if (!seen[lv]) { seen[lv] = 1; levels.push(lv); }
+      });
+    }
+    var centerLevel = meta.centerlevel || (levels.length % 2 === 1 ? levels[Math.floor(levels.length/2)] : null);
+    // Partition levels into negative (left of center) and positive (right).
+    var negs = [], pos = [], hitCenter = false;
+    levels.forEach(function (lv) {
+      if (lv === centerLevel) { hitCenter = true; return; }
+      if (!hitCenter) negs.push(lv); else pos.push(lv);
+    });
+
+    // Reshape to wide: item x level -> share
+    var items = uniqueOrdered(data.map(function (r) { return r.name; }));
+    var byItem = {};
+    items.forEach(function (it) { byItem[it] = {}; });
+    data.forEach(function (r) { byItem[r.name][r.lev] = +r.value; });
+
+    // Optional pre-wrap of long item labels.  Google Charts has no built-in
+    // category-label wrapping (issue #690); the only mechanism that works
+    // is embedded newlines in the row string.  Default to 50 chars for
+    // divbar (where item labels are often full survey items); explicit
+    // integer in labelwrap() overrides; off if labelwrap == "none".
+    var wrapW = 50;
+    if (meta.labelwrap === "none") wrapW = 0;
+    else if (meta.labelwrap && /^\d+$/.test(String(meta.labelwrap))) wrapW = +meta.labelwrap;
+    function wrapLabel(s, w) {
+      if (!w || !s || s.length <= w) return s;
+      var words = String(s).split(/\s+/), line = "", out = [];
+      for (var i = 0; i < words.length; i++) {
+        if ((line + " " + words[i]).trim().length > w) {
+          out.push(line.trim()); line = words[i];
+        } else { line = (line ? line + " " : "") + words[i]; }
+      }
+      if (line) out.push(line.trim());
+      return out.join("\n");
+    }
+    var displayItems = items.map(function (it) { return wrapLabel(it, wrapW); });
+
+    // Build the wide row layout.  Order: negs (in reverse so dark-neg
+    // sits at the far left), center-half, then pos.  Negatives are
+    // sign-flipped so they stack to the left of baseline.
+    var negOrder = negs.slice().reverse();
+    var dt = new google.visualization.DataTable();
+    dt.addColumn("string", meta.namelabel || "Item");
+    negOrder.forEach(function (lv) { dt.addColumn("number", String(lv)); });
+    if (centerLevel) {
+      dt.addColumn("number", String(centerLevel));
+    }
+    pos.forEach(function (lv) { dt.addColumn("number", String(lv)); });
+
+    items.forEach(function (it, idx) {
+      var row = [String(displayItems[idx])];
+      negOrder.forEach(function (lv) {
+        var v = byItem[it][lv]; row.push(v == null ? 0 : -Math.abs(+v));
+      });
+      if (centerLevel) {
+        var v = byItem[it][centerLevel]; row.push(v == null ? 0 : +v);
+      }
+      pos.forEach(function (lv) {
+        var v = byItem[it][lv]; row.push(v == null ? 0 : +v);
+      });
+      dt.addRow(row);
+    });
+
+    // Compute chartArea.left from the widest wrapped-label line so labels
+    // don't truncate.  Approximate width: 6.5 px per character at 11pt.
+    var maxLineLen = 0;
+    displayItems.forEach(function (s) {
+      String(s).split("\n").forEach(function (ln) {
+        if (ln.length > maxLineLen) maxLineLen = ln.length;
+      });
+    });
+    var leftPad = Math.min(Math.max(80, Math.ceil(maxLineLen * 6.5) + 20), 380);
+
+    // Build the diverging palette: reds for negatives (darker at extreme),
+    // a neutral grey for center, blues for positives.
+    var palette = paletteFor(meta);
+    function divColors(n, isLeft) {
+      // pick n colors from the palette ends
+      var bank = isLeft
+        ? ["#8c0d25","#cf3535","#ec7c66","#f7c6b1"]
+        : ["#bbd8eb","#7eb0d2","#3b86ba","#10487f"];
+      var out = [];
+      for (var i = 0; i < n; i++) out.push(bank[Math.min(i, bank.length-1)]);
+      return out;
+    }
+    var colors = []
+      .concat(divColors(negOrder.length, true))
+      .concat(centerLevel ? ["#e2e8f0"] : [])
+      .concat(divColors(pos.length, false));
+
+    var opts = deepMerge(brandOptions(meta), {
+      title: "",   // the page <h1> carries the title
+      width: +meta.width || 980, height: +meta.height || 560,
+      isStacked: true,
+      colors: colors,
+      legend: { position: "top" },
+      hAxis: {
+        title: "",
+        baseline: 0,
+        // Show absolute values on the axis (so the negative-flipped scale
+        // doesn't display negative numbers to the reader).
+        format: "#'%'",
+        ticks: buildDivbarTicks(items, byItem, negOrder, centerLevel, pos)
+      },
+      vAxis: { title: "" },
+      chartArea: { left: leftPad, top: 50, width: ((+meta.width || 980) - leftPad - 40), height: "75%" },
+      bars: "horizontal",
+      bar: { groupWidth: "70%" },
+      animation: { startup: !!meta.animate, duration: 900, easing: "out" }
+    });
+    var container = document.getElementById("chart");
+    var chart = new google.visualization.BarChart(container);
+    return { type: "chart", className: "BarChart", chart: chart, dataTable: dt, opts: opts,
+             draw: function () { chart.draw(dt, opts); } };
+  }
+  // splitcenter: the center level is split, half on each side of zero;
+  // each side darkens from the center out; the legend follows levelorder().
+  function renderDivbarSplit(meta, data) {
     var levels = (meta.levelorder || "").split("|").filter(Boolean);
     if (!levels.length) {
       // Fall back to first-seen order from the data

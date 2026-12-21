@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.8  2026-11-26}{...}
+{* *! version 0.1.9  2026-12-19}{...}
 {vieweralsosee "[G] graph" "help graph"}{...}
 {vieweralsosee "sparkta2" "help sparkta2"}{...}
 {viewerjumpto "Syntax" "googlechart##syntax"}{...}
@@ -96,6 +96,7 @@ them, and you do not need them; see
 {synopt :{cmd:level(}{it:varname}{cmd:)}}response level (Likert) for {cmd:divbar}{p_end}
 {synopt :{cmd:levelorder(}{it:string}{cmd:)}}pipe-separated explicit level order{p_end}
 {synopt :{cmd:centerlevel(}{it:string}{cmd:)}}centering level for {cmd:divbar} (e.g. Neutral); must be one of the {cmd:levelorder()} entries or, without {cmd:levelorder()}, a value of {cmd:level()} in the data, or {cmd:googlechart} stops with an error{p_end}
+{synopt :{cmd:splitcenter}}for {cmd:divbar}, split the {cmd:centerlevel()} share half on each side of zero, darken each side from the center out, and list the legend in {cmd:levelorder()}; by default the center level is drawn just right of zero{p_end}
 {synopt :{cmd:startvar(}{it:varname}{cmd:)}}timeline start: a date ({cmd:%td}, {cmd:%tw}, {cmd:%tm}, {cmd:%tq}, {cmd:%th}), a date-time ({cmd:%tc}, {cmd:%tC}), or a four-digit year{p_end}
 {synopt :{cmd:endvar(}{it:varname}{cmd:)}}timeline end, in the same forms as {cmd:startvar()}{p_end}
 {synopt :{cmd:sizevar(}{it:varname}{cmd:)}}bubble size{p_end}
@@ -225,7 +226,8 @@ Texas county / school-district choropleth, use sparkta2.{p_end}
 
 {phang}{bf:No native diverging-bar mode.}  The {cmd:divbar} type fakes it
 by sign-flipping the negative-side levels and stacking via {cmd:isStacked}.
-The {cmd:centerlevel()} share is split, half on each side of zero.
+The {cmd:centerlevel()} level is drawn just right of zero, or split across
+zero with {cmd:splitcenter}.
 Axis ticks display absolute values via custom {it:format} so readers see
 "40%, 20%, 0%, 20%, 40%" rather than negative numbers on the left half.{p_end}
 

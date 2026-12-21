@@ -32,7 +32,7 @@ d KW: policy analysis
 d
 d Requires: Stata version 14
 d
-d Distribution-Date: 20261124
+d Distribution-Date: 20261220
 d
 d Author:  Yusuf Toyin Yusuf,  Kwara State University
 d Support: email  YUSUF.YUSUF@@KWASU.EDU.NG
@@ -43,9 +43,12 @@ d
 f cgemod.ado
 f cgemod.sthlp
 f cgemod_cert.do
+F cgemod_eqcat.txt
+f cgemod_equations_test.do
 f cgemod_example.do
 f cgemod_ext_reference.csv
 f cgemod_manual.pdf
+f cgemod_nigeria_equations.do
 f cgemod_nigeria_reference.csv
 f cgemod_nigeria.do
 f cgemod_paneldata.dta
@@ -59,4 +62,3 @@ f cgemod_tier2_reference.csv
 f cgemod_training.do
 f cgemod_tsdata.dta
 f cgemod_unittest.do
-f ../_/002_IFPRI_SAM_NGA_2018_SAM.tab

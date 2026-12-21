@@ -9,6 +9,7 @@ p palette_all module to display all the named colours in Stata
 p palettes module to provide color palettes, symbol palettes, and line pattern palettes
 p pam Module to Estimate Policy Analysis Matrix (PAM)
 p panelauto module to support tests for autocorrelation on panel data
+p paneldml module to provide Panel-Native Double/Debiased Machine Learning
 p panelhetero module to examine the degree of heterogeneity across cross-sectional units using panel data
 p panell module to display panel length for a given set of variables
 p panels module to count panels and apply a command to panel units

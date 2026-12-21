@@ -1,4 +1,9 @@
-*! googlechart v0.1.8  2026-11-26
+*! googlechart v0.1.9  2026-12-19
+*! v0.1.9: type(divbar) draws the center level just right of zero by default, as
+*!   in 0.1.7; the new splitcenter option gives the 0.1.8 layout (center split
+*!   across zero, legend in level order).  type(geo) maps use the whole ramp for
+*!   scheme(rdbu) and scheme(rdylgn), and five stops spread from light to dark
+*!   for the other sequential schemes.
 *! v0.1.8: divbar splits the center level (e.g. Neutral) half on each side
 *!   of zero, shades the strongest disagree level darkest, and lists the
 *!   legend in level order; the title is drawn once (page heading only)
@@ -59,6 +64,7 @@ program define googlechart, rclass
         LEVel(varname)                                             ///
         LEVELORDer(string)                                         ///
         CENTERlevel(string)                                        ///
+        SPLITcenter                                                ///
         TIME(varname)                                              ///
         STARTvar(varname)                                          ///
         ENDvar(varname)                                            ///
@@ -109,6 +115,7 @@ program define googlechart, rclass
     local is_stacked    = cond("`stacked'"      != "", 1, 0)
     local is_normalize  = cond("`normalize'"    != "", 1, 0)
     local is_directlbl  = cond("`directlabels'" != "", 1, 0)
+    local is_splitc     = cond("`splitcenter'" != "", 1, 0)
     local is_tblsearch  = cond("`tablesearch'"   != "", 1, 0)
     local is_tblsticky  = cond("`tableheadersticky'" != "", 1, 0)
 
@@ -516,7 +523,7 @@ program define googlechart, rclass
         isanimate(`is_animate') istx2036style(`is_tx2036st')                ///
         downloadpos("`downloadpos'")                                        ///
         isstacked(`is_stacked') isnormalize(`is_normalize')                 ///
-        isdirectlabels(`is_directlbl')                                      ///
+        isdirectlabels(`is_directlbl') issplitcenter(`is_splitc')          ///
         innerradius(`innerradius') bucketsize(`bucketsize')                 ///
         georegion(`"`macval(georegion)'"') georesolution(`"`macval(georesolution)'"') ///
         combotypes(`"`macval(combotypes)'"') combodefault(`"`macval(combodflt)'"') ///

@@ -1,0 +1,22 @@
+d 'ONECLICKPLUS': module to provide multi-dimensional specification search for significance
+d
+d      oneclickplus searches over all combinations of the listed
+d controls and, optionally, over transformations, winsorization,
+d and	 fixed-effects specifications, and reports the
+d specifications in which the {opth core()} variable reaches the
+d target    significance level p(). It is a multi-dimensional
+d extension of the community command oneclick. 
+d
+d KW: specification search
+d KW: transformation
+d KW: wissorizing
+d
+d Requires: Stata version 15
+d
+d Distribution-Date: 20261220
+d
+d Author: Zhong ZhuoLin,  Jiangxi University of Finance and Economics
+d Support: email 2202520473@@stu.jxufe.edu.cn
+d
+f oneclickplus.ado
+f oneclickplus.sthlp

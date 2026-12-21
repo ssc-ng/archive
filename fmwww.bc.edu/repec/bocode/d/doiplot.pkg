@@ -1,13 +1,13 @@
 d 'DOIPLOT': module for visualization of asymmetry and heterogeneity in meta-analysis 
 d
-d  doiplot generates the Doi plot and its variants (combinations
-d with the funnel and Galbraith    plots).  The plots also include
-d the LFK index and Egger's test P-value as a note.  The Doi   
-d plot replaces the conventional scatter (funnel) plot of precision
-d versus effect with a	  folded normal quantile (Z-score) versus
-d effect plot.	Combined with the Galbraith plot, the	
-d Doi-Galbraith plot delivers a combined graphical overview of both
-d study symmetry and	heterogeneity at a glance. 
+d  doiplot generates the Doi plot for assessing asymmetry in
+d meta-analysis, together with the Doi-Galbraith plot, funnel plot
+d and Galbraith plot. It replaces subjective visual assessment of
+d the funnel plot, reporting a quantitative summary of the limbs of
+d the Doi plot for interpretation as well as a quantitative measure
+d of its degree of asymmetry using the LFK index. It is run after
+d metan, using the effect size and standard error variables metan
+d creates. 
 d
 d KW: metan
 d KW: meta-analysis
@@ -16,7 +16,7 @@ d KW: Galbraith plot
 d
 d Requires: Stata version 14
 d
-d Distribution-Date: 20211027
+d Distribution-Date: 20261220
 d
 d Author: Chang Xu, College of Medicine, Qatar University
 d Support: email   xuchang2016@@runbox.com

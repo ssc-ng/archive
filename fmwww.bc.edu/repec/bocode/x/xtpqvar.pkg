@@ -1,0 +1,40 @@
+d 'XTPQVAR': module to perform panel quantile vector autoregression and quantile impulse responses
+d
+d  xtpqvar estimates quantile vector autoregressions on panel data:
+d mean group, median group, quantile CCE mean group (Harding,
+d Lamarche and Pesaran 2020), pooled one-way and two-way fixed
+d effects with split-panel jackknife and common-shock robust
+d inference, and interactive effects (Chen, Shin and Zheng 2023).
+d Units can be fitted by quantile regression, by Bayesian quantile
+d regression (Kozumi and Kobayashi 2011; Chavleishvili et al. 2026)
+d or by the non-crossing QVAR of Ando, Hoshino and Tsay (2026). It
+d computes quantile impulse responses with co-exceedance (Schueler
+d 2020; Beutel et al. 2025), random-coefficient (Chavleishvili and
+d Manganelli 2024) and OLS-shock (Montes-Rojas 2019)
+d identification, iterated or by local projections, pseudo forecast
+d error variance decompositions, quantile forecasts and stress
+d scenarios, delta-method and group bands, the random-weighted
+d bootstrap of Galvao, Parker and Xiao (2024) for fixed-effects QR,
+d and CD, slope-homogeneity, quantile-equality and quantile Granger
+d non-causality tests. The companion command xtpqvarplot draws the
+d impulse responses, unit responses, coefficient processes,
+d forecast fan charts and heterogeneity charts. 
+d
+d KW: panel data
+d KW: quantile regression
+d KW: panel VAR
+d KW: impulse response function
+d
+d Requires: Stata version 15.1
+d
+d Distribution-Date: 20261220
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f xtpqvar.ado
+f xtpqvar.sthlp
+f xtpqvarplot.ado
+f xtpqvarplot.sthlp
+f xtpqvar_example.do
+f xtpqvar_methods.sthlp

@@ -1,4 +1,4 @@
-*! version 2.1.0  22nov2026  Yusuf Toyin Yusuf and A. A. Kilishi
+*! version 2.2.0  20dec2026  Yusuf Toyin Yusuf and A. A. Kilishi
 *! cgemod: SAM-based computable general equilibrium modelling, sensitivity analysis,
 *!         model diagnostics and elasticity estimation with residual diagnostics
 
@@ -7,7 +7,7 @@ program define cgemod, rclass
     gettoken sub rest : 0, parse(" ,")
     local sub = lower(`"`sub'"')
     if `"`sub'"' == "" {
-        di as err "subcommand required: sam, samimport, samgen, samcheck, sambalance, sammonitor, samexport, compare, calibrate, sim, dynamic, ssa, scenario, poverty, check, validate, elast, or describe"
+        di as err "subcommand required: sam, samimport, samgen, samcheck, sambalance, sammonitor, samexport, compare, calibrate, sim, dynamic, ssa, scenario, poverty, check, validate, elast, equations, or describe"
         exit 198
     }
     if "`sub'" == "sam" {
@@ -61,6 +61,9 @@ program define cgemod, rclass
     }
     else if inlist("`sub'", "elast", "elasticity") {
         _cgemod_elast `rest'
+    }
+    else if inlist("`sub'", "equations", "equation", "eqs") {
+        _cgemod_eqs `rest'
     }
     else if inlist("`sub'", "describe", "des") {
         _cgemod_needmodel
@@ -374,6 +377,7 @@ program define _cgemod_scrun, rclass
     local ns : word count `names'
     local k 0
     local failed
+    mata: _cgemod_eqscreset()
     foreach s of local names {
         local ++k
         local cl `"${CGEMOD_scc_`s'}"'
@@ -401,6 +405,7 @@ program define _cgemod_scrun, rclass
         }
         di as txt " solved in " as res r(iterations) as txt " iterations"
         mata: _cgemod_sccollect(`k', `ns', 1)
+        mata: _cgemod_eqsckeep("`s'")
         if `"`poverty'"' != "" {
             capture quietly cgemod poverty, `poverty' notable
             if _rc {
@@ -1707,6 +1712,65 @@ program define _cgemod_poverty, rclass
 end
 
 * ===========================================================================
+* ---------------------------------------------------------------------------
+* Equation listing for an appendix: Word, LaTeX and Excel
+program define _cgemod_eqs, rclass
+    syntax [, WORD(string) LATex(string) EXCel(string) REPLACE TITle(string) SIM ///
+        SCENarios(string) noDISplay]
+    _cgemod_needmodel
+    if `"`word'"' != "" & lower(substr(`"`word'"', -5, .)) != ".docx" local word `"`word'.docx"'
+    if `"`latex'"' != "" & lower(substr(`"`latex'"', -4, .)) != ".tex" local latex `"`latex'.tex"'
+    if `"`excel'"' != "" & !inlist(lower(substr(`"`excel'"', -5, .)), ".xlsx") & lower(substr(`"`excel'"', -4, .)) != ".xls" local excel `"`excel'.xlsx"'
+    foreach f in word latex excel {
+        if `"``f''"' != "" & "`replace'" == "" {
+            capture confirm new file `"``f''"'
+            if _rc {
+                di as err `"file ``f'' already exists; specify replace"'
+                exit 602
+            }
+        }
+    }
+    if `"`title'"' == "" local title "Model equations"
+    mata: _cgemod_eqbuild()
+    if "`display'" == "" mata: _cgemod_eqshow()
+    di _n as txt "cgemod equations: " as res `eq_blocks' as txt " equation blocks (" as res `eq_count' ///
+        as txt " equations)" _c
+    if `eq_nsc' di as txt ", " as res `eq_nsc' as txt " simulation section" cond(`eq_nsc' > 1, "s", "") _c
+    di
+    if `"`latex'"' != "" {
+        mata: _cgemod_eqtex()
+        di as txt "  written: " as res `"`latex'"'
+    }
+    if `"`excel'"' != "" {
+        preserve
+        mata: _cgemod_eqsheets()
+        local first 1
+        local i 0
+        foreach k of local sheetkeys {
+            local ++i
+            local sn : word `i' of `sheetnames'
+            quietly {
+                clear
+                mata: _cgemod_eqdata("`k'")
+                capture destring _all, replace
+                if `first' export excel using `"`excel'"', sheet("`sn'") firstrow(varlabels) replace
+                else export excel using `"`excel'"', sheet("`sn'") firstrow(varlabels) sheetreplace
+            }
+            local first 0
+        }
+        restore
+        di as txt "  written: " as res `"`excel'"'
+    }
+    if `"`word'"' != "" {
+        mata: _cgemod_eqdocx()
+        di as txt "  written: " as res `"`word'"'
+    }
+    return scalar blocks = `eq_blocks'
+    return scalar equations = `eq_count'
+    return scalar sections = `eq_nsc'
+    return scalar differ = `eq_diff'
+end
+
 version 15
 mata:
 mata set matastrict off
@@ -2617,6 +2681,7 @@ void _cgemod_calib()
         exit(430)
     }
     asarray(M, "zbase", z)
+    asarray(M, "calid", _cgemod_eqcalid())
     p = findexternal("_cgemod_M")
     if (p == NULL) p = crexternal("_cgemod_M")
     *p = M
@@ -3414,6 +3479,7 @@ void _cgemod_sim()
     printf("{txt}solver converged in {res}%g{txt} %s iterations (largest residual %9.2e)\n", it,
            (asarray(B, "solver") == 2 ? "Broyden" : "Newton"), nrm)
     _cgemod_report(M0, B, Ob, Os, st_local("title"), st_local("table") == "")
+    _cgemod_eqkeep(M0, B, z, it, nrm, Os)
 }
 
 /* -------------------------------------------------------------- describe */
@@ -6390,6 +6456,1340 @@ void _cgemod_povdyn()
         printf("{txt}%6.0f{c |}{res}%11.3f%11.3f%11.3f%11.3f%11.3f%11.3f\n", R[per, 1], R[per, 2], R[per, 3], R[per, 4], R[per, 5], R[per, 8], R[per, 9])
     }
     printf("{txt}{hline 6}{c BT}{hline 66}\n")
+}
+
+
+/* ================================================================ equation export (cgemod equations)
+   Lists the model's equations as built and solved (GAMS-style): sets, parameters, variables with
+   their status under the closure, and numbered equations by block with domains and counts; plus a
+   section for the last simulation and for each solved scenario. Writes Word (putdocx), LaTeX and
+   Excel. The equations come from _cgemod_eqcat(), generated from the Python package. */
+
+string scalar _cgemod_eqdec(string scalar s0)
+{
+    string scalar s, out
+    real scalar p, q
+    s = s0
+    out = ""
+    p = strpos(s, "@")
+    while (p > 0) {
+        q = strpos(substr(s, p + 1, .), ";")
+        out = out + substr(s, 1, p - 1) + uchar(strtoreal(substr(s, p + 1, q - 1)))
+        s = substr(s, p + q + 1, .)
+        p = strpos(s, "@")
+    }
+    return(out + s)
+}
+
+string matrix _cgemod_eqdecm(string matrix X)
+{
+    string matrix Y
+    real scalar i, j
+    Y = X
+    for (i = 1; i <= rows(Y); i++) {
+        for (j = 1; j <= cols(Y); j++) Y[i, j] = _cgemod_eqdec(Y[i, j])
+    }
+    return(Y)
+}
+
+string rowvector _cgemod_split(string scalar s0, string scalar sep)
+{
+    string rowvector out
+    string scalar s
+    real scalar p, L
+    s = s0
+    out = J(1, 0, "")
+    L = strlen(sep)
+    p = strpos(s, sep)
+    while (p > 0) {
+        out = (out, substr(s, 1, p - 1))
+        s = substr(s, p + L, .)
+        p = strpos(s, sep)
+    }
+    return((out, s))
+}
+
+string scalar _cgemod_eqjoin(transmorphic x, string scalar sep)
+{
+    string scalar s
+    real scalar i
+    s = ""
+    for (i = 1; i <= length(x); i++) s = s + (i > 1 ? sep : "") + x[i]
+    return(s)
+}
+
+real scalar _cgemod_eqok(string scalar cond, string rowvector fl)
+{
+    string rowvector alts, lits
+    string scalar l
+    real scalar i, j, ok
+    if (strtrim(cond) == "") return(1)
+    alts = _cgemod_split(cond, "|")
+    for (i = 1; i <= cols(alts); i++) {
+        lits = _cgemod_split(alts[i], "&")
+        ok = 1
+        for (j = 1; j <= cols(lits); j++) {
+            l = strtrim(lits[j])
+            if (l == "") continue
+            if (substr(l, 1, 1) == "!") {
+                if (anyof(fl, substr(l, 2, .))) ok = 0
+            }
+            else if (!anyof(fl, l)) ok = 0
+        }
+        if (ok) return(1)
+    }
+    return(0)
+}
+
+string rowvector _cgemod_eqflags(transmorphic M)
+{
+    string rowvector f
+    real rowvector pos
+    real colvector ft, sv, D, E, Mm
+    real matrix Cq0
+    real scalar g, t, nc
+    f = ("leon", "les")
+    pos = asarray(M, "pos")
+    nc = asarray(M, "nc")
+    if (pos[9]) f = (f, "margins")
+    if (sum(asarray(M, "mquota") :< .)) f = (f, "mquota")
+    if (sum(asarray(M, "xquota") :< .)) f = (f, "xquota")
+    if (sum(asarray(M, "pcap") :< .)) f = (f, "pcap")
+    if (anyof(f, "mquota") | anyof(f, "xquota")) f = (f, "quota")
+    if (asarray(M, "ctax") > 0 & asarray(M, "ctax") < .) f = (f, "ctax")
+    g = asarray(M, "gclos")
+    if (g > 1) {
+        f = (f, "gfix")
+        if (g == 2) f = (f, "tins")
+        if (g == 3) f = (f, "trad")
+        if (g == 4) f = (f, "dtq")
+        if (g == 5) f = (f, "gspend")
+        if (asarray(M, "gshare") < .) f = (f, "gshare")
+    }
+    f = (f, (asarray(M, "ext") == 1 ? "ext1" : "ext2"))
+    f = (f, (asarray(M, "siclos") == 1 ? "si1" : "si2"))
+    ft = asarray(M, "factype")
+    for (t = 1; t <= 4; t++) {
+        if (anyof(ft, t)) f = (f, "ft" + strofreal(t))
+    }
+    sv = abs(asarray(M, "sigva") :- 1) :< 1e-8
+    if (sum(sv)) f = (f, "va_cd")
+    if (sum(sv :== 0)) f = (f, "va_ces")
+    Cq0 = asarray(M, "Cq0")
+    if (rows(Cq0) > nc) {
+        if (sum(Cq0[|nc + 1, 1 \ rows(Cq0), cols(Cq0)|]) > 0) f = (f, "home")
+    }
+    if (sum(asarray(M, "qdst") :!= 0)) f = (f, "stocks")
+    if (sum(asarray(M, "qinvx") :!= 0)) f = (f, "qinvx")
+    D = asarray(M, "hasD") :!= 0
+    E = asarray(M, "hasE") :!= 0
+    Mm = asarray(M, "hasM") :!= 0
+    if (sum(D :& E)) f = (f, "cde")
+    if (sum(D :& (E :== 0))) f = (f, "cdne")
+    if (sum(E :& (D :== 0))) f = (f, "cend")
+    if (sum(D :& Mm)) f = (f, "cdm")
+    if (sum(D :& (Mm :== 0))) f = (f, "cdnm")
+    if (sum(Mm :& (D :== 0))) f = (f, "cmnd")
+    return(f)
+}
+
+real scalar _cgemod_eqcount(transmorphic M, string scalar code)
+{
+    real colvector D, E, Mm, Xx, ft, sv
+    real matrix posf, Fbar
+    real scalar f, v
+    D = asarray(M, "hasD") :!= 0
+    E = asarray(M, "hasE") :!= 0
+    Mm = asarray(M, "hasM") :!= 0
+    Xx = asarray(M, "hasX") :!= 0
+    if (code == "1") return(1)
+    if (code == "A") return(asarray(M, "na"))
+    if (code == "C") return(asarray(M, "nc"))
+    if (code == "F") return(asarray(M, "nf"))
+    if (code == "H") return(asarray(M, "nh"))
+    if (code == "I") return(asarray(M, "ni"))
+    if (code == "CD") return(sum(D))
+    if (code == "CE") return(sum(E))
+    if (code == "CM") return(sum(Mm))
+    if (code == "CX") return(sum(Xx))
+    if (code == "CDE") return(sum(D :& E))
+    if (code == "CDnE") return(sum(D :& (E :== 0)))
+    if (code == "CEnD") return(sum(E :& (D :== 0)))
+    if (code == "CDM") return(sum(D :& Mm))
+    if (code == "CDnM") return(sum(D :& (Mm :== 0)))
+    if (code == "CMnD") return(sum(Mm :& (D :== 0)))
+    sv = abs(asarray(M, "sigva") :- 1) :< 1e-8
+    if (code == "Aces") return(sum(sv :== 0))
+    if (code == "Acd") return(sum(sv))
+    posf = asarray(M, "FAC0") :> 0
+    if (code == "FA") return(sum(posf))
+    if (code == "CA") return(sum(asarray(M, "ica") :> 0))
+    if (code == "AC") return(sum(asarray(M, "MAKE0") :> 0))
+    if (code == "GH") return(sum(asarray(M, "Cq0") :> 0))
+    ft = asarray(M, "factype")
+    Fbar = asarray(M, "Fbar")
+    v = 0
+    for (f = 1; f <= rows(ft); f++) {
+        if (code == "Fmob" & (ft[f] == 1 | ft[f] == 4)) v = v + sum(posf[f, .])
+        if (code == "Fspec" & ft[f] == 2) v = v + sum(posf[f, .])
+        if (code == "Funemp" & ft[f] == 3) v = v + sum(posf[f, .])
+        if (code == "Fmob1" & ft[f] == 1) v = v + 1
+        if (code == "Fwc" & ft[f] == 4) v = v + 1
+        if (code == "Fspec2" & ft[f] == 2) v = v + sum(Fbar[f, .] :> 0)
+    }
+    if (code == "MQ") return(sum(asarray(M, "mquota") :< .))
+    if (code == "XQ") return(sum(asarray(M, "xquota") :< .))
+    if (code == "PC") return(sum(asarray(M, "pcap") :< .))
+    return(v)
+}
+
+/* text form of a run code: n = normal, b = subscript, p = superscript, L = line break */
+string scalar _cgemod_eqtxt(string scalar code)
+{
+    string rowvector r
+    string scalar out, lev, t
+    real scalar i
+    if (code == "") return("")
+    r = _cgemod_split(code, "|")
+    out = ""
+    for (i = 1; i <= cols(r); i++) {
+        lev = substr(r[i], 1, 1)
+        t = substr(r[i], 2, .)
+        if (lev == "n") out = out + t
+        else if (lev == "L") out = out + " "
+        else {
+            if (ustrlen(t) > 1) t = "(" + t + ")"
+            out = out + (lev == "b" ? "_" : "^") + t
+        }
+    }
+    while (strpos(out, "  ")) out = subinstr(out, "  ", " ", .)
+    out = subinstr(out, "( ", "(", .)
+    out = subinstr(out, " )", ")", .)
+    return(strtrim(out))
+}
+
+string scalar _cgemod_eqnum(real scalar x)
+{
+    if (x >= .) return(uchar(8211))
+    if (abs(x) < 5e-13) return("0")
+    return(strtrim(strofreal(x, "%12.6g")))
+}
+
+string scalar _cgemod_eqgroup(string scalar g)
+{
+    string matrix G
+    real scalar i
+    G = _cgemod_eqgroups()
+    for (i = 1; i <= rows(G); i++) {
+        if (G[i, 1] == g) return(_cgemod_eqdec(G[i, 2]))
+    }
+    return(g)
+}
+
+/* equations active in model M: 1 no, 2 group label, 3 name, 4 runs, 5 LaTeX, 6 domain runs, 7 domain LaTeX,
+   8 count, 9 determines runs, 10 determines LaTeX, 11 solver block, 12 description, 13 id, 14 group */
+string matrix _cgemod_eqlist(transmorphic M, string rowvector fl)
+{
+    string matrix C, E
+    real scalar i, n
+    C = _cgemod_eqcat()
+    E = J(0, 14, "")
+    n = 0
+    for (i = 1; i <= rows(C); i++) {
+        if (!_cgemod_eqok(C[i, 4], fl)) continue
+        if (!_cgemod_eqok(C[i, 5], fl)) continue
+        n = n + 1
+        E = E \ (strofreal(n), _cgemod_eqgroup(C[i, 2]), _cgemod_eqdec(C[i, 3]), _cgemod_eqdec(C[i, 8]),
+                 _cgemod_eqdec(C[i, 9]), _cgemod_eqdec(C[i, 10]), _cgemod_eqdec(C[i, 11]),
+                 strofreal(_cgemod_eqcount(M, C[i, 7])), _cgemod_eqdec(C[i, 12]), _cgemod_eqdec(C[i, 13]),
+                 C[i, 6], _cgemod_eqdec(C[i, 14]), C[i, 1], C[i, 2])
+    }
+    return(E)
+}
+
+string scalar _cgemod_eqstatus(string scalar rule, string rowvector fl)
+{
+    string scalar code, rest
+    real scalar p, q
+    if (rule == "endo") return("endogenous")
+    if (rule == "exogenous") return("exogenous (shock)")
+    if (rule == "numeraire") return("numeraire (fixed)")
+    p = strpos(rule, ":")
+    code = substr(rule, 1, p - 1)
+    rest = substr(rule, p + 1, .)
+    q = strpos(rest, "|")
+    return(anyof(fl, code) ? substr(rest, 1, q - 1) : substr(rest, q + 1, .))
+}
+
+/* variables: 1 runs, 2 LaTeX, 3 description, 4 domain runs, 5 domain LaTeX, 6 status */
+string matrix _cgemod_eqvarlist(string rowvector fl)
+{
+    string matrix V, out
+    real scalar i
+    V = _cgemod_eqvars()
+    out = J(0, 6, "")
+    for (i = 1; i <= rows(V); i++) {
+        if (!_cgemod_eqok(V[i, 6], fl)) continue
+        out = out \ (_cgemod_eqdec(V[i, 1]), _cgemod_eqdec(V[i, 2]), _cgemod_eqdec(V[i, 3]),
+                     _cgemod_eqdec(V[i, 4]), _cgemod_eqdec(V[i, 5]), _cgemod_eqstatus(V[i, 7], fl))
+    }
+    return(out)
+}
+
+/* parameters: 1 runs, 2 LaTeX, 3 description, 4 calibrated from */
+string matrix _cgemod_eqparlist(string rowvector fl)
+{
+    string matrix P, out
+    real scalar i
+    P = _cgemod_eqpars()
+    out = J(0, 4, "")
+    for (i = 1; i <= rows(P); i++) {
+        if (!_cgemod_eqok(P[i, 5], fl)) continue
+        out = out \ (_cgemod_eqdec(P[i, 1]), _cgemod_eqdec(P[i, 2]), _cgemod_eqdec(P[i, 3]), _cgemod_eqdec(P[i, 4]))
+    }
+    return(out)
+}
+
+string rowvector _cgemod_eqsel(transmorphic names, real colvector m)
+{
+    string rowvector out
+    real scalar i
+    out = J(1, 0, "")
+    for (i = 1; i <= length(names); i++) {
+        if (m[i] != 0) out = (out, names[i])
+    }
+    return(out)
+}
+
+/* sets: 1 runs, 2 LaTeX, 3 description, 4 size, 5 elements */
+string matrix _cgemod_eqsetlist(transmorphic M)
+{
+    string matrix S, out
+    string rowvector el
+    transmorphic com
+    string scalar k
+    real scalar i
+    S = _cgemod_eqsets()
+    com = asarray(M, "com")
+    out = J(0, 5, "")
+    for (i = 1; i <= rows(S); i++) {
+        k = S[i, 4]
+        if (k == "act" | k == "com" | k == "fac" | k == "hh" | k == "ins") el = _cgemod_eqsel(asarray(M, k), J(length(asarray(M, k)), 1, 1))
+        else if (k == "CD") el = _cgemod_eqsel(com, asarray(M, "hasD"))
+        else if (k == "CE") el = _cgemod_eqsel(com, asarray(M, "hasE"))
+        else if (k == "CM") el = _cgemod_eqsel(com, asarray(M, "hasM"))
+        else el = _cgemod_eqsel(com, asarray(M, "hasX"))
+        out = out \ (_cgemod_eqdec(S[i, 1]), _cgemod_eqdec(S[i, 2]), _cgemod_eqdec(S[i, 3]), strofreal(cols(el)),
+                     _cgemod_eqjoin(el, ", "))
+    }
+    return(out)
+}
+
+string scalar _cgemod_eqmx(real colvector R, real scalar k, real scalar n)
+{
+    if (n <= 0) return("0")
+    return(strtrim(strofreal(max(abs(R[|k + 1 \ k + n|])), "%9.2e")))
+}
+
+/* residuals by solver block at z: 1 block, 2 equations, 3 largest absolute residual */
+string matrix _cgemod_eqblk(transmorphic M, real colvector z)
+{
+    string matrix T
+    transmorphic fac
+    real colvector R, ft
+    real rowvector pos
+    real matrix Fbar
+    real scalar k, n, f, na
+    R = _cgemod_eval(z, M, 0, asarray_create())
+    pos = asarray(M, "pos")
+    na = asarray(M, "na")
+    ft = asarray(M, "factype")
+    fac = asarray(M, "fac")
+    Fbar = asarray(M, "Fbar")
+    T = J(0, 3, "")
+    k = 0
+    n = na
+    T = T \ ("zero_profit", strofreal(n), _cgemod_eqmx(R, k, n))
+    k = k + n
+    T = T \ ("activity_price", strofreal(n), _cgemod_eqmx(R, k, n))
+    k = k + n
+    if (pos[9]) {
+        T = T \ ("margin_price", "1", _cgemod_eqmx(R, k, 1))
+        k = k + 1
+    }
+    n = rows(asarray(M, "iD"))
+    if (n) {
+        T = T \ ("domestic_market", strofreal(n), _cgemod_eqmx(R, k, n))
+        k = k + n
+    }
+    for (f = 1; f <= rows(ft); f++) {
+        n = 0
+        if (ft[f] == 1 | ft[f] == 4) n = 1
+        if (ft[f] == 2) n = sum(Fbar[f, .] :> 0)
+        if (n) {
+            T = T \ ("factor_market:" + fac[f], strofreal(n), _cgemod_eqmx(R, k, n))
+            k = k + n
+        }
+    }
+    T = T \ ("balance_of_payments", "1", _cgemod_eqmx(R, k, 1))
+    k = k + 1
+    T = T \ ("savings_investment", "1", _cgemod_eqmx(R, k, 1))
+    k = k + 1
+    if (pos[6]) {
+        T = T \ ("government_savings", "1", _cgemod_eqmx(R, k, 1))
+        k = k + 1
+    }
+    T = T \ ("numeraire", "1", _cgemod_eqmx(R, k, 1))
+    k = k + 1
+    n = sum(asarray(M, "mquota") :< .)
+    if (pos[10] & n) {
+        T = T \ ("import_quota", strofreal(n), _cgemod_eqmx(R, k, n))
+        k = k + n
+    }
+    n = sum(asarray(M, "xquota") :< .)
+    if (pos[11] & n) {
+        T = T \ ("export_quota", strofreal(n), _cgemod_eqmx(R, k, n))
+        k = k + n
+    }
+    n = sum(asarray(M, "pcap") :< .)
+    if (pos[12] & n) {
+        T = T \ ("price_cap", strofreal(n), _cgemod_eqmx(R, k, n))
+        k = k + n
+    }
+    if (k != rows(R)) T = T \ ("(other)", strofreal(rows(R) - k), (rows(R) > k ? _cgemod_eqmx(R, k, rows(R) - k) : "0"))
+    return(T)
+}
+
+string matrix _cgemod_eqclos(transmorphic M, string rowvector fl)
+{
+    string matrix T
+    string scalar gov, tgt, ins, s
+    string rowvector tn
+    transmorphic fac
+    real colvector ft
+    real scalar g, f, t
+    g = asarray(M, "gclos")
+    gov = "government savings flexible (residual); tax rates, transfers and spending fixed"
+    if (g > 1) {
+        tgt = (anyof(fl, "gshare") ? "a fixed share of GDP" : "fixed in real terms")
+        ins = (g == 2 ? "direct-tax rates (TINSADJ)" : (g == 3 ? "transfers to institutions (TRADJ)" :
+              (g == 4 ? "sales-tax rates (DTQ)" : "government consumption (GADJ)")))
+        gov = "government savings " + tgt + "; " + ins + " adjust"
+    }
+    T = ("External account", (asarray(M, "ext") == 1 ? "foreign savings fixed, exchange rate flexible" :
+         "exchange rate fixed, foreign savings flexible"))
+    T = T \ ("Savings and investment", (asarray(M, "siclos") == 1 ? "savings-driven: investment adjusts (IADJ)" :
+             "investment-driven: savings rates adjust (MPSADJ)"))
+    T = T \ ("Government", gov)
+    ft = asarray(M, "factype")
+    fac = asarray(M, "fac")
+    tn = ("mobile", "specific", "unemployed", "wage curve")
+    s = ""
+    for (t = 1; t <= 4; t++) {
+        if (!anyof(ft, t)) continue
+        s = s + (s != "" ? "; " : "") + tn[t] + ": "
+        g = 0
+        for (f = 1; f <= rows(ft); f++) {
+            if (ft[f] == t) {
+                s = s + (g ? ", " : "") + fac[f]
+                g = 1
+            }
+        }
+    }
+    T = T \ ("Factor markets", s)
+    T = T \ ("Numeraire", "consumer price index")
+    return(T)
+}
+
+string matrix _cgemod_eqforms(transmorphic M, string rowvector fl)
+{
+    string matrix T
+    string scalar va, dm, pol
+    real colvector sv
+    sv = abs(asarray(M, "sigva") :- 1) :< 1e-8
+    va = (sum(sv) == rows(sv) ? "Cobb-Douglas" : (sum(sv) == 0 ? "CES" : "CES (Cobb-Douglas where the elasticity is 1)"))
+    T = ("Production", "Leontief between value added and intermediates; " + va + " value-added nest")
+    T = T \ ("Make matrix", "fixed yields; CES aggregation of producers of each commodity")
+    T = T \ ("Exports", "CET between exports and domestic sales; small open economy")
+    T = T \ ("Imports", "Armington CES between imports and domestic goods")
+    T = T \ ("Trade margins", (anyof(fl, "margins") ? "yes" : "no"))
+    if (asarray(M, "frisch") == -1 & max(abs(asarray(M, "eta") :- 1)) < 1e-12) dm = "linear expenditure system with Frisch parameter -1 and unit income elasticities (Cobb-Douglas)"
+    else dm = "linear expenditure system (Frisch parameter " + strofreal(asarray(M, "frisch")) + ")"
+    T = T \ ("Household demand", dm)
+    if (anyof(fl, "home")) T = T \ ("Home consumption", "households consume part of activity output directly")
+    pol = ""
+    if (anyof(fl, "ctax")) pol = "carbon tax (" + _cgemod_eqnum(asarray(M, "ctax")) + ")"
+    if (anyof(fl, "mquota")) pol = pol + (pol != "" ? ", " : "") + "import quota"
+    if (anyof(fl, "xquota")) pol = pol + (pol != "" ? ", " : "") + "export quota"
+    if (anyof(fl, "pcap")) pol = pol + (pol != "" ? ", " : "") + "price cap"
+    if (pol != "") T = T \ ("Policy instruments", pol)
+    return(T)
+}
+
+/* parameters changed between Mb and B: 1 runs, 2 LaTeX, 3 element, 4 benchmark, 5 scenario */
+string matrix _cgemod_eqpchg(transmorphic Mb, transmorphic B)
+{
+    string matrix K, T
+    transmorphic el
+    real matrix a, b
+    real scalar i, j, same
+    K = _cgemod_eqchg()
+    T = J(0, 5, "")
+    for (i = 1; i <= rows(K); i++) {
+        if (!asarray_contains(Mb, K[i, 1]) | !asarray_contains(B, K[i, 1])) continue
+        a = asarray(Mb, K[i, 1])
+        b = asarray(B, K[i, 1])
+        if (length(a) != length(b)) continue
+        el = J(1, 0, "")
+        if (K[i, 4] != "") el = asarray(Mb, K[i, 4])
+        for (j = 1; j <= length(a); j++) {
+            if (a[j] >= . & b[j] >= .) same = 1
+            else if (a[j] >= . | b[j] >= .) same = 0
+            else same = (abs(a[j] - b[j]) <= 1e-12 * max((1, abs(a[j]))))
+            if (!same) T = T \ (_cgemod_eqdec(K[i, 2]), _cgemod_eqdec(K[i, 3]), (j <= length(el) ? el[j] : ""),
+                                _cgemod_eqnum(a[j]), _cgemod_eqnum(b[j]))
+        }
+    }
+    return(T)
+}
+
+real scalar _cgemod_eqcalid()
+{
+    pointer() scalar p
+    p = findexternal("_cgemod_ncal")
+    if (p == NULL) {
+        p = crexternal("_cgemod_ncal")
+        *p = 0
+    }
+    *p = *p + 1
+    return(*p)
+}
+
+/* keep the last simulation (called by _cgemod_sim) */
+void _cgemod_eqkeep(transmorphic M0, transmorphic B, real colvector z, real scalar it, real scalar nrm, transmorphic Os)
+{
+    pointer() scalar p
+    transmorphic L
+    string rowvector opts
+    string matrix S
+    real scalar i
+    L = asarray_create()
+    asarray(L, "M", _cgemod_copy(M0))
+    asarray(L, "B", _cgemod_copy(B))
+    asarray(L, "z", z)
+    asarray(L, "it", it)
+    asarray(L, "nrm", nrm)
+    asarray(L, "njac", asarray(B, "njac"))
+    asarray(L, "wal", asarray(Os, "WAL"))
+    asarray(L, "title", st_local("title"))
+    asarray(L, "calid", (asarray_contains(M0, "calid") ? asarray(M0, "calid") : .))
+    opts = ("tm", "tq", "ta", "te", "ty", "pwm", "pwe", "fs", "wf", "tfp", "gadj", "fsav", "ctax", "mquota", "xquota",
+            "pcap", "tmsched", "gsavshare", "qg")
+    S = J(0, 2, "")
+    for (i = 1; i <= cols(opts); i++) {
+        if (st_local(opts[i]) != "") S = S \ (opts[i], st_local(opts[i]))
+    }
+    asarray(L, "shk", S)
+    asarray(L, "mac", st_matrix("__cgemod_macro"))
+    asarray(L, "desc", "")
+    asarray(L, "clos", "")
+    p = findexternal("_cgemod_LS")
+    if (p == NULL) p = crexternal("_cgemod_LS")
+    *p = L
+}
+
+void _cgemod_eqscreset()
+{
+    pointer() scalar p
+    p = findexternal("_cgemod_SCEQ")
+    if (p == NULL) p = crexternal("_cgemod_SCEQ")
+    *p = asarray_create()
+    asarray(*p, "_order", J(1, 0, ""))
+}
+
+/* keep the solution of scenario s (called by cgemod scenario run after each solved scenario) */
+void _cgemod_eqsckeep(string scalar s)
+{
+    pointer() scalar p, q
+    transmorphic L, A
+    string rowvector ord
+    q = findexternal("_cgemod_LS")
+    if (q == NULL) return
+    p = findexternal("_cgemod_SCEQ")
+    if (p == NULL) _cgemod_eqscreset()
+    p = findexternal("_cgemod_SCEQ")
+    L = _cgemod_copy(*q)
+    asarray(L, "title", s)
+    asarray(L, "desc", st_global("CGEMOD_scd_" + s))
+    asarray(L, "clos", st_global("CGEMOD_scc_" + s))
+    A = *p
+    ord = asarray(A, "_order")
+    if (!anyof(ord, s)) ord = (ord, s)
+    asarray(A, "_order", ord)
+    asarray(A, s, L)
+    *p = A
+}
+
+string scalar _cgemod_eqmlab(real scalar i)
+{
+    string rowvector m
+    m = ("Real GDP at factor cost", "Nominal GDP at factor cost", "Real absorption",
+         "Real household consumption", "Real investment", "Real government consumption",
+         "Real exports (world prices)", "Real imports (world prices)", "Exchange rate",
+         "Consumer price index", "Domestic price index", "Real exchange rate",
+         "Foreign savings (FCU)", "Government savings", "Investment scaling (IADJ)",
+         "Savings-rate adjustment (MPSADJ)", "Fiscal adjustment", "Walras check",
+         "Emissions", "Carbon tax revenue", "Quota rents", "Price-cap subsidies")
+    return(i <= cols(m) ? m[i] : "")
+}
+
+/* a section for one simulation, stored in the document D under prefix pre */
+void _cgemod_eqsection(transmorphic D, string scalar pre, transmorphic L, string scalar name,
+                       string matrix E0, string rowvector fl0)
+{
+    transmorphic Mm, B
+    string rowvector fl, mn
+    string matrix E, T, V0, V1, Dif, S, Mac
+    real matrix mac
+    real scalar i, j, found, extra, ch
+    string scalar what, st
+    Mm = asarray(L, "M")
+    B = asarray(L, "B")
+    fl = _cgemod_eqflags(B)
+    E = _cgemod_eqlist(B, fl)
+    /* equations that differ from the benchmark */
+    Dif = J(0, 16, "")
+    extra = 0
+    for (i = 1; i <= rows(E); i++) {
+        found = 0
+        for (j = 1; j <= rows(E0); j++) {
+            if (E0[j, 13] != E[i, 13]) continue
+            found = j
+            break
+        }
+        if (!found) {
+            extra = extra + 1
+            Dif = Dif \ (E[i, .], "S" + strofreal(extra), "added")
+            continue
+        }
+        what = ""
+        ch = 0
+        if (E0[found, 5] != E[i, 5]) {
+            what = "form"
+            ch = 1
+        }
+        if (E0[found, 7] != E[i, 7] | E0[found, 8] != E[i, 8]) {
+            what = what + (what != "" ? ", " : "") + "domain"
+            ch = 1
+        }
+        if (E0[found, 10] != E[i, 10]) {
+            what = what + (what != "" ? ", " : "") + "now determines " + _cgemod_eqtxt(E[i, 9]) + " (was " + _cgemod_eqtxt(E0[found, 9]) + ")"
+            ch = 1
+        }
+        if (ch) Dif = Dif \ (E[i, .], E0[found, 1], "changed: " + what)
+    }
+    for (j = 1; j <= rows(E0); j++) {
+        found = 0
+        for (i = 1; i <= rows(E); i++) {
+            if (E[i, 13] == E0[j, 13]) found = 1
+        }
+        if (!found) Dif = Dif \ (E0[j, .], E0[j, 1], "removed")
+    }
+    /* variables whose status changes */
+    V0 = _cgemod_eqvarlist(fl0)
+    V1 = _cgemod_eqvarlist(fl)
+    T = J(0, 5, "")
+    for (i = 1; i <= rows(V1); i++) {
+        st = "(not in the benchmark)"
+        for (j = 1; j <= rows(V0); j++) {
+            if (V0[j, 2] == V1[i, 2]) st = V0[j, 6]
+        }
+        if (st != V1[i, 6]) T = T \ (V1[i, 1], V1[i, 2], V1[i, 3], st, V1[i, 6])
+    }
+    asarray(D, pre + "var", T)
+    asarray(D, pre + "eq", Dif)
+    /* information */
+    S = ("Scenario", name)
+    if (asarray(L, "desc") != "") S = S \ ("Description", asarray(L, "desc"))
+    S = S \ ("Closure options", (asarray(L, "clos") != "" ? asarray(L, "clos") : "(model default)"))
+    S = S \ _cgemod_eqclos(B, fl)
+    S = S \ ("Iterations", strofreal(asarray(L, "it")))
+    S = S \ ("Largest residual at the solution", strtrim(strofreal(asarray(L, "nrm"), "%9.3g")))
+    S = S \ ("Jacobian evaluations", strofreal(asarray(L, "njac")))
+    S = S \ ("Walras check (WALRAS)", _cgemod_eqnum(asarray(L, "wal")))
+    S = S \ ("Equations (all, as listed)", strofreal(sum(strtoreal(E[., 8]))))
+    S = S \ ("Variables and equations solved simultaneously", strofreal(asarray(B, "pos")[8]))
+    asarray(D, pre + "info", S)
+    asarray(D, pre + "name", name)
+    asarray(D, pre + "desc", asarray(L, "desc"))
+    T = asarray(L, "shk")
+    if (rows(T) == 0) T = ("(none)", "")
+    asarray(D, pre + "shk", T)
+    asarray(D, pre + "par", _cgemod_eqpchg(Mm, B))
+    asarray(D, pre + "blk", _cgemod_eqblk(B, asarray(L, "z")))
+    mac = asarray(L, "mac")
+    mn = ("RGDP", "NGDP", "RABS", "RCONS", "RINV", "RGOV", "REXP", "RIMP", "EXR", "CPI", "PDI", "RER",
+          "FSAV", "GSAV", "IADJ", "MPSADJ", "FISCADJ", "WALRAS", "EMIS", "CREV", "QREV", "SUBS")
+    Mac = J(0, 5, "")
+    for (i = 1; i <= min((rows(mac), cols(mn))); i++) {
+        if (i >= 18 & abs(mac[i, 1]) < 1e-12 & abs(mac[i, 2]) < 1e-12) continue
+        Mac = Mac \ (mn[i], _cgemod_eqmlab(i), _cgemod_eqnum(mac[i, 1]), _cgemod_eqnum(mac[i, 2]),
+                     _cgemod_eqnum((abs(mac[i, 3]) < 1e-8 & i != 18 ? 0 : mac[i, 3])))
+    }
+    asarray(D, pre + "mac", Mac)
+}
+
+void _cgemod_eqbuild()
+{
+    transmorphic M, D, A, L
+    pointer() scalar p
+    string rowvector fl, want, ord
+    string matrix E, O
+    string scalar scen
+    real scalar i, ns
+    M = *findexternal("_cgemod_M")
+    fl = _cgemod_eqflags(M)
+    E = _cgemod_eqlist(M, fl)
+    D = asarray_create()
+    asarray(D, "title", st_local("title"))
+    O = ("Activities", strofreal(asarray(M, "na")))
+    O = O \ ("Commodities", strofreal(asarray(M, "nc")))
+    O = O \ ("Factors", strofreal(asarray(M, "nf")))
+    O = O \ ("Households", strofreal(asarray(M, "nh")))
+    O = O \ ("Enterprises", strofreal(asarray(M, "ni") - asarray(M, "nh")))
+    O = O \ ("Equations (all, as listed)", strofreal(sum(strtoreal(E[., 8]))))
+    O = O \ ("Variables and equations solved simultaneously", strofreal(asarray(M, "pos")[8]))
+    O = O \ _cgemod_eqforms(M, fl) \ _cgemod_eqclos(M, fl)
+    asarray(D, "ov", O)
+    asarray(D, "sets", _cgemod_eqsetlist(M))
+    asarray(D, "pars", _cgemod_eqparlist(fl))
+    asarray(D, "vars", _cgemod_eqvarlist(fl))
+    asarray(D, "eqs", E)
+    asarray(D, "blk", _cgemod_eqblk(M, asarray(M, "zbase")))
+    ns = 0
+    if (st_local("sim") != "") {
+        p = findexternal("_cgemod_LS")
+        if (p == NULL) {
+            errprintf("option sim: no simulation in memory; run {bf:cgemod sim} first\n")
+            exit(301)
+        }
+        L = *p
+        if (asarray(L, "calid") != (asarray_contains(M, "calid") ? asarray(M, "calid") : .)) {
+            printf("{txt}note: the last simulation was solved with an earlier calibration; its section describes that model\n")
+        }
+        ns = ns + 1
+        _cgemod_eqsection(D, "s" + strofreal(ns) + "_", L, (asarray(L, "title") != "" ? asarray(L, "title") : "Simulation"), E, fl)
+    }
+    scen = strtrim(st_local("scenarios"))
+    if (scen != "") {
+        p = findexternal("_cgemod_SCEQ")
+        if (p == NULL) {
+            errprintf("option scenarios(): no solved scenarios in memory; run {bf:cgemod scenario run} first\n")
+            exit(301)
+        }
+        A = *p
+        ord = asarray(A, "_order")
+        if (scen == "_all" | scen == "all") want = ord
+        else want = tokens(scen)
+        if (cols(want) == 0) {
+            errprintf("option scenarios(): no solved scenarios in memory; run {bf:cgemod scenario run} first\n")
+            exit(301)
+        }
+        for (i = 1; i <= cols(want); i++) {
+            if (!anyof(ord, want[i])) {
+                errprintf("scenario %s has no stored solution; run {bf:cgemod scenario run} first (failed scenarios are not stored)\n", want[i])
+                exit(111)
+            }
+        }
+        for (i = 1; i <= cols(want); i++) {
+            ns = ns + 1
+            _cgemod_eqsection(D, "s" + strofreal(ns) + "_", asarray(A, want[i]), want[i], E, fl)
+        }
+    }
+    asarray(D, "ns", ns)
+    st_local("eq_diff", strofreal(0))
+    for (i = 1; i <= ns; i++) st_local("eq_diff", strofreal(strtoreal(st_local("eq_diff")) + rows(asarray(D, "s" + strofreal(i) + "_eq"))))
+    p = findexternal("_cgemod_EQ")
+    if (p == NULL) p = crexternal("_cgemod_EQ")
+    *p = D
+    st_local("eq_blocks", strofreal(rows(E)))
+    st_local("eq_count", strofreal(sum(strtoreal(E[., 8]))))
+    st_local("eq_nsc", strofreal(ns))
+}
+
+void _cgemod_eqshow()
+{
+    transmorphic D
+    string matrix E, O, T
+    string scalar g
+    real scalar i, s, ns
+    D = *findexternal("_cgemod_EQ")
+    E = asarray(D, "eqs")
+    O = asarray(D, "ov")
+    printf("\n{txt}{bf:%s}\n", asarray(D, "title"))
+    for (i = 1; i <= rows(O); i++) printf("{txt}  %-46s {res}%s\n", O[i, 1], O[i, 2])
+    g = ""
+    for (i = 1; i <= rows(E); i++) {
+        if (E[i, 2] != g) {
+            g = E[i, 2]
+            printf("\n{txt}{ul:%s}\n", g)
+        }
+        printf("{txt}(%s) {bf:%s}   [%s%s equation%s; %s]\n", E[i, 1], E[i, 3],
+               (E[i, 6] != "" ? _cgemod_eqtxt(E[i, 6]) + "; " : ""), E[i, 8], (E[i, 8] != "1" ? "s" : ""),
+               (E[i, 11] != "" ? "solver block " + E[i, 11] : "definition"))
+        printf("{res}      %s\n", _cgemod_eqtxt(E[i, 4]))
+    }
+    ns = asarray(D, "ns")
+    for (s = 1; s <= ns; s++) {
+        T = asarray(D, "s" + strofreal(s) + "_eq")
+        printf("\n{txt}Section {res}%s{txt}: %g equation%s from the benchmark, %g parameter value%s changed\n",
+               asarray(D, "s" + strofreal(s) + "_name"), rows(T), (rows(T) != 1 ? "s differ" : " differs"),
+               rows(asarray(D, "s" + strofreal(s) + "_par")), (rows(asarray(D, "s" + strofreal(s) + "_par")) != 1 ? "s" : ""))
+        for (i = 1; i <= rows(T); i++) {
+            printf("{txt}  (%s) %s [%s]\n{res}      %s\n", T[i, 15], T[i, 3], T[i, 16], _cgemod_eqtxt(T[i, 4]))
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ LaTeX */
+string scalar _cgemod_texesc(string scalar s0)
+{
+    string scalar s, bs, dl
+    bs = char(92)
+    dl = char(36)
+    s = subinstr(s0, bs, char(1), .)
+    s = subinstr(s, "{", bs + "{", .)
+    s = subinstr(s, "}", bs + "}", .)
+    s = subinstr(s, char(1), bs + "textbackslash{}", .)
+    s = subinstr(s, "&", bs + "&", .)
+    s = subinstr(s, "%", bs + "%", .)
+    s = subinstr(s, dl, bs + dl, .)
+    s = subinstr(s, "#", bs + "#", .)
+    s = subinstr(s, "_", bs + "_", .)
+    s = subinstr(s, "~", bs + "textasciitilde{}", .)
+    s = subinstr(s, "^", bs + "textasciicircum{}", .)
+    s = subinstr(s, uchar(8722), dl + "-" + dl, .)
+    s = subinstr(s, uchar(215), dl + bs + "times" + dl, .)
+    s = subinstr(s, uchar(8712), dl + bs + "in" + dl, .)
+    s = subinstr(s, uchar(8805), dl + bs + "geq" + dl, .)
+    s = subinstr(s, uchar(8804), dl + bs + "leq" + dl, .)
+    s = subinstr(s, uchar(963), dl + bs + "sigma" + dl, .)
+    s = subinstr(s, uchar(937), dl + bs + "Omega" + dl, .)
+    s = subinstr(s, uchar(8594), dl + bs + "to" + dl, .)
+    s = subinstr(s, uchar(183), dl + bs + "cdot" + dl, .)
+    s = subinstr(s, uchar(8211), "--", .)
+    s = subinstr(s, uchar(8212), "---", .)
+    return(s)
+}
+
+string scalar _cgemod_texm(string scalar t)
+{
+    if (t == "") return("")
+    return(char(36) + subinstr(t, char(10), " ", .) + char(36))
+}
+
+void _cgemod_textab(real scalar fh, string rowvector head, string scalar spec, string matrix body)
+{
+    string scalar bs, l
+    real scalar i, j
+    bs = char(92)
+    fput(fh, bs + "begin{longtable}{" + spec + "}")
+    fput(fh, bs + "toprule")
+    l = ""
+    for (j = 1; j <= cols(head); j++) l = l + (j > 1 ? " & " : "") + bs + "textbf{" + _cgemod_texesc(head[j]) + "}"
+    fput(fh, l + " " + bs + bs)
+    fput(fh, bs + "midrule")
+    fput(fh, bs + "endhead")
+    if (rows(body) == 0) fput(fh, bs + "multicolumn{" + strofreal(cols(head)) + "}{l}{(none)} " + bs + bs)
+    for (i = 1; i <= rows(body); i++) {
+        l = ""
+        for (j = 1; j <= cols(body); j++) l = l + (j > 1 ? " & " : "") + body[i, j]
+        fput(fh, l + " " + bs + bs)
+    }
+    fput(fh, bs + "bottomrule")
+    fput(fh, bs + "end{longtable}")
+    fput(fh, "")
+}
+
+void _cgemod_texeq(real scalar fh, string scalar tex, string scalar dom, string scalar tag)
+{
+    string rowvector ln
+    string scalar bs
+    real scalar i
+    bs = char(92)
+    ln = _cgemod_split(tex, char(10))
+    if (dom != "") ln[cols(ln)] = ln[cols(ln)] + " " + bs + "qquad " + subinstr(dom, char(10), " ", .)
+    fput(fh, bs + "begin{equation" + (tag != "" ? "*" : "") + "}")
+    if (cols(ln) == 1) fput(fh, ln[1])
+    else {
+        fput(fh, bs + "begin{split}")
+        for (i = 1; i <= cols(ln); i++) {
+            fput(fh, "  &" + (i > 1 ? bs + "quad " : "") + ln[i] + (i < cols(ln) ? " " + bs + bs : ""))
+        }
+        fput(fh, bs + "end{split}")
+    }
+    if (tag != "") fput(fh, bs + "tag{" + _cgemod_texesc(tag) + "}")
+    fput(fh, bs + "end{equation" + (tag != "" ? "*" : "") + "}")
+}
+
+void _cgemod_texeqblock(real scalar fh, string rowvector r, string scalar tag, string scalar change)
+{
+    string scalar bs, meta, det
+    bs = char(92)
+    det = (r[10] != "" & substr(r[10], 1, 1) != "(" ? "determines " + _cgemod_texm(r[10]) : _cgemod_texesc(r[10]))
+    meta = det + "; " + r[8] + " equation" + (r[8] != "1" ? "s" : "") + "; " +
+           (r[11] != "" ? "solver block " + bs + "texttt{" + _cgemod_texesc(r[11]) + "}" : "definition")
+    fput(fh, bs + "noindent" + bs + "textbf{" + _cgemod_texesc(r[3]) + "} (" + (change != "" ? _cgemod_texesc(change) + "; " : "") +
+         meta + "). " + _cgemod_texesc(r[12]) + ".")
+    _cgemod_texeq(fh, r[5], r[7], tag)
+}
+
+void _cgemod_eqtex()
+{
+    transmorphic D
+    string matrix T, B, E
+    string scalar fn, bs, g, pre
+    real scalar fh, i, s, ns
+    D = *findexternal("_cgemod_EQ")
+    fn = st_local("latex")
+    if (fileexists(fn)) unlink(fn)
+    fh = fopen(fn, "w")
+    bs = char(92)
+    fput(fh, bs + "documentclass[11pt]{article}")
+    fput(fh, bs + "usepackage[a4paper,margin=2.2cm]{geometry}")
+    fput(fh, bs + "usepackage{amsmath,amssymb}")
+    fput(fh, bs + "usepackage{longtable,booktabs,array}")
+    fput(fh, bs + "usepackage[T1]{fontenc}")
+    fput(fh, bs + "usepackage[utf8]{inputenc}")
+    fput(fh, bs + "allowdisplaybreaks")
+    fput(fh, bs + "setlength{" + bs + "LTleft}{0pt}")
+    fput(fh, bs + "setlength{" + bs + "LTright}{0pt}")
+    fput(fh, bs + "begin{document}")
+    fput(fh, bs + "section*{" + _cgemod_texesc(asarray(D, "title")) + "}")
+    fput(fh, "")
+    fput(fh, "Variables written in capitals are endogenous unless the variable table says otherwise; lower-case symbols " +
+         "and symbols with a bar are parameters calibrated to the SAM. Equations marked with a solver block are solved " +
+         "simultaneously; the others define variables and are substituted in. Benchmark prices are one, so world prices " +
+         "equal 1/(1+tm) and 1/(1" + char(36) + "-" + char(36) + "te).")
+    fput(fh, "")
+    fput(fh, bs + "subsection*{Model structure}")
+    T = asarray(D, "ov")
+    B = J(rows(T), 2, "")
+    for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texesc(T[i, 1]), _cgemod_texesc(T[i, 2]))
+    _cgemod_textab(fh, ("Item", "Value"), "p{5cm}p{10.5cm}", B)
+    fput(fh, bs + "subsection*{Sets}")
+    T = asarray(D, "sets")
+    B = J(rows(T), 4, "")
+    for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texm(T[i, 2]), _cgemod_texesc(T[i, 3]), T[i, 4], bs + "footnotesize " + _cgemod_texesc(T[i, 5]))
+    _cgemod_textab(fh, ("Set", "Description", "Size", "Elements"), "p{2.6cm}p{4.2cm}rp{7.4cm}", B)
+    fput(fh, bs + "subsection*{Parameters}")
+    T = asarray(D, "pars")
+    B = J(rows(T), 3, "")
+    for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texm(T[i, 2]), _cgemod_texesc(T[i, 3]), _cgemod_texesc(T[i, 4]))
+    _cgemod_textab(fh, ("Symbol", "Description", "Calibrated from"), "p{3.4cm}p{6.6cm}p{5.4cm}", B)
+    fput(fh, bs + "subsection*{Variables}")
+    T = asarray(D, "vars")
+    B = J(rows(T), 4, "")
+    for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texm(T[i, 2]), _cgemod_texesc(T[i, 3]), _cgemod_texm(T[i, 5]), _cgemod_texesc(T[i, 6]))
+    _cgemod_textab(fh, ("Variable", "Description", "Domain", "Status"), "p{2.4cm}p{6.2cm}p{3.2cm}p{3.6cm}", B)
+    fput(fh, bs + "subsection*{Equations}")
+    E = asarray(D, "eqs")
+    g = ""
+    for (i = 1; i <= rows(E); i++) {
+        if (E[i, 2] != g) {
+            g = E[i, 2]
+            fput(fh, bs + "subsubsection*{" + _cgemod_texesc(g) + "}")
+        }
+        _cgemod_texeqblock(fh, E[i, .], "", "")
+    }
+    fput(fh, bs + "subsection*{Equations solved simultaneously}")
+    T = asarray(D, "blk")
+    B = J(rows(T), 3, "")
+    for (i = 1; i <= rows(T); i++) B[i, .] = (bs + "texttt{" + _cgemod_texesc(T[i, 1]) + "}", T[i, 2], T[i, 3])
+    _cgemod_textab(fh, ("Solver block", "Equations", "Max. abs. residual (benchmark)"), "p{7cm}rr", B)
+    ns = asarray(D, "ns")
+    for (s = 1; s <= ns; s++) {
+        pre = "s" + strofreal(s) + "_"
+        fput(fh, bs + "subsection*{Scenario: " + _cgemod_texesc(asarray(D, pre + "name")) + "}")
+        T = asarray(D, pre + "info")
+        B = J(rows(T), 2, "")
+        for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texesc(T[i, 1]), _cgemod_texesc(T[i, 2]))
+        _cgemod_textab(fh, ("Item", "Value"), "p{6cm}p{9.5cm}", B)
+        fput(fh, bs + "subsubsection*{Shocks}")
+        T = asarray(D, pre + "shk")
+        B = J(rows(T), 2, "")
+        for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texesc(T[i, 1]), _cgemod_texesc(T[i, 2]))
+        _cgemod_textab(fh, ("Shock", "Value"), "p{4cm}p{11.5cm}", B)
+        fput(fh, bs + "subsubsection*{Parameters changed}")
+        T = asarray(D, pre + "par")
+        B = J(rows(T), 4, "")
+        for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texm(T[i, 2]), _cgemod_texesc(T[i, 3]), _cgemod_texesc(T[i, 4]), _cgemod_texesc(T[i, 5]))
+        _cgemod_textab(fh, ("Parameter", "Element", "Benchmark", "Scenario"), "p{3.5cm}p{4cm}rr", B)
+        fput(fh, bs + "subsubsection*{Equations that differ from the benchmark}")
+        T = asarray(D, pre + "eq")
+        if (rows(T) == 0) fput(fh, "None: the scenario is solved with the benchmark equations (numbered as above); only parameter values change.")
+        for (i = 1; i <= rows(T); i++) _cgemod_texeqblock(fh, T[i, .], T[i, 15], T[i, 16])
+        fput(fh, "")
+        T = asarray(D, pre + "var")
+        if (rows(T)) {
+            fput(fh, bs + "subsubsection*{Variables whose status changes}")
+            B = J(rows(T), 4, "")
+            for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texm(T[i, 2]), _cgemod_texesc(T[i, 3]), _cgemod_texesc(T[i, 4]), _cgemod_texesc(T[i, 5]))
+            _cgemod_textab(fh, ("Variable", "Description", "Benchmark", "Scenario"), "p{2.4cm}p{6cm}p{3.4cm}p{3.4cm}", B)
+        }
+        fput(fh, bs + "subsubsection*{Solution}")
+        T = asarray(D, pre + "blk")
+        B = J(rows(T), 3, "")
+        for (i = 1; i <= rows(T); i++) B[i, .] = (bs + "texttt{" + _cgemod_texesc(T[i, 1]) + "}", T[i, 2], T[i, 3])
+        _cgemod_textab(fh, ("Solver block", "Equations", "Max. abs. residual"), "p{7cm}rr", B)
+        fput(fh, bs + "subsubsection*{Main results}")
+        T = asarray(D, pre + "mac")
+        B = J(rows(T), 5, "")
+        for (i = 1; i <= rows(T); i++) B[i, .] = (_cgemod_texesc(T[i, 1]), _cgemod_texesc(T[i, 2]), _cgemod_texesc(T[i, 3]), _cgemod_texesc(T[i, 4]), _cgemod_texesc(T[i, 5]))
+        _cgemod_textab(fh, ("Indicator", "", "Benchmark", "Scenario", "Change"), "lp{6.2cm}rrr", B)
+        fput(fh, "{" + bs + "footnotesize Changes are percentages for real and price indicators and level differences for savings, adjustment factors and revenues.}")
+        fput(fh, "")
+    }
+    fput(fh, bs + "end{document}")
+    fclose(fh)
+}
+
+/* ------------------------------------------------------------------ Excel (one dataset per sheet) */
+string matrix _cgemod_eqtable(string scalar key)
+{
+    transmorphic D
+    string matrix T, X
+    string scalar pre
+    real scalar i
+    D = *findexternal("_cgemod_EQ")
+    if (key == "ov") return(("Item", "Value") \ asarray(D, "ov"))
+    if (key == "sets") {
+        T = asarray(D, "sets")
+        X = ("Set", "Description", "Size", "Elements")
+        for (i = 1; i <= rows(T); i++) X = X \ (_cgemod_eqtxt(T[i, 1]), T[i, 3], T[i, 4], T[i, 5])
+        return(X)
+    }
+    if (key == "pars") {
+        T = asarray(D, "pars")
+        X = ("Symbol", "Description", "Calibrated from", "LaTeX")
+        for (i = 1; i <= rows(T); i++) X = X \ (_cgemod_eqtxt(T[i, 1]), T[i, 3], T[i, 4], T[i, 2])
+        return(X)
+    }
+    if (key == "vars") {
+        T = asarray(D, "vars")
+        X = ("Symbol", "Description", "Domain", "Status", "LaTeX")
+        for (i = 1; i <= rows(T); i++) X = X \ (_cgemod_eqtxt(T[i, 1]), T[i, 3], (T[i, 4] != "" ? _cgemod_eqtxt(T[i, 4]) : "(scalar)"), T[i, 6], T[i, 2])
+        return(X)
+    }
+    if (key == "eqs") {
+        T = asarray(D, "eqs")
+        X = ("No", "Block", "Equation", "Formula", "Domain", "Count", "Determines", "SolverBlock", "Description", "LaTeX")
+        for (i = 1; i <= rows(T); i++) X = X \ (T[i, 1], T[i, 2], T[i, 3], _cgemod_eqtxt(T[i, 4]),
+                                               (T[i, 6] != "" ? _cgemod_eqtxt(T[i, 6]) : "(scalar)"), T[i, 8],
+                                               _cgemod_eqtxt(T[i, 9]), (T[i, 11] != "" ? T[i, 11] : "(definition)"),
+                                               T[i, 12], subinstr(T[i, 5], char(10), " ", .))
+        return(X)
+    }
+    if (key == "blk") return(("Block", "Equations", "MaxAbsResidual") \ asarray(D, "blk"))
+    /* scenario sheet: section, item and up to four values */
+    pre = key + "_"
+    X = ("Section", "Item", "Value", "Value2", "Value3", "Value4")
+    T = asarray(D, pre + "info")
+    for (i = 1; i <= rows(T); i++) X = X \ ("Scenario", T[i, 1], T[i, 2], "", "", "")
+    T = asarray(D, pre + "shk")
+    for (i = 1; i <= rows(T); i++) X = X \ ("Shocks", T[i, 1], T[i, 2], "", "", "")
+    T = asarray(D, pre + "par")
+    X = X \ ("Parameters changed", "Parameter", "Element", "Benchmark", "Scenario", "")
+    for (i = 1; i <= rows(T); i++) X = X \ ("Parameters changed", _cgemod_eqtxt(T[i, 1]), T[i, 3], T[i, 4], T[i, 5], "")
+    T = asarray(D, pre + "eq")
+    X = X \ ("Equations that differ", "No", "Equation", "Change", "Formula", "Domain")
+    if (rows(T) == 0) X = X \ ("Equations that differ", "(none)", "", "", "", "")
+    for (i = 1; i <= rows(T); i++) X = X \ ("Equations that differ", T[i, 15], T[i, 3], T[i, 16], _cgemod_eqtxt(T[i, 4]),
+                                            (T[i, 6] != "" ? _cgemod_eqtxt(T[i, 6]) : "(scalar)"))
+    T = asarray(D, pre + "var")
+    for (i = 1; i <= rows(T); i++) X = X \ ("Variable status", _cgemod_eqtxt(T[i, 1]), T[i, 3], T[i, 4], T[i, 5], "")
+    T = asarray(D, pre + "blk")
+    X = X \ ("Solver blocks", "Block", "Equations", "MaxAbsResidual", "", "")
+    for (i = 1; i <= rows(T); i++) X = X \ ("Solver blocks", T[i, 1], T[i, 2], T[i, 3], "", "")
+    T = asarray(D, pre + "mac")
+    X = X \ ("Main results", "Indicator", "Label", "Benchmark", "Scenario", "Change")
+    for (i = 1; i <= rows(T); i++) X = X \ ("Main results", T[i, 1], T[i, 2], T[i, 3], T[i, 4], T[i, 5])
+    return(X)
+}
+
+void _cgemod_eqsheets()
+{
+    transmorphic D
+    string scalar keys, names, nm
+    real scalar s, ns
+    D = *findexternal("_cgemod_EQ")
+    keys = "ov sets pars vars eqs blk"
+    names = "Overview Sets Parameters Variables Equations SolverBlocks"
+    ns = asarray(D, "ns")
+    for (s = 1; s <= ns; s++) {
+        keys = keys + " s" + strofreal(s)
+        nm = "S" + strofreal(s) + "_" + strtoname(asarray(D, "s" + strofreal(s) + "_name"))
+        nm = substr(nm, 1, 31)
+        names = names + " " + nm
+    }
+    st_local("sheetkeys", keys)
+    st_local("sheetnames", names)
+}
+
+void _cgemod_eqdata(string scalar key)
+{
+    string matrix X
+    real scalar j, L, k
+    X = _cgemod_eqtable(key)
+    st_addobs(rows(X) - 1)
+    for (j = 1; j <= cols(X); j++) {
+        L = (rows(X) > 1 ? max(strlen(X[|2, j \ rows(X), j|])) : 1)
+        L = max((L, 1))
+        k = st_addvar((L > 2045 ? "strL" : "str" + strofreal(L)), "v" + strofreal(j))
+        if (rows(X) > 1) st_sstore(., k, X[|2, j \ rows(X), j|])
+        st_varlabel(k, X[1, j])
+    }
+}
+
+/* ------------------------------------------------------------------ Word (putdocx) */
+string scalar _cgemod_dq(string scalar s0)
+{
+    string scalar s
+    s = subinstr(s0, char(34), "'", .)
+    s = subinstr(s, char(96), "'", .)
+    s = subinstr(s, char(36), uchar(65284), .)
+    return(char(34) + s + char(34))
+}
+
+void _cgemod_dx(string scalar cmd)
+{
+    real scalar rc
+    rc = _stata(cmd, 1, 1)
+    if (rc) {
+        errprintf("cgemod equations: Word output failed at: %s\n", cmd)
+        exit(rc)
+    }
+}
+
+void _cgemod_dxruns(string scalar code, string scalar extra)
+{
+    string rowvector r
+    string scalar lev, t, opt
+    real scalar i
+    if (code == "") return
+    r = _cgemod_split(code, "|")
+    for (i = 1; i <= cols(r); i++) {
+        lev = substr(r[i], 1, 1)
+        t = substr(r[i], 2, .)
+        if (lev == "L") {
+            _cgemod_dx("putdocx text (" + _cgemod_dq(" ") + "), linebreak")
+            _cgemod_dx("putdocx text (" + _cgemod_dq("        ") + ")")
+            continue
+        }
+        if (t == "") continue
+        opt = "font(" + char(34) + "Cambria Math" + char(34) + ")" + extra
+        if (lev == "b") opt = opt + " script(sub)"
+        if (lev == "p") opt = opt + " script(super)"
+        _cgemod_dx("putdocx text (" + _cgemod_dq(t) + "), " + opt)
+    }
+}
+
+void _cgemod_dxtab(string matrix X, string scalar nm)
+{
+    real scalar i, j
+    _cgemod_dx("putdocx table " + nm + " = (" + strofreal(rows(X)) + ", " + strofreal(cols(X)) + ")")
+    for (i = 1; i <= rows(X); i++) {
+        for (j = 1; j <= cols(X); j++) {
+            if (X[i, j] != "") _cgemod_dx("putdocx table " + nm + "(" + strofreal(i) + ", " + strofreal(j) + ") = (" + _cgemod_dq(X[i, j]) + ")")
+        }
+    }
+    _cgemod_dx("putdocx table " + nm + "(1, .), bold")
+}
+
+void _cgemod_dxhead(string scalar t, string scalar style)
+{
+    _cgemod_dx("putdocx paragraph, style(" + style + ")")
+    _cgemod_dx("putdocx text (" + _cgemod_dq(t) + ")")
+}
+
+void _cgemod_dxpara(string scalar t, string scalar opt)
+{
+    _cgemod_dx("putdocx paragraph")
+    _cgemod_dx("putdocx text (" + _cgemod_dq(t) + ")" + (opt != "" ? ", " + opt : ""))
+}
+
+void _cgemod_dxeq(string rowvector r, string scalar tag, string scalar change)
+{
+    _cgemod_dx("putdocx paragraph")
+    _cgemod_dx("putdocx text (" + _cgemod_dq("(" + tag + ")  " + r[3]) + "), bold")
+    if (change != "") _cgemod_dx("putdocx text (" + _cgemod_dq("  [" + change + "]") + "), italic")
+    if (r[6] != "") {
+        _cgemod_dx("putdocx text (" + _cgemod_dq("     for ") + ")")
+        _cgemod_dxruns(r[6], "")
+    }
+    _cgemod_dx("putdocx paragraph, indent(left, 0.3in)")
+    _cgemod_dxruns(r[4], "")
+    _cgemod_dx("putdocx paragraph")
+    if (r[9] != "") {
+        _cgemod_dx("putdocx text (" + _cgemod_dq("Determines ") + "), italic")
+        _cgemod_dxruns(r[9], " italic")
+        _cgemod_dx("putdocx text (" + _cgemod_dq("; ") + "), italic")
+    }
+    _cgemod_dx("putdocx text (" + _cgemod_dq(r[8] + " equation" + (r[8] != "1" ? "s" : "") + "; " +
+               (r[11] != "" ? "solver block " + r[11] : "definition (substituted)") + (r[12] != "" ? " " + uchar(8212) + " " + r[12] : "")) + "), italic")
+}
+
+void _cgemod_eqdocx()
+{
+    transmorphic D
+    string matrix T, X, E
+    string scalar fn, g, pre
+    real scalar i, s, ns, nt
+    D = *findexternal("_cgemod_EQ")
+    fn = st_local("word")
+    nt = 0
+    _cgemod_dx("putdocx clear")
+    _cgemod_dx("putdocx begin, pagesize(A4) font(" + char(34) + "Calibri" + char(34) + ", 11)")
+    _cgemod_dxhead(asarray(D, "title"), "Title")
+    _cgemod_dxpara("Variables written in capitals are endogenous unless the variable table says otherwise; lower-case symbols " +
+                   "and symbols with a bar are parameters calibrated to the SAM. Equations marked with a solver block are solved " +
+                   "simultaneously; the others define variables and are substituted in. Benchmark prices are one, so world prices " +
+                   "equal 1/(1+tm) and 1/(1" + uchar(8722) + "te).", "italic")
+    _cgemod_dxhead("Model structure", "Heading1")
+    nt = nt + 1
+    _cgemod_dxtab(("Item", "Value") \ asarray(D, "ov"), "t" + strofreal(nt))
+    _cgemod_dxhead("Sets", "Heading1")
+    nt = nt + 1
+    _cgemod_dxtab(_cgemod_eqtable("sets"), "t" + strofreal(nt))
+    _cgemod_dxhead("Parameters", "Heading1")
+    X = _cgemod_eqtable("pars")
+    nt = nt + 1
+    _cgemod_dxtab(X[., (1, 2, 3)], "t" + strofreal(nt))
+    _cgemod_dxhead("Variables", "Heading1")
+    X = _cgemod_eqtable("vars")
+    nt = nt + 1
+    _cgemod_dxtab(X[., (1, 2, 3, 4)], "t" + strofreal(nt))
+    _cgemod_dxhead("Equations", "Heading1")
+    E = asarray(D, "eqs")
+    g = ""
+    for (i = 1; i <= rows(E); i++) {
+        if (E[i, 2] != g) {
+            g = E[i, 2]
+            _cgemod_dxhead(g, "Heading2")
+        }
+        _cgemod_dxeq(E[i, .], E[i, 1], "")
+    }
+    _cgemod_dxhead("Equations solved simultaneously", "Heading1")
+    nt = nt + 1
+    _cgemod_dxtab(("Solver block", "Equations", "Max. abs. residual (benchmark)") \ asarray(D, "blk"), "t" + strofreal(nt))
+    ns = asarray(D, "ns")
+    for (s = 1; s <= ns; s++) {
+        pre = "s" + strofreal(s) + "_"
+        _cgemod_dxhead("Scenario: " + asarray(D, pre + "name"), "Heading1")
+        nt = nt + 1
+        _cgemod_dxtab(("Item", "Value") \ asarray(D, pre + "info"), "t" + strofreal(nt))
+        _cgemod_dxhead("Shocks", "Heading2")
+        nt = nt + 1
+        _cgemod_dxtab(("Shock", "Value") \ asarray(D, pre + "shk"), "t" + strofreal(nt))
+        _cgemod_dxhead("Parameters changed", "Heading2")
+        T = asarray(D, pre + "par")
+        X = ("Parameter", "Element", "Benchmark", "Scenario")
+        for (i = 1; i <= rows(T); i++) X = X \ (_cgemod_eqtxt(T[i, 1]), T[i, 3], T[i, 4], T[i, 5])
+        if (rows(T) == 0) X = X \ ("(none)", "", "", "")
+        nt = nt + 1
+        _cgemod_dxtab(X, "t" + strofreal(nt))
+        _cgemod_dxhead("Equations that differ from the benchmark", "Heading2")
+        T = asarray(D, pre + "eq")
+        if (rows(T) == 0) _cgemod_dxpara("None: the scenario is solved with the benchmark equations (numbered as above); only parameter values change.", "")
+        for (i = 1; i <= rows(T); i++) _cgemod_dxeq(T[i, .], T[i, 15], T[i, 16])
+        T = asarray(D, pre + "var")
+        if (rows(T)) {
+            _cgemod_dxhead("Variables whose status changes", "Heading2")
+            X = ("Variable", "Description", "Benchmark", "Scenario")
+            for (i = 1; i <= rows(T); i++) X = X \ (_cgemod_eqtxt(T[i, 1]), T[i, 3], T[i, 4], T[i, 5])
+            nt = nt + 1
+            _cgemod_dxtab(X, "t" + strofreal(nt))
+        }
+        _cgemod_dxhead("Solution", "Heading2")
+        nt = nt + 1
+        _cgemod_dxtab(("Solver block", "Equations", "Max. abs. residual") \ asarray(D, pre + "blk"), "t" + strofreal(nt))
+        _cgemod_dxhead("Main results", "Heading2")
+        nt = nt + 1
+        _cgemod_dxtab(("Indicator", "Description", "Benchmark", "Scenario", "Change") \ asarray(D, pre + "mac"), "t" + strofreal(nt))
+        _cgemod_dxpara("Changes are percentages for real and price indicators and level differences for savings, adjustment factors and revenues.", "italic")
+    }
+    _cgemod_dx("putdocx save " + _cgemod_dq(fn) + ", replace")
+}
+
+/* ---------------------------------------------------------------- equation catalogue
+   The equations, variables, parameters and sets are read from cgemod_eqcat.txt, installed with the
+   package and generated from the Python package (cgemod/eqcatalog.py), so both list the same
+   equations. One section per table: a line #name, then one row per line with tab-separated fields. */
+string matrix _cgemod_eqfile(string scalar sect, real scalar nc)
+{
+    pointer() scalar p
+    string colvector L
+    string matrix X
+    string rowvector f
+    string scalar fn, cur, l
+    real scalar i
+    p = findexternal("_cgemod_EQLINES")
+    if (p == NULL) {
+        fn = findfile("cgemod_eqcat.txt")
+        if (fn == "") {
+            errprintf("cgemod equations: cgemod_eqcat.txt not found; reinstall cgemod or copy the file to the folder with cgemod.ado\n")
+            exit(601)
+        }
+        L = cat(fn)
+        p = crexternal("_cgemod_EQLINES")
+        *p = L
+    }
+    L = *p
+    X = J(0, nc, "")
+    cur = ""
+    for (i = 1; i <= rows(L); i++) {
+        l = subinstr(L[i], char(13), "", .)
+        if (substr(l, 1, 1) == "*") continue
+        if (substr(l, 1, 1) == "#") {
+            cur = substr(l, 2, .)
+            continue
+        }
+        if (cur != sect) continue
+        f = _cgemod_split(l, char(9))
+        if (cols(f) < nc) f = (f, J(1, nc - cols(f), ""))
+        X = X \ f[|1 \ nc|]
+    }
+    return(X)
+}
+
+string matrix _cgemod_eqcat()
+{
+    return(_cgemod_eqfile("eqcat", 14))
+}
+
+string matrix _cgemod_eqgroups()
+{
+    return(_cgemod_eqfile("groups", 2))
+}
+
+string matrix _cgemod_eqvars()
+{
+    return(_cgemod_eqfile("vars", 7))
+}
+
+string matrix _cgemod_eqpars()
+{
+    return(_cgemod_eqfile("pars", 5))
+}
+
+string matrix _cgemod_eqchg()
+{
+    return(_cgemod_eqfile("chg", 4))
+}
+
+string matrix _cgemod_eqsets()
+{
+    return(_cgemod_eqfile("sets", 4))
 }
 
 end

@@ -30,6 +30,7 @@ program define googlechart_writehtml
           XLAbel(string) YLAbel(string)                                  ///
           XVAR(string) YVAR(string) NAME(string) OVER(string)            ///
           LEVel(string) LEVELORDer(string) CENTERlevel(string)           ///
+          ISSPLITcenter(integer 0)                                       ///
           TIME(string)                                                   ///
           DOWNLOADPos(string)                                            ///
           INNERradius(real 0)                                            ///
@@ -250,7 +251,7 @@ program define googlechart_writehtml
     file write `fh' `""levelorder":"`macval(_jlevelorder)'","centerlevel":"`macval(_jcenterlevel)'","' _n
     file write `fh' `""download":`isdownload',"datatable":`isdatatable',"animate":`isanimate',"' _n
     file write `fh' `""tx2036style":`istx2036style',"downloadpos":"`downloadpos'","' _n
-    file write `fh' `""stacked":`isstacked',"normalize":`isnormalize',"directlabels":`isdirectlabels',"' _n
+    file write `fh' `""stacked":`isstacked',"normalize":`isnormalize',"directlabels":`isdirectlabels',"splitcenter":`issplitcenter',"' _n
     file write `fh' `""innerradius":`_jinner',"bucketsize":`_jbucket',"' _n
     file write `fh' `""geo_region":"`macval(_jgeoregion)'","geo_resolution":"`macval(_jgeoresolution)'","' _n
     file write `fh' `""combo_types":"`macval(_jcombotypes)'","combo_default":"`macval(_jcombodefault)'","' _n

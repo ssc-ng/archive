@@ -1,0 +1,41 @@
+d 'PANELDML': module to provide Panel-Native Double/Debiased Machine Learning
+d
+d  paneldml implements Panel-Native Double/Debiased Machine
+d Learning (DML) backed by a multi-threaded compiled Rust core
+d (paneldml-core). It supports Partially Linear Panel Regression
+d (PLPR), Panel IV (PLPIV), Interactive Panel Models (IRM), Dynamic
+d Local Projection DML (LPDML), Dynamic Panel Forward Orthogonal
+d Deviations (ABDML), Staggered DiD (StaggeredDiD), Poisson/Gravity
+d DML (PPML_DML), Attrition-Robust IPCW (IPCW_Panel), and CATE
+d heterogeneity analysis (BLP / GATES / CLAN) with fold-isolated
+d HDFE absorption, Correlated Random Effects (CRE), Bai (2009)
+d Interactive Fixed Effects (IFE), leakage-free two-way panel
+d cross-fitting, multi-way Cameron-Gelbach-Miller clustering,
+d Driscoll-Kraay / Panel Newey-West HAC variance estimators, and
+d multi-way wild cluster multiplier bootstraps. 
+d
+d KW: double machine learning
+d KW: panel data
+d KW: fixed effects
+d KW: interactive fixed effects
+d KW: multi-way clustering
+d KW: local projections
+d KW: wild cluster bootstrap
+d KW: heterogeneous treatment effects
+d
+d Requires: Stata version 17
+d
+d Distribution-Date: 20261220
+d
+d Author:  Samuel Asumadu Sarkodie, NA 
+d Support: email  asumadusarkodiesamuel@@yahoo.com
+d
+f paneldml.ado
+f paneldml.sthlp
+f paneldml_cate.ado
+f paneldml_cate.sthlp
+f paneldml_diag.ado
+f paneldml_diag.sthlp
+f paneldml_ensure_plugin.ado
+f paneldml_sens.ado
+f paneldml_sens.sthlp

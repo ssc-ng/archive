@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.5.1  17dec2026}{...}
+{* *! version 1.6.0  20dec2026}{...}
 {vieweralsosee "metan" "help metan"}{...}
 {vieweralsosee "metan models" "help metan_model"}{...}
 {viewerjumpto "Syntax" "gpm##syntax"}{...}
@@ -53,12 +53,17 @@ see {help metan_model}{p_end}
 {synopt:{it:metan_options}}any other {helpb metan} option, e.g. {cmd:or}, {cmd:rr},
 {cmd:rd}, {cmd:md}, {cmd:hedgesg}, {cmd:cohend}, {cmd:glassd}, {cmd:cc()}{p_end}
 
+{syntab:Network}
+{synopt:{opt metaxl}}identify duplicate indirect estimates by point estimate, as
+MetaXL does; see {help gpm##duplicates:Duplicate indirect estimates}{p_end}
+
 {syntab:Reporting}
 {synopt:{opt st:udy(varname)}}study identifier; used to warn about multi-arm trials{p_end}
 {synopt:{opt eform}}report exponentiated effects (automatic for OR, RR, HR, IRR){p_end}
 {synopt:{opt lin:ear}}report on the analysis scale even for ratio measures{p_end}
 {synopt:{opt l:evel(#)}}confidence level; default is {cmd:level(95)}{p_end}
 {synopt:{opt notab:le}}suppress the results table{p_end}
+{synopt:{opt nolfk}}do not compute the LFK index of the direct comparisons{p_end}
 {synopt:{opt nogr:aph}}suppress the network forest plot{p_end}
 {synopt:{opt netp:lot}}draw the network plot with {cmd:networkplot}{p_end}
 {synopt:{opt fun:nel}}draw the comparison-adjusted funnel plot with {cmd:netfunnel}{p_end}
@@ -76,7 +81,9 @@ see {help metan_model}{p_end}
 {cmd:gpm} performs network meta-analysis using the generalized pairwise
 modelling framework of Doi and Barendregt (2018). It is a Stata port of the
 {bf:MANetwork} function of the Excel add-in MetaXL (version 5.3) and reproduces its
-results.
+results, with one deliberate correction to how duplicate indirect estimates are
+identified (see {help gpm##duplicates:Duplicate indirect estimates}; option
+{opt metaxl} restores MetaXL's rule).
 
 {pstd}
 GPM repeatedly applies adjusted indirect comparisons (Bucher et al. 1997) within
@@ -122,6 +129,15 @@ If several models are given, the first is used.
 measure ({cmd:or}, {cmd:rr}, {cmd:rd}, {cmd:md}, {cmd:hedgesg}...) and the continuity
 correction. Options {cmd:proportion}, {cmd:by()}, {cmd:cumulative},
 {cmd:influence} and {cmd:leaveoneout} are not allowed.
+
+{phang}
+{opt metaxl} identifies duplicate indirect estimates by their point estimate, as
+MetaXL 5.3 does, instead of by the source estimates they are built from (the
+default). Use it only to reproduce MetaXL output exactly; see
+{help gpm##duplicates:Duplicate indirect estimates}. The two rules give the same
+results unless two different indirect paths for the same treatment pair have
+exactly the same point estimate; for all three MetaXL example networks they are
+identical.
 
 {phang}
 {opt study(varname)} identifies studies. If a study contributes to more than one
@@ -187,11 +203,16 @@ is e-class and stores e(R). They require the network graphs package:
 {stata "net install st0411, from(http://www.stata-journal.com/software/sj15-4)"}.
 
 {phang}
+{opt nolfk} skips the LFK index in the direct-estimates table (see
+{help gpm##hetbias:Heterogeneity and asymmetry of direct estimates}).
+
+{phang}
 {cmd:saving(}{it:filename}[{cmd:, replace}]{cmd:)} saves a dataset with one row per direct,
 indirect and network estimate: {cmd:section} (1 direct, 2 indirect, 3 network),
 {cmd:id}, {cmd:label}, {cmd:active}, {cmd:control}, {cmd:eff} with {cmd:eff_lci}
 and {cmd:eff_uci} (reporting scale), {cmd:es}, {cmd:se}, {cmd:lci} and {cmd:uci}
-(analysis scale), {cmd:k}, {cmd:Q}, {cmd:sources} and {cmd:extended}.
+(analysis scale), {cmd:k}, {cmd:i2} and {cmd:lfk} (direct estimates), {cmd:Q},
+{cmd:sources} and {cmd:extended}.
 
 
 {marker methods}{...}
@@ -215,15 +236,36 @@ d(A vs R) = d(A vs B) - d(R vs B), with standard error s = sqrt(s1^2 + s2^2). A
 reversed copy of every direct estimate (d(B vs A) = -d(A vs B)) is also used, so
 all directions are explored. As in MetaXL:
 
-{phang2}o an indirect estimate is not added if one with the same treatments and an
-identical point estimate already exists;{p_end}
+{phang2}o an indirect estimate is not added if one for the same treatments, built
+from the same two source estimates, already exists (with option {opt metaxl}: one
+with an identical point estimate; see below);{p_end}
 {phang2}o the same source estimate is not used twice for indirect estimates of the
 same treatment (MetaXL exempts the last direct estimate from this check, and
 {cmd:gpm} does the same);{p_end}
 {phang2}o if a treatment ("orphan") still has no estimate vs the reference,
 indirect estimates are combined with direct estimates to give "extended indirect"
 estimates. This is repeated until every orphan is estimated or no progress is
-made. In the latter case {cmd:gpm} stops with "unattached nodes in dataset".{p_end}
+made. In the latter case {cmd:gpm} stops with "unattached nodes in dataset" and
+lists the treatments that have no path to the reference. A frequent cause is a
+treatment spelled in two different ways.{p_end}
+
+{marker duplicates}{...}
+{pstd}
+{bf:Duplicate indirect estimates (difference from MetaXL).} The algorithm can reach
+the same indirect estimate more than once, for example through the reversed copy
+of a direct estimate, and such repeats must be counted only once. MetaXL 5.3
+recognises a repeat by its value: a new indirect estimate is discarded if one for
+the same treatment pair has an identical point estimate. This also discards
+{it:different} indirect paths, based on independent studies, that happen to give
+exactly the same point estimate (for example two paths that both give a log risk
+ratio of 0.25). Only the path found first is then kept, so the network estimate,
+its standard error and k depend on the order of the rows in the data. There is no
+methodological reason for this, and by default {cmd:gpm} therefore recognises a
+repeat by its source: an indirect estimate is discarded only if one for the same
+treatment pair was built from the same two source estimates. Distinct paths are
+always retained and the results do not depend on row order. Exact ties are rare
+with unrounded data but can occur with rounded summary data, symmetric designs or
+null effects. Option {opt metaxl} restores MetaXL's rule.
 
 {pstd}
 {bf:Network estimates.} For each treatment, all direct and indirect estimates vs
@@ -249,6 +291,21 @@ H > 6 gross network inconsistency. This is the published formula, and it
 reproduces the MetaXL User Guide value (H = 1.109 for the OralGlucoseNetwork
 example). The MetaXL 5.3 source code applies the max to each final estimate
 separately, which gives 1.095 for the same example.
+
+{marker hetbias}{...}
+{pstd}
+{bf:Heterogeneity and asymmetry of direct estimates.} For each direct comparison
+the table also reports I-squared (Higgins and Thompson 2002), as returned by
+{cmd:metan} in {cmd:r(Isq)} (percent; shown for comparisons with 2 or more
+studies), and the LFK index (Furuya-Kanamori et al. 2018), as returned by
+{cmd:doiplot} in {cmd:r(lfk)} from the study effect sizes and standard errors on
+the analysis scale (shown for comparisons with 5 or more studies). |LFK| < 1
+indicates no asymmetry, 1 to 2 minor and > 2 major asymmetry of the Doi plot
+(Furuya-Kanamori et al. 2025). The LFK index requires {cmd:doiplot} version 2.0 or
+later ({stata ssc install doiplot}); if it is not installed the column is left
+empty. Graphics are switched off while {cmd:doiplot} runs and its graph is
+discarded; to view the Doi plot of a comparison, run {cmd:metan} and
+{cmd:doiplot} on that comparison.
 
 {pstd}
 {bf:Ranking.} Treatments are ranked by point estimate in the network forest plot,
@@ -291,8 +348,9 @@ plot is coloured by comparison{p_end}
 {pstd}Variable {cmd:metaxl} marks the studies used in MetaXL's
 ThrombolyticsNetwork.xls. Its t-PA vs PTCA input table covers only DeWood 1990,
 leaving out Grines 1993 and Gibbons 1993 (OR for t-PA 1.73 rather than 1.79). To
-reproduce MetaXL's stored results:{p_end}
-{phang2}{stata "gpm cases1 noncases1 cases2 noncases2 if metaxl, a(active) c(control) ref(PTCA) or model(ivhet)"}{p_end}
+reproduce MetaXL's stored results (option {opt metaxl} applies MetaXL's rule for
+duplicate indirect estimates; here it makes no difference):{p_end}
+{phang2}{stata "gpm cases1 noncases1 cases2 noncases2 if metaxl, a(active) c(control) ref(PTCA) or model(ivhet) metaxl"}{p_end}
 
 {pstd}{bf:MetaXL IndirectAF example} (Hart et al. 1999): stroke in atrial
 fibrillation, rate ratios. MetaXL's rate-ratio input (person-time and events) is
@@ -321,6 +379,7 @@ implemented safeguards from a quality assessment tool, here called
 {synopt:{cmd:r(N_extended)}}number of extended indirect estimates{p_end}
 {synopt:{cmd:r(level)}}confidence level{p_end}
 {synopt:{cmd:r(eform)}}1 if results are reported exponentiated{p_end}
+{synopt:{cmd:r(metaxl)}}1 if option {opt metaxl} was specified{p_end}
 
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{cmd:r(reference)}}reference treatment{p_end}
@@ -330,7 +389,7 @@ implemented safeguards from a quality assessment tool, here called
 
 {p2col 5 20 24 2: Matrices (analysis scale)}{p_end}
 {synopt:{cmd:r(result)}}network estimates: es se lci uci k Q{p_end}
-{synopt:{cmd:r(direct)}}direct estimates: es se lci uci k{p_end}
+{synopt:{cmd:r(direct)}}direct estimates: es se lci uci k i2 lfk{p_end}
 {synopt:{cmd:r(indirect)}}indirect estimates: id es se lci uci extended{p_end}
 
 
@@ -377,9 +436,23 @@ meta-analysis of heterogeneous clinical trials I: the inverse variance
 heterogeneity model. {it:Contemporary Clinical Trials} 45: 130-138.
 
 {phang}
+Furuya-Kanamori L, Barendregt JJ, Doi SAR. 2018. A new improved graphical and
+quantitative method for detecting bias in meta-analysis.
+{it:International Journal of Evidence-Based Healthcare} 16: 195-203.
+
+{phang}
+Furuya-Kanamori L, Rousou X, Kostoulas P, Doi SAR. 2025. Examining and
+interpreting Doi plot asymmetry in meta-analyses of randomized controlled trials.
+{it:Journal of Evidence-Based Medicine} 18: e70063.
+
+{phang}
 Hart RG, Benavente O, McBride R, Pearce LA. 1999. Antithrombotic therapy to
 prevent stroke in patients with atrial fibrillation: a meta-analysis.
 {it:Annals of Internal Medicine} 131: 492-501.
+
+{phang}
+Higgins JPT, Thompson SG. 2002. Quantifying heterogeneity in a meta-analysis.
+{it:Statistics in Medicine} 21: 1539-1558.
 
 {phang}
 Senn S, Gavini F, Magrez D, Scheen A. 2013. Issues in performing a network
@@ -391,5 +464,7 @@ meta-analysis. {it:Statistical Methods in Medical Research} 22: 169-189.
 {pstd}
 Stata 14 or later and {cmd:metan} version 4 or later ({stata ssc install metan}).
 Options {opt netplot} and {opt funnel} also require {cmd:networkplot} and
-{cmd:netfunnel} from the network graphs package (see above).
+{cmd:netfunnel} from the network graphs package (see above). The LFK index of
+the direct comparisons requires {cmd:doiplot} version 2.0 or later
+({stata ssc install doiplot}).
 {p_end}

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.1.0  22nov2026}{...}
+{* *! version 2.2.0  20dec2026}{...}
 {vieweralsosee "[R] regress" "help regress"}{...}
 {vieweralsosee "[TS] newey" "help newey"}{...}
 {vieweralsosee "[XT] xtreg" "help xtreg"}{...}
@@ -166,6 +166,12 @@ the detected one.
 
 {p 8 16 2}
 {cmd:cgemod describe}
+
+{pstd}List the model's equations for an appendix (Word, LaTeX, Excel)
+
+{p 8 16 2}
+{cmd:cgemod equations} [{cmd:,} {opt word(filename)} {opt lat:ex(filename)} {opt exc:el(filename)}
+{opt sim} {opt scen:arios(names|_all)} {opt tit:le(string)} {opt replace} {opt nodis:play}]
 
 {pstd}Estimate an elasticity with residual diagnostics and remedies
 
@@ -785,6 +791,52 @@ and shared with decision makers. Scenario definitions are kept in global macros 
 {cmd:CGEMOD_scs_}{it:name}, so a do-file that defines them documents the analysis.{p_end}
 
 
+{marker equations}{...}
+{title:Equation listing (cgemod equations)}
+
+{pstd}{cmd:cgemod equations} lists the equations of the calibrated model as they are solved, in the
+layout of a GAMS model listing, for an appendix: the sets with their elements; the parameters and what
+each is calibrated from; the variables with their status under the closure (endogenous, fixed,
+numeraire); and the equations, numbered and grouped by block (prices, production, make matrix, trade,
+institutions, household demand, government, investment, system constraints and policy constraints),
+each with its domain, the number of equations it stands for, the variable it determines and the solver
+block it belongs to. Only the equations of the model as specified appear: Cobb-Douglas or CES value
+added, trade margins, home consumption, stock changes, the closure of the external account, of savings
+and investment and of the government, the closure of each factor market (mobile, specific,
+unemployed, wage curve), and carbon taxes, quotas and price caps when they are in use. A final table
+gives the residual of every block of equations solved simultaneously at the benchmark.{p_end}
+
+{pstd}Without options the listing is shown in the Results window. {opt word()} writes a Word file
+(with {cmd:putdocx}; sub- and superscripts are formatted), {opt latex()} a LaTeX file that compiles with
+{cmd:pdflatex} (typeset equations, numbered as in the listing), and {opt excel()} an Excel workbook with
+one sheet per part and a sheet per simulation; the formulas are given as text and as LaTeX. The three
+can be combined. {opt replace} overwrites existing files; {opt title()} sets the heading; {opt nodisplay}
+suppresses the listing in the Results window.{p_end}
+
+{pstd}{opt sim} adds a section for the most recent {cmd:cgemod sim}: the shocks, the parameters they
+changed (benchmark and new values), the residual of every solver block at the solution, solver
+statistics and the main results. {opt scenarios(names)} adds a section for each named scenario solved by
+the last {cmd:cgemod scenario run} ({cmd:_all} for all of them). For a scenario with its own closure the
+section also shows, in full, the equations that differ from the benchmark: equations added (numbered S1,
+S2, ...), removed, or changed in form or in the variable they determine (for example the balance of
+payments determining foreign savings instead of the exchange rate), and the variables whose status
+changes. {cmd:cgemod validate} and {cmd:cgemod check} run simulations of their own, so run
+{cmd:cgemod sim} again before {cmd:cgemod equations, sim} if you used them in between.{p_end}
+
+{pstd}{cmd:cgemod equations} stores {cmd:r(blocks)} (equation blocks listed), {cmd:r(equations)} (number
+of equations they stand for), {cmd:r(sections)} (simulation sections) and {cmd:r(differ)} (equations
+that differ from the benchmark, summed over the sections). The equations are read from {cmd:cgemod_eqcat.txt}, which is installed with
+the package and must be in the same folder as {cmd:cgemod.ado}. The same listing is
+available in the Python version of cgemod as {cmd:Model.export_equations()}, which writes native Word
+equations.{p_end}
+
+{phang2}{cmd:. cgemod equations, word(cge_equations.docx) latex(cge_equations.tex) excel(cge_equations.xlsx) replace}{p_end}
+{phang2}{cmd:. cgemod sim, tq(C_OIL+0.5) title(Fuel subsidy removal)}{p_end}
+{phang2}{cmd:. cgemod equations, sim word(eq_sim.docx) replace}{p_end}
+{phang2}{cmd:. cgemod scenario run}{p_end}
+{phang2}{cmd:. cgemod equations, scenarios(_all) word(eq_scen.docx) excel(eq_scen.xlsx) replace}{p_end}
+
+
 {marker check}{...}
 {title:Model diagnostics (cgemod check)}
 
@@ -1095,7 +1147,7 @@ Press.{p_end}
 
 {pstd}Yusuf, Y. T., and A. A. Kilishi. 2026. {cmd:cgemod}: Stata module for computable general equilibrium
 modelling,
-SAM balancing, microsimulation and scenario analysis. Version 2.1.0.{p_end}
+SAM balancing, microsimulation and scenario analysis. Version 2.2.0.{p_end}
 
 
 {title:Authors}

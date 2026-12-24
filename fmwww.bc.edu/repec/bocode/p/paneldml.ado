@@ -80,11 +80,20 @@ program define paneldml, eclass
     }
 
     * Encode unit and time identifiers into 0-based integer indices
-    tempvar uid_g tid_g
+    * (staggered_did shifts both timevar and cohort to the same 0-based period index)
+    tempvar uid_g tid_g cohort_g
     quietly egen long `uid_g' = group(`unitvar') if `touse'
     quietly replace `uid_g' = `uid_g' - 1 if `touse'
-    quietly egen long `tid_g' = group(`timevar') if `touse'
-    quietly replace `tid_g' = `tid_g' - 1 if `touse'
+    if "`subcmd'" == "staggered_did" {
+        quietly summarize `timevar' if `touse', meanonly
+        local t_min = r(min)
+        quietly gen long `tid_g' = `timevar' - `t_min' if `touse'
+        quietly gen long `cohort_g' = cond(`cohort' > 0, `cohort' - `t_min', 0) if `touse'
+    }
+    else {
+        quietly egen long `tid_g' = group(`timevar') if `touse'
+        quietly replace `tid_g' = `tid_g' - 1 if `touse'
+    }
 
     local n_x : word count `controls'
     local n_z : word count `instruments'
@@ -94,7 +103,7 @@ program define paneldml, eclass
         local extra_vars "`instruments'"
     }
     else if "`subcmd'" == "staggered_did" {
-        local extra_vars "`cohort'"
+        local extra_vars "`cohort_g'"
     }
     else if "`subcmd'" == "ipcw" {
         local extra_vars "`observed'"

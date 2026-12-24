@@ -119,6 +119,7 @@ p regcheck module to examine regression assumptions
 p regcoef module to compute coefficients for quantifying relative importance of predictors
 p regdis module to control variables and decimals in regression displays
 p regen module to create new or change existing variable
+p regfe module to estimate high-dimensional fixed-effects OLS with an independent Rust-native numerical engine
 p regfit module to Output The Equation of a Regression
 p reggae_music module for rasta Stata users
 p reghdfe module to perform linear or instrumental-variable regression absorbing any number of high-dimensional fixed effects

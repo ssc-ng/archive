@@ -25,7 +25,7 @@ d KW: heterogeneous treatment effects
 d
 d Requires: Stata version 17
 d
-d Distribution-Date: 20261220
+d Distribution-Date: 20261223
 d
 d Author:  Samuel Asumadu Sarkodie, NA 
 d Support: email  asumadusarkodiesamuel@@yahoo.com
@@ -39,3 +39,5 @@ f paneldml_diag.sthlp
 f paneldml_ensure_plugin.ado
 f paneldml_sens.ado
 f paneldml_sens.sthlp
+f paneldml_example.do
+f paneldml_sample.dta

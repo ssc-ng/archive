@@ -1,5 +1,5 @@
 *
-*! version 3.6: 8 November 2026
+*! version 3.7: 18 December 2026 
 *! lwdid - Lee & Wooldridge rolling DID estimator (unified: small-N and large-N panels)
 *! authors: Soo Jeong Lee, Jeffrey M. Wooldridge
 *! contact: soojeong.lee@siu.edu, wooldri1@msu.edu
@@ -19,10 +19,10 @@ program define lwdid, eclass sortpreserve
 			 REPS(integer 999)                   ///
 			 LEVEL(integer 95)                   ///
 			 CLUSTER(name)                       ///
-			 SEED(integer 12345)                 ///
+			 SEED(integer -1)                 ///
 			 VCE(string)                         ///
-			 TABLE(string)                       ///
 			 GRAPH                               ///
+			 GAP                                 ///
 			 CB                                  ///
 			 SCHEME(string)						 ///
 			 GOPTS(string asis)                  ///
@@ -35,8 +35,14 @@ program define lwdid, eclass sortpreserve
 			 PRE(integer -1)                     ///
 			 NEVER                               ///
 			 YDOT                                ///
-			 CELLIF                              ///
+			 CONDitional                         ///
 			]
+
+        * Simultaneous confidence bands are defined only for large-N event studies.
+        if "`small'" != "" & "`cb'" != "" {
+            di as err "cb is available only in large-N mode."
+            exit 198
+        }
 
 		marksample touse, novarlist
 		
@@ -54,6 +60,9 @@ program define lwdid, eclass sortpreserve
 		local __gvar_original `gvar'
 		tempvar __gvar_internal
 		quietly gen double `__gvar_internal' = `gvar' if `touse'
+		* [UPDATE: DATE FORMAT] Preserve quarterly/monthly date metadata on the internal copy.
+		local __original_gfmt : format `gvar'
+		format `__gvar_internal' `__original_gfmt'
 		quietly replace `__gvar_internal' = 0 if missing(`__gvar_internal') & `touse'
 		local gvar `__gvar_internal'
 		
@@ -130,6 +139,14 @@ program define lwdid, eclass sortpreserve
 			}
 		}
 
+        * [UPDATE 1: GAP] Optional common-timing small-N ATT graph.
+        if "`gap'" != "" {
+            if "`small'" == "" | "`graph'" == "" {
+                di as err "gap requires both small and graph."
+                exit 198
+            }
+        }
+
 	*-- DISPATCH (small option)
 		if "`small'" != "" {
 
@@ -139,9 +156,9 @@ program define lwdid, eclass sortpreserve
                     exit 198
                 }
 
-			    * cellif is a large-N inference option
-				if "`cellif'" != "" {
-					di as err "cellif is available only in large-N mode."
+			    * conditional is a large-N inference option.
+				if "`conditional'" != "" {
+					di as err "conditional is available only in large-N mode."
 					exit 198
 				}
 			    * cluster() is not supported in small-N mode
@@ -169,6 +186,11 @@ program define lwdid, eclass sortpreserve
 				}
 				*with staggered adoption
 				else {
+                    * [UPDATE 1: GAP] No aggregated small-N staggered CI graph yet.
+                    if "`gap'" != "" {
+                        di as err "gap is available only in small-N common-timing designs."
+                        exit 198
+                    }
 					lwdid_small_staggered `__dispatch_call'
                     * Preserve original, user-specified control notation.
                     ereturn local controls "`xlist'"
@@ -199,10 +221,10 @@ program define lwdid_small_single, eclass
 			 REPS(integer 999)                   ///
 			 LEVEL(integer 95)                   ///
 			 CLUSTER(name)                       ///
-			 SEED(integer 12345)                 ///
+			 SEED(integer -1)                 ///
 			 VCE(string)                         ///
-			 TABLE(string)                       ///
 			 GRAPH                               ///
+			 GAP                                 ///
 			 POINTWISE                           ///
 			 CB                                  ///
 			 SCHEME(string)						 ///
@@ -227,11 +249,6 @@ program define lwdid_small_single, eclass
 		local method  = lower("`method'")
 		if "`method'" == "" local method "ra"
 		
-		*-- RI seed
-		qui capture confirm number `riseed'
-		qui if _rc local riseed = .
-		qui if missing(`riseed') local riseed = 12345
-
 		*-- validate variables
 		confirm variable `gvar'
 		confirm variable `ivar'
@@ -307,7 +324,7 @@ program define lwdid_small_single, eclass
 		qui gen byte `post_' = (`timevar' >= `gyear') if `touse'
 		qui replace `post_' = . if !`touse'
 		di as txt "------------------------------------------------------------"
-		di as txt "gvar(): single cohort detected -> common timing"
+		di as txt "Design: common treatment timing (single treated cohort)"
 		di as txt "lwdid [small-N mode]  rolling=`rolling'  method=ols"
 		di as txt "------------------------------------------------------------"
 
@@ -406,33 +423,6 @@ program define lwdid_small_single, eclass
 		quietly gen byte firstpost = (`tindex'==`tpost1') & !missing(ydot_postavg, d_)
 
 
-		* ---- cf. build Excel filename for single-effect table: <table>.xls ----
-		local __do_export = ("`table'" != "")
-		if `__do_export' {
-			* If user passed a name with any extension, strip it and add .xls
-			mata: st_local("__suf", pathsuffix(st_local("table")))
-			if inlist(strlower("`__suf'"), ".xls", ".xlsx", ".csv") {
-				mata: st_local("__stem", pathrmsuffix(st_local("table")))
-				local __xls "`__stem'.xls"
-			}
-			else {
-				local __xls "`table'.xls"
-			}
-		}
-
-		* cf. Check outreg2 availability (Excel export depends on it)
-		local __has_or2 = 1
-		capture which outreg2
-		if _rc {
-			di as txt ">>> outreg2 not found; attempting SSC install..."
-			capture noisily ssc install outreg2, replace
-			capture which outreg2
-			if _rc {
-				di as err ">>> Auto-install failed. Excel export skipped. Manually run:  ssc install outreg2"
-				local __has_or2 = 0
-			}
-		}
-
 		* --- additive covariates only (no D x X interactions; time-invariant X) ---
 		local RHS
 
@@ -528,28 +518,17 @@ program define lwdid_small_single, eclass
 				scalar __att_overall = _b[d_]
 				scalar __se_overall  = _se[d_]
 
-				* optional export
-				if `__do_export' & `__has_or2' {
-					if "`vce'" != "" {
-						outreg2 using "`__xls'", append label nose ///
-							ctitle("`rolling' (OLS) with `vce'") addstat(N, e(N))
-					}
-					else {
-						outreg2 using "`__xls'", replace label nose ///
-							ctitle("`rolling' (OLS)") addstat(N, e(N))
-					}
-				}
-
 				* --- Randomization inference ---
 				if "`ri'" != "" {
 					di as txt _n "    Randomization inference (RI)"
 					di as txt "    Replications: `rireps'"
-
-					quietly set rng mt64
-					if "`riseed'" != "" {
-						quietly set seed `riseed'
-						di as txt "    Seed: `riseed'"
+					* Generate a replayable RI seed from the current RNG state if omitted.
+					* No fixed default seed; preserve the user's choice of RNG.
+					if "`riseed'" == "" {
+						local riseed = strtrim(string(runiformint(1, 2147483646), "%12.0f"))
 					}
+					quietly set seed `riseed'
+					di as txt "    riseed: `riseed'"
 
 					local reps = `rireps'
 
@@ -573,7 +552,8 @@ program define lwdid_small_single, eclass
 
 		tempname __pph
 		tempfile __ppfile
-		qui postfile `__pph' int tindex str20 period double beta se tstat pval N ///
+		* [UPDATE: DF] Store each regression's residual degrees of freedom internally.
+		qui postfile `__pph' long tindex str20 period double beta se tstat pval N df_r ///
             long N_tr N_unt N_total using `__ppfile', replace
 
 		* first row = overall 'average' from the single-effect above
@@ -582,7 +562,7 @@ program define lwdid_small_single, eclass
 		local t_avg = `b_avg'/`s_avg'
 		local p_avg = 2*ttail(e(df_r), abs(`t_avg'))
 		local N_avg = e(N)
-		post `__pph' (.) ("average") (`b_avg') (`s_avg') (`t_avg') (`p_avg') (`N_avg') (.) (.) (.)
+		post `__pph' (.) ("average") (`b_avg') (`s_avg') (`t_avg') (`p_avg') (`N_avg') (`__overall_df_r') (.) (.) (.)
 
 		quietly su `tindex', meanonly
 		local Tmax = r(max)
@@ -628,47 +608,36 @@ program define lwdid_small_single, eclass
                     local t = .
                     local p = .
                 }
-				post `__pph' (`tt') ("`lab'") (`coef') (`se1') (`t') (`p') (`__Nreg') ///
+				post `__pph' (`tt') ("`lab'") (`coef') (`se1') (`t') (`p') (`__Nreg') (e(df_r)) ///
                     (`__ntreated') (`__ncontrol') (`__ntotal')
 			}
 			else {
-				post `__pph' (`tt') ("`lab'") (.) (.) (.) (.) (.) (.) (.) (.)
+				post `__pph' (`tt') ("`lab'") (.) (.) (.) (.) (.) (.) (.) (.) (.)
 			}
 		}
 		postclose `__pph'
 
-		* frame-safe load + pretty print + export
+		* [UPDATE: FRAME] Unique scratch frame; always return to the caller's frame.
 		local __curframe = c(frame)
-		if "`__curframe'" == "__lwdid_pp" frame change default
-		capture confirm frame __lwdid_pp
-		if !_rc {
-			capture frame drop __lwdid_pp
-		}
-		frame create __lwdid_pp
-		frame change  __lwdid_pp
-
-		capture quietly confirm file "`__ppfile'"
-		if _rc {
-			di as err "Internal: period-by-period temp file not found."
-			frame change default
-		}
-		else {
+		tempname __ppframe
+		frame create `__ppframe'
+		capture noisily {
+			frame change `__ppframe'
 			use "`__ppfile'", clear
 
             * Collect period-specific estimates and unique sample counts before
             * converting the numeric time index to a display string.
             tempname __small_attgt
-            preserve
-                quietly keep if period != "average"
-                quietly count
-                if r(N) > 0 {
-                    quietly gen double cohort = `gyear'
-                    quietly gen double time = tindex + `__starttime' - 1
-                    quietly gen double ryear = time - cohort
-                    quietly rename beta att
-                    quietly mkmat cohort time ryear att se N_tr N_unt N_total, matrix(`__small_attgt')
-                }
-            restore
+            quietly count if period != "average"
+            if r(N) > 0 {
+                quietly gen double cohort = `gyear'
+                quietly gen double time = tindex + `__starttime' - 1
+                quietly gen double ryear = time - cohort
+                quietly rename beta att
+                quietly mkmat cohort time ryear att se N_tr N_unt N_total if period != "average", matrix(`__small_attgt')
+                quietly rename att beta
+                quietly drop cohort time ryear
+            }
 
 			qui gen byte __isavg = period=="average"
 			gsort -__isavg tindex
@@ -683,16 +652,19 @@ program define lwdid_small_single, eclass
 			label var se     "SE(ATT_t)"
 			label var tstat  "t"
 			label var pval   "p-value"
-			qui scalar cr = invttail(e(df_r), (100-`level')/200)
-			qui gen double ci_lw = beta - cr*se
-			qui gen double ci_up = beta + cr*se
+			* [UPDATE: DF] Use the overall or period-specific df for each row.
+			qui gen double __crit = invttail(df_r, (100-`level')/200) if df_r > 0 & df_r < .
+			qui gen double ci_lw = beta - __crit*se
+			qui gen double ci_up = beta + __crit*se
+			qui drop df_r __crit
 			order period tindex beta se ci_lw ci_up tstat pval N
 			
-            * Default: show up to 10 rows; attgt: show all rows.
+            * [UPDATE 3] Default: show the average plus up to 40 post periods.
+            * With attgt, display all period-specific ATTs.
             {
                 di as txt _n "[2] Period-by-period ATTs"
-                * First row is the "average" row; show it plus up to 10 post periods.
-                local __maxrows = 11
+                local __maxperiods = 40
+                local __maxrows = `__maxperiods' + 1
                 quietly count
                 local __nrows = r(N)
                 if "`attgt'" != "" local __maxrows = `__nrows'
@@ -721,10 +693,11 @@ program define lwdid_small_single, eclass
                 }
                 di as txt "{hline 72}"
                 di as txt "Note: Confidence intervals, t statistics, and p-values are pointwise t-based."
+                * [UPDATE 3] Inform users only when the output is truncated.
                 if `__nrows' > `__maxrows' {
                     local __nper = `__nrows' - 1
-                    di as error "Note: Only the first 10 of `__nper' post-treatment periods are displayed."
-                    di as txt "Use attgt to display all rows, or matrix list e(attgt) for the full post-period matrix."
+                    di as txt "Note: Only the first `__maxperiods' of `__nper' post-treatment periods are displayed."
+                    di as txt "Specify the attgt option to display all period-specific ATTs, or use matrix list e(attgt) to view the full results."
                 }
             }
 
@@ -741,49 +714,11 @@ program define lwdid_small_single, eclass
 			save "`save'", replace
 			qui rename att beta
 		}
-			
-    * robust export:
-		if `__do_export' {
-			if inlist("`__ext'", ".xls", ".xlsx") {
-				* keep single-effect in Excel (via outreg2 above),
-				* and save the by-period table alongside as CSV
-				local __csvbp = "`table'_byperiod.csv"
-				capture noisily export delimited using "`__csvbp'", replace
-				if _rc {
-					di as err ">>> export (by-period CSV) failed: rc = " _rc
-				}
-				else {
-					di as txt ">>> Period-by-period results exported to " as res "`__csvbp'"
-				}
-			}
-			else if "`__ext'"==".csv" {
-				* user explicitly wants CSV → save the by-period table to that file
-				capture noisily export delimited using "`__fname'", replace
-				if _rc {
-					di as err ">>> export (CSV) failed: rc = " _rc
-				}
-				else {
-					di as txt ">>> Period-by-period results exported to " as res "`__fname'"
-				}
-			}
-			else {
-				* unknown extension → default to CSV with suffix
-				local __csvbp = "`table'_byperiod.csv"
-				capture noisily export delimited using "`__csvbp'", replace
-				if _rc {
-					di as err ">>> export (by-period CSV) failed: rc = " _rc
-				}
-				else {
-					di as txt ">>> Period-by-period results exported to " as res "`__csvbp'"
-				}
-			}
 		}
-
-            * Period-specific results are already collected into __small_attgt.
-            frame change default
-
-			capture frame drop __lwdid_pp
-		}
+		local __pp_rc = _rc
+		frame change `__curframe'
+		capture frame drop `__ppframe'
+		if `__pp_rc' exit `__pp_rc'
 
 	* --- Control mean trajectory & optional graph
 		* Always compute control-group mean over time (d==0)
@@ -865,7 +800,7 @@ program define lwdid_small_single, eclass
 			local ISQ = strpos("`__tfmt'","%tq")>0
 			local ISM = strpos("`__tfmt'","%tm")>0
 
-			tempvar xdate __yearlab
+			tempvar xdate
 			qui gen double `xdate' = `timevar'
 			local XVAR "`xdate'"
 			quietly su `timevar' if `post_'==1, meanonly
@@ -874,21 +809,6 @@ program define lwdid_small_single, eclass
 			quietly su `xdate', meanonly
 			local xmin = r(min)
 			local xmax = r(max)
-
-			if `ISM' {
-				qui gen int `__yearlab' = yofd(dofm(`xdate')) if !missing(`xdate')
-			}
-			else if `ISQ' {
-				qui gen int `__yearlab' = yofd(dofq(`xdate')) if !missing(`xdate')
-			}
-			else {
-				qui gen int `__yearlab' = `xdate' if !missing(`xdate')
-			}
-
-			quietly su `__yearlab', meanonly
-			local yminx = floor(r(min))
-			local ymaxx = floor(r(max))
-			local yspan = `ymaxx' - `yminx'
 
 			local XLABS
 			local xang = 0
@@ -918,15 +838,42 @@ program define lwdid_small_single, eclass
 					local XLABS `XLABS' `xx' `"`lab'"'
 				}
 			}
-			else {
-				* for yearly data, keep the original axis behavior (no sparse relabeling)
-			}
 
 			if `"`XLABS'"' != "" {
 				local XL "xlabel(`XLABS', angle(`xang') labsize(vsmall) nogrid) xscale(range(`xmin' `xmax'))"
 			}
 			else {
 				local XL "xscale(range(`xmin' `xmax'))"
+				* Annual dates and plain integer time indices only.
+				if (strpos("`__tfmt'","%t")==0 | strpos("`__tfmt'","%ty")>0) & ///
+					`xmin' == floor(`xmin') & `xmax' == floor(`xmax') {
+					* Anchor both the line and label to gvar(), even if that year is missing.
+					local XLINE = `gyear'
+					local maxlabels = 9
+					local minsep = max(1, ceil((`xmax' - `xmin') / (`maxlabels' - 1)))
+
+					* Center short series on treatment. For longer series use round years.
+					local xstep = cond(`minsep' <= 3, `minsep', 5*ceil(`minsep'/5))
+					local anchor = cond(`minsep' <= 3, `XLINE', 0)
+					local xfirst = `anchor' + `xstep'*ceil((`xmin' - `anchor')/`xstep')
+					local xpre
+					local xpost
+					forvalues xx = `xfirst'(`xstep')`xmax' {
+						if `xx' <= `XLINE' - `minsep' local xpre `xpre' `xx'
+						if `xx' >= `XLINE' + `minsep' local xpost `xpost' `xx'
+					}
+					local XLABS `xpre' `XLINE' `xpost'
+
+					* Keep endpoints when they fit without crowding the nearest label.
+					local nlab : word count `XLABS'
+					local leftlab : word 1 of `XLABS'
+					local rightlab : word `nlab' of `XLABS'
+					if `leftlab' - `xmin' >= `minsep' local XLABS `xmin' `XLABS'
+					if `xmax' - `rightlab' >= `minsep' local XLABS `XLABS' `xmax'
+
+					* gopts() follows XL in twoway so users can override these defaults.
+					local XL "xlabel(`XLABS', labsize(small) nogrid) `XL'"
+				}
 			}
 
 			*---------------- Y-axis ticks: nice step (>=0.1), aligned bounds, max tick count ----------------*
@@ -971,15 +918,16 @@ program define lwdid_small_single, eclass
 			local yfmt "%9.2f"
 			local YL   "ylabel(`ymin2'(`ystep')`ymax2', format(`yfmt') nogrid)"
 
-			local mono = 0
-			if strpos("`scheme'","mono") local mono = 1
+			* [UPDATE: SCHEME] Pass the requested scheme through unchanged.
+			local gsch ""
+			if "`scheme'" != "" local gsch "scheme(`scheme')"
+			local mono = (strpos("`scheme'","mono") > 0 | inlist("`scheme'", "sj", "stsj"))
 
 			if `mono' {
 				local col_tr black%80
 				local col_ct black%60
 				local pat_tr solid
 				local pat_ct dash
-				local gsch  "scheme(s1mono)"
 				local aheight "aspectratio(0.45)"
 			}
 			else {
@@ -987,7 +935,6 @@ program define lwdid_small_single, eclass
 				local col_ct navy%70
 				local pat_tr solid
 				local pat_ct dash
-				local gsch  ""
 				local aheight ""
 			}
 
@@ -999,6 +946,7 @@ program define lwdid_small_single, eclass
 				`XL' ///
 				`YL' ///
 				`XTITLE' ///
+				ytitle("Residualized outcome") ///
 				legend(order(1 "Treated" 2 "Control") ///
 					pos(6) ring(1) col(2) ///
 					  size(small) ///
@@ -1011,6 +959,214 @@ program define lwdid_small_single, eclass
 		}
 			
 			
+        * Small-N common timing: compute the gap series once for the plot and e(gap).
+        * The original b/V, e(sample), RI, save() and post-only e(attgt) stay unchanged.
+        local __gap_ready = 0
+        if "`graph'" != "" & "`gap'" != "" {
+            tempname __gap_post __gap_omit __gap_frame
+            tempfile __gap_file
+            tempvar __gap_tag
+            quietly postfile `__gap_post' double ryear att se ci_lw ci_up df_r ///
+                using "`__gap_file'", replace
+
+            * Same additive OLS, residualized outcome and VCE as the post table.
+            * Pre-treatment rows report residualized gaps for diagnostic use.
+            * Include missing-period rows to avoid drawing through gaps.
+            forvalues __gt = 1/`Tmax' {
+                local __gr = `__starttime' + `__gt' - 1 - `gyear'
+                if "`vce'" != "" {
+                    capture quietly regress `ydot' d_ `RHS' if `tindex' == `__gt', vce(`vce')
+                }
+                else {
+                    capture quietly regress `ydot' d_ `RHS' if `tindex' == `__gt'
+                }
+                if _rc {
+                    post `__gap_post' (`__gr') (.) (.) (.) (.) (.)
+                    continue
+                }
+
+                * d_ is the first regressor; do not plot omitted coefficients.
+                quietly _ms_omit_info e(b)
+                matrix `__gap_omit' = r(omit)
+                if `__gap_omit'[1,1] != 0 {
+                    post `__gap_post' (`__gr') (.) (.) (.) (.) (.)
+                    continue
+                }
+                local __gb = _b[d_]
+                local __gs = _se[d_]
+                local __gdf = e(df_r)
+
+                * Match the post-table's actual-sample HC group-size safeguard.
+                quietly egen byte `__gap_tag' = tag(`id') if e(sample)
+                quietly count if `__gap_tag' == 1 & d_ == 1
+                local __gnt = r(N)
+                quietly count if `__gap_tag' == 1 & d_ == 0
+                local __gnc = r(N)
+                quietly drop `__gap_tag'
+                if `__gnt' == 0 | `__gnc' == 0 {
+                    post `__gap_post' (`__gr') (.) (.) (.) (.) (.)
+                    continue
+                }
+                if "`vce'" != "" & (`__gnt' < 2 | `__gnc' < 2) local __gs = .
+
+                * Use each period's own residual degrees of freedom. A zero or
+                * undefined SE (e.g. a saturated pre-fit) is not shown as a CI.
+                local __glo = .
+                local __ghi = .
+                if !missing(`__gs', `__gdf') & `__gs' > 0 & `__gdf' > 0 {
+                    local __gcrit = invttail(`__gdf', (100-`level')/200)
+                    local __glo = `__gb' - `__gcrit'*`__gs'
+                    local __ghi = `__gb' + `__gcrit'*`__gs'
+                }
+                post `__gap_post' (`__gr') (`__gb') (`__gs') (`__glo') (`__ghi') (`__gdf')
+            }
+            postclose `__gap_post'
+
+            * Load the gap results in a uniquely named temporary frame.
+            * Do not replace the estimation data, saved table or e(attgt).
+            frame create `__gap_frame'
+            frame `__gap_frame': quietly use "`__gap_file'", clear
+
+            * Keep the same period order and missing values as the graph data.
+            * time and cohort use the original numeric tvar() scale, including %tm and %tq.
+            tempname __gap_mat
+            capture {
+                frame `__gap_frame': quietly generate double cohort = `gyear'
+                frame `__gap_frame': quietly generate double time = cohort + ryear
+                frame `__gap_frame': quietly mkmat cohort time ryear att se ci_lw ci_up df_r, ///
+                    matrix(`__gap_mat')
+                matrix colnames `__gap_mat' = cohort time ryear gap se ci_lw ci_up df_r
+            }
+            local __gap_mat_rc = _rc
+            if `__gap_mat_rc' == 0 {
+                local __gap_ready = 1
+            }
+            else {
+                di as txt "Note: Could not store e(gap) (return code `__gap_mat_rc'). Estimation results are retained."
+            }
+
+            * Count estimable event times on both sides of treatment, not the panel rows.
+            frame `__gap_frame': quietly count if !missing(ryear, att)
+            local __gnplot = r(N)
+            if `__gnplot' == 0 {
+                di as txt "Note: No identified period-specific estimates are available for the gap graph."
+            }
+            else {
+                frame `__gap_frame': quietly summarize ryear, meanonly
+                local __gxmin = min(r(min), 0)
+                local __gxmax = max(r(max), 0)
+                local __gxrange = `__gxmax' - `__gxmin'
+                if `__gxrange' <= 12       local __gxstep = 1
+                else if `__gxrange' <= 24  local __gxstep = 2
+                else if `__gxrange' <= 60  local __gxstep = 5
+                else if `__gxrange' <= 120 local __gxstep = 10
+                else                      local __gxstep = 10*ceil(`__gxrange'/120)
+                local __gxfirst = ceil(`__gxmin'/`__gxstep')*`__gxstep'
+                local __gxlast  = floor(`__gxmax'/`__gxstep')*`__gxstep'
+                local __gxticks "`__gxfirst'(`__gxstep')`__gxlast'"
+                if `__gxfirst' == `__gxlast' local __gxticks "`__gxfirst'"
+
+                local __gcpre navy
+                local __gcpost cranberry
+                * [UPDATE: SCHEME] Keep styling separate from scheme selection.
+                local __gapscheme ""
+                if "`scheme'" != "" local __gapscheme "scheme(`scheme')"
+                if (strpos("`scheme'", "mono") > 0 | inlist("`scheme'", "sj", "stsj")) {
+                    local __gcpre black%55
+                    local __gcpost black%85
+                }
+
+                * Keep the original graph (and its gopts()) unchanged.
+                * Reserve a different graph name if gopts() names the first graph.
+                local __gapname lwdid_gap
+                local __gap_suffix = 1
+                while strpos(lower(`"`gopts'"'), "`__gapname'") {
+                    local ++__gap_suffix
+                    local __gapname lwdid_gap`__gap_suffix'
+                }
+                if "`gid'" != "" {
+                    di as txt "Note: The gap graph uses all treated units; gid() applies only to the outcome-path graph."
+                }
+                frame `__gap_frame': quietly count if !missing(att) & missing(ci_lw, ci_up)
+                local __gnoci = r(N)
+                if `__gnoci' > 0 {
+                    di as txt "Note: `__gnoci' gap-graph estimate(s) have no usable pointwise CI; only their point estimates are plotted."
+                }
+                * Keep the original scheme's markers and caps through 40 plotted gaps.
+                if `__gnplot' <= 100 {
+                    local __gmark ""
+                    local __gcap "lwidth(thin)"
+                    if `__gnplot' > 40 {
+                        local __gsize small
+                        if `__gnplot' > 80 local __gsize tiny
+                        local __gmark "msize(`__gsize')"
+                        local __gcap "lwidth(0.16) `__gmark'"
+                    }
+                    local __glayers ///
+                        (rcap ci_lw ci_up ryear if ryear < 0, lcolor(`__gcpre') `__gcap') ///
+                        (rcap ci_lw ci_up ryear if ryear >= 0, lcolor(`__gcpost') `__gcap') ///
+                        (line att ryear, sort cmissing(n) lcolor(gs8) lwidth(thin)) ///
+                        (scatter att ryear if ryear < 0, mcolor(`__gcpre') msymbol(circle) `__gmark') ///
+                        (scatter att ryear if ryear >= 0, mcolor(`__gcpost') msymbol(circle) `__gmark')
+                }
+                else {
+                    * Use the actual gap and interval at r = -1 to join the two series.
+                    * Retain missing rows as breaks. The bounds are still pointwise t intervals.
+                    local __gbasepre `__gcpre'
+                    local __gbasepost `__gcpost'
+                    if `mono' {
+                        local __gbasepre black
+                        local __gbasepost black
+                    }
+                    local __glayers ///
+                        (rarea ci_lw ci_up ryear if ryear < 0, ///
+                            sort cmissing(n) color(`__gbasepre'*.24) fintensity(100) lwidth(vthin)) ///
+                        (rarea ci_lw ci_up ryear if ryear >= -1, ///
+                            sort cmissing(n) color(`__gbasepost'*.22) fintensity(100) lwidth(vthin)) ///
+                        (rline ci_lw ci_up ryear if ryear < 0, ///
+                            sort cmissing(n) lcolor(`__gbasepre'*.52) lpattern(solid) lwidth(vthin)) ///
+                        (rline ci_lw ci_up ryear if ryear >= -1, ///
+                            sort cmissing(n) lcolor(`__gbasepost'*.52) lpattern(solid) lwidth(vthin)) ///
+                        (line att ryear if ryear < 0, ///
+                            sort cmissing(n) lcolor(`__gcpre') lpattern(solid) lwidth(medthin)) ///
+                        (line att ryear if ryear >= -1, ///
+                            sort cmissing(n) lcolor(`__gcpost') lpattern(solid) lwidth(medthin))
+
+                    * An isolated gap or CI has no neighboring value to form a line or area.
+                    * Only add a point or bar where it would otherwise be invisible.
+                    local __gsolo "!missing(att) & missing(att[_n-1]) & missing(att[_n+1])"
+                    local __gsoloci "!missing(ci_lw,ci_up) & missing(ci_lw[_n-1],ci_up[_n-1]) & missing(ci_lw[_n+1],ci_up[_n+1])"
+                    frame `__gap_frame': quietly count if `__gsoloci'
+                    if r(N) > 0 {
+                        local __glayers `__glayers' ///
+                            (rcap ci_lw ci_up ryear if ryear < 0 & `__gsoloci', lcolor(`__gcpre') lwidth(0.16) msize(tiny)) ///
+                            (rcap ci_lw ci_up ryear if ryear >= 0 & `__gsoloci', lcolor(`__gcpost') lwidth(0.16) msize(tiny))
+                    }
+                    frame `__gap_frame': quietly count if `__gsolo'
+                    if r(N) > 0 {
+                        local __glayers `__glayers' ///
+                            (scatter att ryear if ryear < 0 & `__gsolo', mcolor(`__gcpre') msymbol(circle) msize(tiny)) ///
+                            (scatter att ryear if ryear >= 0 & `__gsolo', mcolor(`__gcpost') msymbol(circle) msize(tiny))
+                    }
+                }
+                capture noisily frame `__gap_frame': twoway `__glayers' ///
+                    , xline(0, lcolor(gs10) lpattern(dash)) yline(0, lcolor(gs10)) ///
+                    xtitle("Exposure time (r)") ytitle("Estimated gap") ///
+                    title("Estimated gaps in residualized outcomes") ///
+                    subtitle("`level'% pointwise t-based confidence intervals") ///
+                    xlabel(`__gxticks', labsize(small) nogrid) ///
+                    xscale(range(`__gxmin' `__gxmax')) ylabel(, nogrid) ///
+                    legend(off) graphregion(color(white)) plotregion(color(white)) ///
+                    `__gapscheme' name(`__gapname', replace)
+                local __gap_rc = _rc
+                if `__gap_rc' {
+                    di as txt "Note: The gap graph could not be drawn (return code `__gap_rc'); estimation results are retained."
+                }
+            }
+            frame drop `__gap_frame'
+        }
+        * End of the optional gap calculation.
+
    * Store only the original overall treatment coefficient and its variance.
         * The original regression and its inference above remain unchanged.
         tempname __small_b __small_V
@@ -1031,7 +1187,10 @@ program define lwdid_small_single, eclass
 
         ereturn scalar K         = `K'
         ereturn scalar tpost1    = `tpost1'
-		if "`ri'" != "" ereturn scalar p_ri = __p_ri
+		if "`ri'" != "" {
+			ereturn scalar p_ri = __p_ri
+			ereturn scalar riseed = `riseed'
+		}
 		
 
         * Common-timing small-N: post ATT-by-period and exact unit counts.
@@ -1039,6 +1198,12 @@ program define lwdid_small_single, eclass
         if !_rc {
             matrix colnames `__small_attgt' = cohort time ryear att se N_tr N_unt N_total
             ereturn matrix attgt = `__small_attgt'
+        }
+
+        * Post only after ereturn post has initialized the final estimation results.
+        if `__gap_ready' {
+            ereturn matrix gap = `__gap_mat'
+            ereturn scalar gap_level = `level'
         }
 
 	restore
@@ -1064,9 +1229,8 @@ program define lwdid_small_staggered, eclass
          REPS(integer 999)                   ///
          LEVEL(integer 95)                   ///
          CLUSTER(name)                       ///
-         SEED(integer 12345)                 ///
+         SEED(integer -1)                 ///
          VCE(string)                         ///
-         TABLE(string)                       ///
          GRAPH                               ///
          POINTWISE                           ///
          CB                                  ///
@@ -1191,7 +1355,7 @@ program define lwdid_small_staggered, eclass
         }
 
 		di as txt "------------------------------------------------------------"
-		di as txt "gvar(): `n_cohort' cohorts detected -> Staggered adoption"
+		di as txt "Design: staggered adoption (`n_cohort' treated cohorts)"
 		di as txt "lwdid [small-N mode] rolling=`rolling'"
 		di as txt "Comparison group: never-treated units only"
 		di as txt "------------------------------------------------------------"
@@ -1211,21 +1375,6 @@ program define lwdid_small_staggered, eclass
             qui replace d_ = 0 if missing(d_)
             label var d_ "ever-treated indicator"
             drop if missing(`y', `ivar', `timevar')
-
-				/* later
-				* --- reproducibility setup (only if RI requested) ---
-				if "`ri'" != "" {
-					quietly set rng mt64
-
-					capture confirm number `riseed'
-					if _rc | missing(real("`riseed'")) {
-						local riseed = ceil(runiform()*1e6 + 1000*runiform())
-					}
-
-					quietly set seed `riseed'
-					local reps = `rireps'
-				}
-				*/
 
             *-- cohort list
             levelsof `gvar' if `gvar' > 0, local(Glist)
@@ -1447,7 +1596,7 @@ program define lwdid_small_staggered, eclass
                     noisily di as txt "Warning: `__xdropped' unit(s) excluded from the aggregated" ///
                         " small-N regression due to missing covariates."
                     noisily di as txt "         Cohort weights use eligible treated units;" ///
-                        " estimates can differ due to the changed sample."
+                        " estimates may therefore differ because the estimation sample changed."
                 }
             }
     }
@@ -1730,30 +1879,35 @@ program define lwdid_small_staggered, eclass
         label var N_cohorts  "Number of contributing treated cohorts"
 
         quietly summarize ryear, meanonly
-        local xmin = floor(r(min))
-        local xmax = ceil(r(max))
+        * Match the zero-aligned ticks on large-N event studies and small-N gap plots.
+        local xmin = min(floor(r(min)), 0)
+        local xmax = max(ceil(r(max)), 0)
         local xspan = `xmax' - `xmin'
         if `xspan' <= 12       local xstep = 1
-        else if `xspan' <= 30  local xstep = 2
+        else if `xspan' <= 24  local xstep = 2
         else if `xspan' <= 60  local xstep = 5
-        else                   local xstep = 10
+        else if `xspan' <= 120 local xstep = 10
+        else                   local xstep = 10*ceil(`xspan'/120)
+        local xfirst = ceil(`xmin'/`xstep')*`xstep'
+        local xlast  = floor(`xmax'/`xstep')*`xstep'
+        local xticks "`xfirst'(`xstep')`xlast'"
+        if `xfirst' == `xlast' local xticks "`xfirst'"
 
-        local mono = 0
-        if strpos("`scheme'","mono") local mono = 1
+        * [UPDATE: SCHEME] Pass the requested scheme through unchanged.
+        local gsch ""
+        if "`scheme'" != "" local gsch "scheme(`scheme')"
+        local mono = (strpos("`scheme'","mono") > 0 | inlist("`scheme'", "sj", "stsj"))
         if `mono' {
             local col_tr black%80
             local col_ct black%60
             local pat_tr solid
             local pat_ct dash
-            local gsch "scheme(s1mono)"
         }
         else {
             local col_tr cranberry%90
             local col_ct navy%70
             local pat_tr solid
             local pat_ct dash
-            local gsch ""
-            if "`scheme'" != "" local gsch "scheme(`scheme')"
         }
 
         local __graph_ytitle "Residualized outcome"
@@ -1766,7 +1920,7 @@ program define lwdid_small_staggered, eclass
                 lpattern(`pat_ct') lcolor(`col_ct') mcolor(`col_ct') lwidth(medthick)), ///
             xline(0, lcolor(gs8) lpattern(dash)) ///
             yline(0, lcolor(gs12) lpattern(solid)) ///
-            xlabel(`xmin'(`xstep')`xmax', nogrid) ///
+            xlabel(`xticks', nogrid) ///
             ylabel(, nogrid) ///
             xtitle("Exposure time") ///
             ytitle("`__graph_ytitle'") ///
@@ -1795,9 +1949,8 @@ program define lwdid_large, eclass
          REPS(integer 999)                   ///
          LEVEL(integer 95)                   ///
          CLUSTER(name)                       ///
-         SEED(integer 12345)                 ///
+         SEED(integer -1)                 ///
          VCE(string)                         ///
-         TABLE(string)                       ///
          GRAPH                               ///
          POINTWISE                           ///
          CB                                  ///
@@ -1813,12 +1966,13 @@ program define lwdid_large, eclass
          PRE(integer -1)                     ///
          NEVER                               ///
          YDOT                                ///
-         CELLIF                              ///
+         CONDitional                         ///
         ]
 
 		marksample touse, novarlist
 		local y    : word 1 of `varlist'
-		local __cellif = ("`cellif'" != "")
+		* conditional: hold cohort-size weights and treated covariate means fixed.
+		local __cond = ("`conditional'" != "")
 		local xlist: list varlist - y
 		local rolling = lower("`rolling'")
 		local __is_demean  = inlist("`rolling'","demean","demeanq","demeanm")
@@ -1894,10 +2048,10 @@ program define lwdid_large, eclass
 			di as txt "------------------------------------------------------------"
 			di as txt " lwdid [large-N mode]  rolling=`rolling'  method=`method'"
 			if `pre' > 0 {
-				di as txt " pre(`pre'): using last `pre' pre-treatment period(s) for outcome transformation"
+				di as txt " pre(`pre'): using the last `pre' pre-treatment period(s) for outcome transformation"
 			}
 			if "`never'" != "" {
-				di as txt " never: comparing each cohort g to never-treated only"
+				di as txt " Comparison group: never-treated units only"
 			}
 			di as txt "------------------------------------------------------------"
 
@@ -2190,6 +2344,7 @@ program define lwdid_large, eclass
 				* 5 outcome IF rank failure; 6 propensity IF rank failure.
 				qui postfile `__drop_pf' int cohort int time int ryear byte reason using "`DROPfile'", replace
 				local __n_dropped 0
+				local __n_thin 0
 
 				quietly tempvar cont
 				qui gen byte `cont' = 0
@@ -2237,6 +2392,15 @@ program define lwdid_large, eclass
 				mata: __lw_watt_members = J(0, 3, .)
 				local cell_count = 0
 
+				* Work variables for covariates re-centered at the treated mean of a
+				* cell (used only when that mean differs from the cohort-level centering,
+				* e.g., in unbalanced panels).
+				local __nx : word count `xlist'
+				forvalues __j = 1/`__nx' {
+					tempvar __xcell_`__j'
+					qui gen double `__xcell_`__j'' = .
+				}
+
 				quietly foreach g of local cohorts {
 					local yvar `yvarname_`g''
 					local dvar_g `dvar_`g''
@@ -2245,6 +2409,7 @@ program define lwdid_large, eclass
 					foreach v in `xlist' {
 						local current_x_list `current_x_list' `xvar_`v'_`g''
 					}
+					local __cx_cohort `current_x_list'
 
 			forval t = `tmin'/`tmax' {
 				local r = `t' - `g'
@@ -2335,45 +2500,73 @@ program define lwdid_large, eclass
 
 
 				* Point estimation: ATT(g,t)
-                local __reg_rc 0
-				if "`method'" == "ra" {
-					if "`xlist'" == "" {
-						capture quietly regress `yvar' `dvar_g' if `touse' & `fvar_`__ti'' & `cont' `__in' `__vce_opt'
-                        local __reg_rc = _rc
-					}
-					else {
-						local __lwdid_int_list ""
-						foreach __cx of local current_x_list {
-							local __lwdid_int_list `__lwdid_int_list' c.`dvar_g'#c.`__cx'
+				* With covariates (ra, ipwra), the coefficient on D is ATT(g,t) only if
+				* the covariates are centered at the mean of the treated units used in
+				* this cell. 
+				local current_x_list `__cx_cohort'
+				forvalues __pass = 1/2 {
+	                local __reg_rc 0
+					if "`method'" == "ra" {
+						if "`xlist'" == "" {
+							capture quietly regress `yvar' `dvar_g' if `touse' & `fvar_`__ti'' & `cont' `__in' `__vce_opt'
+	                        local __reg_rc = _rc
 						}
-						capture quietly reg `yvar' `dvar_g' `current_x_list' `__lwdid_int_list' ///
-							if `touse' & `fvar_`__ti'' & `cont' `__in' `__vce_opt'
-                        local __reg_rc = _rc
+						else {
+							local __lwdid_int_list ""
+							foreach __cx of local current_x_list {
+								local __lwdid_int_list `__lwdid_int_list' c.`dvar_g'#c.`__cx'
+							}
+							capture quietly reg `yvar' `dvar_g' `current_x_list' `__lwdid_int_list' ///
+								if `touse' & `fvar_`__ti'' & `cont' `__in' `__vce_opt'
+	                        local __reg_rc = _rc
+						}
 					}
-				}
-				else if "`method'" == "ipw" {
-					capture quietly reg `yvar' `dvar_g' [aw=`__w'] if `__ps' `__in' `__vce_opt'
-                        local __reg_rc = _rc
-				}
-				else if "`method'" == "ipwra" {
-					if "`xlist'" == "" {
+					else if "`method'" == "ipw" {
 						capture quietly reg `yvar' `dvar_g' [aw=`__w'] if `__ps' `__in' `__vce_opt'
-                        local __reg_rc = _rc
+	                        local __reg_rc = _rc
 					}
-					else {
-						local __lwdid_int_list ""
-						foreach __cx of local current_x_list {
-							local __lwdid_int_list `__lwdid_int_list' c.`dvar_g'#c.`__cx'
+					else if "`method'" == "ipwra" {
+						if "`xlist'" == "" {
+							capture quietly reg `yvar' `dvar_g' [aw=`__w'] if `__ps' `__in' `__vce_opt'
+	                        local __reg_rc = _rc
 						}
-						capture quietly reg `yvar' `dvar_g' `current_x_list' `__lwdid_int_list' ///
-							[aw=`__w'] if `__ps' `__in' `__vce_opt'
-                        local __reg_rc = _rc
+						else {
+							local __lwdid_int_list ""
+							foreach __cx of local current_x_list {
+								local __lwdid_int_list `__lwdid_int_list' c.`dvar_g'#c.`__cx'
+							}
+							capture quietly reg `yvar' `dvar_g' `current_x_list' `__lwdid_int_list' ///
+								[aw=`__w'] if `__ps' `__in' `__vce_opt'
+	                        local __reg_rc = _rc
+						}
 					}
-				}
-				else if "`method'" == "psmatch" {
-					capture quietly teffects psmatch (`yvar') (`dvar_g' `xlist') ///
-						if `touse' & `fvar_`__ti'' & `cont' `__in', atet
-                    local __reg_rc = _rc
+					else if "`method'" == "psmatch" {
+						capture quietly teffects psmatch (`yvar') (`dvar_g' `xlist') ///
+							if `touse' & `fvar_`__ti'' & `cont' `__in', atet
+	                    local __reg_rc = _rc
+					}
+					if `__reg_rc' != 0 | "`xlist'" == "" | !inlist("`method'", "ra", "ipwra") continue, break
+					tempvar __es_tmp
+					qui gen byte `__es_tmp' = e(sample)
+					local __recenter 0
+					local __j 0
+					foreach __cx of local current_x_list {
+						local ++__j
+						qui su `__cx' if `__es_tmp' & `dvar_g' == 1 `__in'
+						local __cm_`__j' = r(mean)
+						* relative tolerance: ignore floating-point noise in balanced panels
+						if abs(r(mean)) > 1e-8 * max(1, r(sd)) local __recenter 1
+					}
+					drop `__es_tmp'
+					if !`__recenter' | `__pass' == 2 continue, break
+					local __cx_new ""
+					local __j 0
+					foreach __cx of local current_x_list {
+						local ++__j
+						qui replace `__xcell_`__j'' = `__cx' - `__cm_`__j'' `__in'
+						local __cx_new `__cx_new' `__xcell_`__j''
+					}
+					local current_x_list `__cx_new'
 				}
 
 				if `__reg_rc' != 0 {
@@ -2413,6 +2606,12 @@ program define lwdid_large, eclass
 
 				qui count if `__es' & `dvar_g' == 1 `__in'
 				local Ngt = r(N)
+				* Few treated units relative to the covariates: the D#X slopes, and hence
+				* the treated-covariate-mean term, may be imprecise in this cell.
+				if "`xlist'" != "" & inlist("`method'", "ra", "ipwra") & !`__cond' {
+					local __kx : word count `xlist'
+					if `Ngt' <= 2*`__kx' + 1 local ++__n_thin
+				}
 				qui count if `__es' & `dvar_g' == 0 `__in'
 				local N_control = r(N)
 				* Post only after the IF for this cell has passed all diagnostics.
@@ -2461,7 +2660,8 @@ program define lwdid_large, eclass
 					* Add sampling variation of the treated covariate mean (as in
 					* teffects atet): D_i*(Xc_i - xbar1)'*delta/n1, where delta =
 					* coefficients on D#Xc, i.e., elements K+2 to 2K+1 of e(b).
-					if "`xlist'" != "" {
+					* Omitted with conditional (treated covariate means held fixed).
+					if "`xlist'" != "" & !`__cond' {
 						mata: __lw_b  = st_matrix("e(b)")
 						mata: __lw_K  = cols(Xc)
 						mata: __lw_dl = __lw_b[|1, __lw_K+2 \ 1, 2*__lw_K+1|]
@@ -2599,14 +2799,17 @@ program define lwdid_large, eclass
 						mata: __lw_ifs = (M + IFg * H') * Qwinv[., att_pos]
 
 						* Add sampling variation of the treated covariate mean (as in RA).
-						* e(b) order: D, Xc (K), D#Xc (K), _cons.
-						mata: __lw_b  = st_matrix("e(b)")
-						mata: __lw_K  = cols(Xc)
-						mata: __lw_dl = __lw_b[|1, __lw_K+2 \ 1, 2*__lw_K+1|]
-						mata: __lw_dl = __lw_dl'
-						mata: __lw_n1 = quadsum(D)
-						mata: __lw_xm = quadcross(D, Xc) / __lw_n1
-						mata: __lw_ifs = __lw_ifs :+ D :* ((Xc :- __lw_xm) * __lw_dl) / __lw_n1
+						* Omitted with conditional (treated covariate means held fixed).
+						if !`__cond' {
+							* e(b) order: D, Xc (K), D#Xc (K), _cons.
+							mata: __lw_b  = st_matrix("e(b)")
+							mata: __lw_K  = cols(Xc)
+							mata: __lw_dl = __lw_b[|1, __lw_K+2 \ 1, 2*__lw_K+1|]
+							mata: __lw_dl = __lw_dl'
+							mata: __lw_n1 = quadsum(D)
+							mata: __lw_xm = quadcross(D, Xc) / __lw_n1
+							mata: __lw_ifs = __lw_ifs :+ D :* ((Xc :- __lw_xm) * __lw_dl) / __lw_n1
+						}
 					}
 				}
 
@@ -2620,10 +2823,9 @@ program define lwdid_large, eclass
 				mata: __lw_G    = rows(__lw_S)
 
 				* IPW/IPWRA: report cell-specific IF-based sandwich SE, using
-				* the same estimated-propensity-score-adjusted cell IF as WATT.
-				* Cluster sums of finite-sample IF contributions give the
-				* IF-based cluster sandwich variance, without further division by N.
-				if inlist("`method'", "ipw", "ipwra") {
+				local __if_se = inlist("`method'", "ipw", "ipwra") | ///
+					("`method'" == "ra" & "`xlist'" != "" & !`__cond')
+				if `__if_se' {
 					mata: st_numscalar("`se_att'", (__lw_G>1 ? sqrt(quadcross(__lw_S,__lw_S)) : .))
 					mata: st_local("__df_att", strofreal(__lw_G - 1))
 				}
@@ -2670,8 +2872,7 @@ program define lwdid_large, eclass
 							postclose `pf'
 							postclose `__drop_pf'
 
-						* --- Tempvars are cleaned automatically; avoid wildcard drops that may touch user variables.
-
+				* --- Tempvars are cleaned automatically; 
 
 				* --- attgt: optional cell-specific ATT(g,t) table, before WATT aggregation
 				if "`attgt'" != "" {
@@ -2857,7 +3058,7 @@ program define lwdid_large, eclass
                 __lw_C = J(0, 0, .)
                 Zc     = __lw_Z[|1,1 \ rows(__lw_Z), n_cells_m|]
                 __lw_Z = J(0, 0, .)
-                cellif_m = `__cellif'
+                conditional_m = `__cond'
 
                 // --- cell -> event-time weights; aggregated IF = IFc * Wr
                 Wr = J(n_cells_m, n_vr, 0)
@@ -2883,8 +3084,8 @@ program define lwdid_large, eclass
                 }
                 IF_r = IFc * Wr
 
-                * --- Composition adjustment for estimated weights (omitted with cellif).
-                if (!cellif_m) {
+                // --- Composition adjustment (omitted with conditional).
+                if (!conditional_m) {
                     for (rv=1; rv<=n_vr; rv++) {
                         for (k=1; k<=n_cells_m; k++) {
                             if (Wr[k, rv] == 0) continue
@@ -2895,7 +3096,7 @@ program define lwdid_large, eclass
                     }
                 }
 
-                * --- Pre_avg and Post_avg weights
+                // --- Pre_avg and Post_avg weights
                 n_avg = rows(AVG_pmat)
                 Wa = J(n_cells_m, n_avg, 0)
 
@@ -2918,7 +3119,7 @@ program define lwdid_large, eclass
                     }
                 }
                 IF_avg = IFc * Wa
-                if (!cellif_m) {
+                if (!conditional_m) {
                     for (av=1; av<=n_avg; av++) {
                         for (k=1; k<=n_cells_m; k++) {
                             if (Wa[k, av] == 0) continue
@@ -2929,7 +3130,7 @@ program define lwdid_large, eclass
                     }
                 }
 
-                * --- Center cluster IF sums, equivalent to observation-level mean centering.
+                // --- Center cluster IF sums, equivalent to observation-level mean centering.
                 IF_r = IF_r :- __lw_nc * (colsum(IF_r) / Nobs_m)
                 if (n_avg > 0) {
                     IF_avg = IF_avg :- __lw_nc * (colsum(IF_avg) / Nobs_m)
@@ -2938,8 +3139,8 @@ program define lwdid_large, eclass
                 reps_m = `reps'
                 n_cl   = `n_clusters'
 
-                * --- Generate bootstrap fluctuations using cluster-level IF sums
-                * and one Rademacher multiplier per cluster.
+                // --- Generate bootstrap fluctuations using cluster-level IF sums
+                // and one Rademacher multiplier per cluster.
                 BS_star = J(reps_m, n_vr, .)
                 BS_avg  = J(reps_m, n_avg, .)
 
@@ -2952,12 +3153,12 @@ program define lwdid_large, eclass
                     }
                 }
 
-            * --- What gets plotted / reported depends on rolling()
+            // --- What gets plotted / reported depends on rolling()
                 WATT_plot = WATT_pmat[,2]
                 BS_plot   = BS_star
 
                 if (`__is_demean') {
-				* --- r = -1 is anchored at 0
+				// --- r = -1 is anchored at 0
                     for (rv=1; rv<=n_vr; rv++) {
                         if (WATT_pmat[rv,1] == -1) {
                             WATT_plot[rv]  = 0
@@ -2966,7 +3167,7 @@ program define lwdid_large, eclass
                     }
                 }
                 else if (`__is_detrend') {
-			* --- r = -1 and r = -2 are anchored at 0
+			// --- r = -1 and r = -2 are anchored at 0
                     for (rv=1; rv<=n_vr; rv++) {
                         if (WATT_pmat[rv,1] == -1 | WATT_pmat[rv,1] == -2) {
                             WATT_plot[rv]  = 0
@@ -2975,10 +3176,10 @@ program define lwdid_large, eclass
                     }
                 }
 
-            * --- Append plotting/reporting estimand as third column
+            // --- Append plotting/reporting estimand as third column
                 WATT_pmat = WATT_pmat, WATT_plot
 
-			* --- Bootstrap matrix used for simultaneous event-study bands.
+			// --- Bootstrap matrix used for simultaneous event-study bands.
                 BS_all = BS_plot
             }
 
@@ -3287,14 +3488,16 @@ program define lwdid_large, eclass
 		di as txt "{hline 82}"
 
 		if "`interval_display'" == "simultaneous" {
-			di as txt "Current run: {bf:simultaneous `level'% confidence bands} over all estimated event times (pre + post)."
+			di as txt "Confidence bands: {bf:simultaneous `level'%} over all estimated event times (pre + post)."
 			di as txt "Simultaneous critical value: " as res %7.4f `c_sup'
 		}
 		else {
-			di as txt "Current run: {bf:pointwise `level'% confidence intervals}."
+			di as txt "Confidence intervals: {bf:pointwise `level'%}."
 		}
-		if `__cellif' di as txt "Inference: cohort-size weights held fixed in the IF (cellif; as in Lee and Wooldridge 2026a)."
-		else          di as txt "Inference: IF includes the composition term of the estimated cohort-size weights (use {bf:cellif} for the fixed-weight IF)." 
+		if `__n_thin' > 0 {
+			di as txt "Note: `__n_thin' ATT(g,t) cell(s) have few treated units relative to the number of covariates" ///
+				" (N_tr <= 2K+1); the treated-covariate-mean term may be imprecise in these cells."
+		}
 		* --- Concise exclusion warning AFTER the WATT and average ATT tables.
 		if `__n_dropped' > 0 {
 			di as err _n "Warning: Some ATT(g,t) estimates were excluded."
@@ -3305,7 +3508,7 @@ program define lwdid_large, eclass
                     _col(29) %6.0f `__drop_ryear_`__k'' _col(42) %2.0f `__drop_reason_`__k''
             }
 			di as txt "  {hline 74}"
-			di as err "  Total excluded ATT(g,t): `__n_dropped'"
+			di as err "  Total excluded ATT(g,t) cells: `__n_dropped'"
 			di as txt "  See e(ATTgt_dropped) for the complete list."
 			di as txt _n "  Reason codes in e(ATTgt_dropped):"
 			di as txt "    1 = Insufficient treated/control observations"
@@ -3324,8 +3527,18 @@ program define lwdid_large, eclass
                 qui su ryear, meanonly
                 local xmin = r(min)
                 local xmax = r(max)
-                local xrange = `xmax' - `xmin'
-                local xstep = cond(`xrange'>40, 10, 5)
+                * [UPDATE 2] Adaptive x-axis labels, aligned with exposure time zero.
+                * Include zero in the tick range, as in the original graph.
+                local xrange = max(`xmax', 0) - min(`xmin', 0)
+                if `xrange' <= 12       local xstep = 1
+                else if `xrange' <= 24  local xstep = 2
+                else if `xrange' <= 60  local xstep = 5
+                else if `xrange' <= 120 local xstep = 10
+                else                   local xstep = 10*ceil(`xrange'/120)
+                local xfirst = ceil(min(`xmin', 0)/`xstep')*`xstep'
+                local xlast  = floor(max(`xmax', 0)/`xstep')*`xstep'
+                local xticks "`xfirst'(`xstep')`xlast'"
+                if `xfirst' == `xlast' local xticks "`xfirst'"
 
 	                * y-axis range based on the interval type displayed in the graph
 	                local graph_lo "low_band"
@@ -3381,10 +3594,11 @@ program define lwdid_large, eclass
                 }
 
                 * mono scheme detection
-                local mono = strpos("`scheme'","mono")
+                local mono = (strpos("`scheme'","mono") > 0 | inlist("`scheme'", "sj", "stsj"))
                 if `mono' {
-                    local col_pre black%50
-                    local col_post black%70
+                    * [UPDATE: SCHEME] CI opacity is appended in twoway below.
+                    local col_pre black
+                    local col_post black
                     local mcol_pre black%50
                     local mcol_post black%70
                 }
@@ -3395,32 +3609,72 @@ program define lwdid_large, eclass
                     local mcol_post cranberry
                 }
 
-                local yttl "WATT(r)"
-                if `__is_demean' {
-                    local yttl "WATT(r)"
+                * [UPDATE 2] More informative axis titles.
+                local yttl "Weighted ATT, WATT(r)"
+
+                * Count plotted event times only. Average rows have missing ryear.
+                quietly count if !missing(ryear, watt)
+                local nplot = r(N)
+                local marker_limit 100
+
+                if `nplot' > `marker_limit' {
+                    * graph_lo / graph_hi already select the requested interval.
+                    * Light opaque fills and separate lower/upper lines also work
+                    * on displays and exports that suppress transparent fills.
+                    * Start the post-treatment layer at the zero anchor r = -1.
+                    local watt_layers ///
+                        (rarea `graph_lo' `graph_hi' ryear if ryear < 0, ///
+                            sort cmissing(n) color(`col_pre'*.24) fintensity(100) lwidth(vthin)) ///
+                        (rarea `graph_lo' `graph_hi' ryear if ryear >= -1 & ryear < ., ///
+                            sort cmissing(n) color(`col_post'*.22) fintensity(100) lwidth(vthin)) ///
+                        (rline `graph_lo' `graph_hi' ryear if ryear < 0, ///
+                            sort cmissing(n) lcolor(`col_pre'*.52) lpattern(solid) lwidth(vthin)) ///
+                        (rline `graph_lo' `graph_hi' ryear if ryear >= -1 & ryear < ., ///
+                            sort cmissing(n) lcolor(`col_post'*.52) lpattern(solid) lwidth(vthin)) ///
+                        (line watt ryear if ryear < 0, ///
+                            sort cmissing(n) lcolor(`col_pre') lpattern(solid) lwidth(medthin)) ///
+                        (line watt ryear if ryear >= -1 & ryear < ., ///
+                            sort cmissing(n) lcolor(`col_post') lpattern(solid) lwidth(medthin))
                 }
-                else if `__is_detrend' {
-                    local yttl "WATT(r)"
+                else if `nplot' <= 40 {
+                    * Preserve the original plot layers for up to 40 event times.
+                    local watt_layers ///
+                        (rcap `graph_lo' `graph_hi' ryear if !missing(ryear) & ryear < 0, ///
+                            lwidth(0.3) lcolor(`col_pre'%50)) ///
+                        (rcap `graph_lo' `graph_hi' ryear if !missing(ryear) & ryear >= 0, ///
+                            lwidth(0.3) lcolor(`col_post'%60)) ///
+                        (line watt ryear if !missing(ryear), ///
+                            lcolor(gs8) lwidth(thin)) ///
+                        (scatter watt ryear if !missing(ryear) & ryear < 0, ///
+                            mcolor(`mcol_pre') msymbol(circle) msize(medlarge)) ///
+                        (scatter watt ryear if !missing(ryear) & ryear >= 0, ///
+                            mcolor(`mcol_post') msymbol(circle) msize(medlarge))
+                }
+                else {
+                    * 41-80 event times use small markers, 81-100 use tiny markers.
+                    local dotsize small
+                    if `nplot' > 80 local dotsize tiny
+                    local capopts "lwidth(0.16) msize(`dotsize')"
+                    local watt_layers ///
+                        (rcap `graph_lo' `graph_hi' ryear if ryear < 0, ///
+                            `capopts' lcolor(`col_pre'%50)) ///
+                        (rcap `graph_lo' `graph_hi' ryear if ryear >= 0 & ryear < ., ///
+                            `capopts' lcolor(`col_post'%60)) ///
+                        (line watt ryear if ryear < ., sort cmissing(n) ///
+                            lcolor(gs8) lwidth(thin)) ///
+                        (scatter watt ryear if ryear < 0, ///
+                            mcolor(`mcol_pre') msymbol(circle) msize(`dotsize')) ///
+                        (scatter watt ryear if ryear >= 0 & ryear < ., ///
+                            mcolor(`mcol_post') msymbol(circle) msize(`dotsize'))
                 }
 
-                twoway ///
-	                    (rcap `graph_lo' `graph_hi' ryear if !missing(ryear) & ryear < 0, ///
-                        lwidth(0.3) lcolor(`col_pre'%50)) ///
-	                    (rcap `graph_lo' `graph_hi' ryear if !missing(ryear) & ryear >= 0, ///
-                        lwidth(0.3) lcolor(`col_post'%60)) ///
-                    (line watt ryear if !missing(ryear), ///
-                        lcolor(gs8) lwidth(thin)) ///
-                    (scatter watt ryear if !missing(ryear) & ryear < 0, ///
-                        mcolor(`mcol_pre') msymbol(circle) msize(medlarge)) ///
-                    (scatter watt ryear if !missing(ryear) & ryear >= 0, ///
-                        mcolor(`mcol_post') msymbol(circle) msize(medlarge)) ///
-                    , ///
+                twoway `watt_layers', ///
                     yline(0, lcolor(gs10)) ///
                     xline(0, lcolor(gs10) lpattern(dash)) ///
-                    xtitle("Time to Treatment (r)") ///
+                    xtitle("Exposure time (r)") ///
                     ytitle("`yttl'") ///
                     title(`"`title'"') ///
-                    xlabel(`xmin'(`xstep')`xmax' 0, labsize(small) nogrid) ///
+                    xlabel(`xticks', labsize(small) nogrid) ///
                     ylabel(`ymin'(`ystep')`ymax', format(%9.2f) nogrid) ///
                     legend(off) ///
                     graphregion(color(white)) plotregion(color(white)) ///
@@ -3477,7 +3731,6 @@ program define lwdid_large, eclass
 			qui save "`save'", replace
 
 			* Save companion ATT(g,t) dataset ONLY when attgt is requested.
-			* Counts use the ACTUAL cell estimation e(sample), not potential-eligibility counts.
 			if "`attgt'" != "" {
 			qui use "`ATTfile'", clear
 			qui keep if !missing(att)
@@ -3580,8 +3833,7 @@ program define lwdid_large, eclass
             matrix colnames `__lwdid_watt' = ryear watt se N_cohorts N_unique_tr N_unique_unt
 
 			* --- Standard e-class coefficients: average ATT and event-study WATT.
-			* Wild-bootstrap covariance includes cross-covariances, not only SEs.
-			* Zero-normalized event times have zero variance (as in plotted output).
+			
 			tempname __lwdid_b __lwdid_V
 			mata: st_matrix("`__lwdid_b'", (AVG_pmat[,2] \ WATT_pmat[,3])')
 			mata: st_matrix("`__lwdid_V'", variance((BS_avg, BS_plot)))
@@ -3609,7 +3861,8 @@ program define lwdid_large, eclass
 			ereturn local depvar "`y'"
 			ereturn local rolling "`rolling'"
 			ereturn local method "`method'"
-			ereturn local ifagg = cond(`__cellif', "cell", "composition")
+			local __ifagg = cond(`__cond', "conditional", "unconditional")
+			ereturn local ifagg "`__ifagg'"
 			ereturn local controls "`xlist'"
 			ereturn scalar reps = `reps'
 			forvalues __j = 1/`n_avg' {
@@ -3647,7 +3900,7 @@ program define lwdid_large, eclass
 						
 			quietly {
 				* Free Mata objects created during estimation
-				foreach __m in IF_r IF_avg IFc Wr Wa __lw_C __lw_Z Zc cell_b cellif_m nk __lw_clv __lw_nc ///
+				foreach __m in IF_r IF_avg IFc Wr Wa __lw_C __lw_Z Zc cell_b conditional_m nk __lw_clv __lw_nc ///
 					cell_g cell_t Wmat Wavgmat WATT_pmat AVG_pmat ///
 					BS_star BS_avg BS_plot BS_all WATT_plot ///
 					n_vr n_vr_sc n_avg n_avg_sc Nobs_m n_cells_m ///
@@ -3691,7 +3944,7 @@ program define lwdid_large, eclass
 		end
 
 
-**# RI
+**# [5] RI for small-N routine
 		capture mata: mata drop lwdid_ri_inline()
 
 		mata:

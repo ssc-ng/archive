@@ -7151,6 +7151,7 @@ fmwww.bc.edu/repec/bocode/p/pac2.hlp
 fmwww.bc.edu/repec/bocode/p/pierce_schott_didtextbook.dta
 fmwww.bc.edu/repec/bocode/p/pcmtest.sthlp
 fmwww.bc.edu/repec/bocode/p/ppschromy.sthlp
+fmwww.bc.edu/repec/bocode/p/paneldml_sample.dta
 fmwww.bc.edu/repec/bocode/p/palette_all.hlp
 fmwww.bc.edu/repec/bocode/p/parallel_map_template.do.ado
 fmwww.bc.edu/repec/bocode/p/pgamma4.hlp
@@ -8442,6 +8443,7 @@ fmwww.bc.edu/repec/bocode/p/plotsgpv.ado
 fmwww.bc.edu/repec/bocode/p/pascal.ado
 fmwww.bc.edu/repec/bocode/p/ppml.sthlp
 fmwww.bc.edu/repec/bocode/p/permin.html
+fmwww.bc.edu/repec/bocode/p/paneldml_example.do
 fmwww.bc.edu/repec/bocode/p/pip_cache.ado
 fmwww.bc.edu/repec/bocode/p/pdc.ado
 fmwww.bc.edu/repec/bocode/p/pdplot.pkg
@@ -12425,6 +12427,7 @@ fmwww.bc.edu/repec/bocode/r/reffadjust.html
 fmwww.bc.edu/repec/bocode/r/rifsureg2.sthlp
 fmwww.bc.edu/repec/bocode/r/retroclassical.html
 fmwww.bc.edu/repec/bocode/r/runcd.ado
+fmwww.bc.edu/repec/bocode/r/regfenbreg.ado
 fmwww.bc.edu/repec/bocode/r/readshare.ado
 fmwww.bc.edu/repec/bocode/r/rev.ado
 fmwww.bc.edu/repec/bocode/r/rfl.ado
@@ -12448,6 +12451,7 @@ fmwww.bc.edu/repec/bocode/r/rrp.pkg
 fmwww.bc.edu/repec/bocode/r/ridge2sls.pkg
 fmwww.bc.edu/repec/bocode/r/regsave_examples.do
 fmwww.bc.edu/repec/bocode/r/runmlwin_mcmcdiagnostics.lin64
+fmwww.bc.edu/repec/bocode/r/regfe.ado
 fmwww.bc.edu/repec/bocode/r/radar.hlp
 fmwww.bc.edu/repec/bocode/r/rbtest.dta
 fmwww.bc.edu/repec/bocode/r/rollstat.ado
@@ -12483,6 +12487,7 @@ fmwww.bc.edu/repec/bocode/r/reghdfe3.sthlp
 fmwww.bc.edu/repec/bocode/r/regproject.sthlp
 fmwww.bc.edu/repec/bocode/r/rangematch.ado
 fmwww.bc.edu/repec/bocode/r/regmain.ado
+fmwww.bc.edu/repec/bocode/r/regfeppml.ado
 fmwww.bc.edu/repec/bocode/r/rq.ado
 fmwww.bc.edu/repec/bocode/r/replacen.ado
 fmwww.bc.edu/repec/bocode/r/rndnblx.ado
@@ -12561,6 +12566,7 @@ fmwww.bc.edu/repec/bocode/r/regen.pkg
 fmwww.bc.edu/repec/bocode/r/repadolog.ado
 fmwww.bc.edu/repec/bocode/r/ralsdiag.ado
 fmwww.bc.edu/repec/bocode/r/rankseg.sthlp
+fmwww.bc.edu/repec/bocode/r/regfelogit.ado
 fmwww.bc.edu/repec/bocode/r/rmanova.pkg
 fmwww.bc.edu/repec/bocode/r/reweight2.ado
 fmwww.bc.edu/repec/bocode/r/R.sthlp
@@ -12600,6 +12606,7 @@ fmwww.bc.edu/repec/bocode/r/regaxis.hlp
 fmwww.bc.edu/repec/bocode/r/rollreg_X2.do
 fmwww.bc.edu/repec/bocode/r/resp.sthlp
 fmwww.bc.edu/repec/bocode/r/rrdat1_plot.do
+fmwww.bc.edu/repec/bocode/r/regfelogit.sthlp
 fmwww.bc.edu/repec/bocode/r/rndchi.html
 fmwww.bc.edu/repec/bocode/r/regtable.html
 fmwww.bc.edu/repec/bocode/r/richness.pkg
@@ -12825,6 +12832,7 @@ fmwww.bc.edu/repec/bocode/r/rvlrplot.hlp
 fmwww.bc.edu/repec/bocode/r/reggae_music.sthlp
 fmwww.bc.edu/repec/bocode/r/raschtestv7.hlp
 fmwww.bc.edu/repec/bocode/r/rrreg.html
+fmwww.bc.edu/repec/bocode/r/regfe_macos_x86_64.plugin
 fmwww.bc.edu/repec/bocode/r/reggae_music.pkg
 fmwww.bc.edu/repec/bocode/r/rqrplot.ado
 fmwww.bc.edu/repec/bocode/r/rndnblx.html
@@ -12845,6 +12853,7 @@ fmwww.bc.edu/repec/bocode/r/reshapehelper.pkg
 fmwww.bc.edu/repec/bocode/r/rpnfcn.pkg
 fmwww.bc.edu/repec/bocode/r/revcat.pkg
 fmwww.bc.edu/repec/bocode/r/rtfappend.sthlp
+fmwww.bc.edu/repec/bocode/r/regfe_load.ado
 fmwww.bc.edu/repec/bocode/r/rglm.hlp
 fmwww.bc.edu/repec/bocode/r/reg2tex.sthlp
 fmwww.bc.edu/repec/bocode/r/regsave.pkg
@@ -12947,6 +12956,7 @@ fmwww.bc.edu/repec/bocode/r/rcl_functions_marginal_costs.do
 fmwww.bc.edu/repec/bocode/r/read_parameterestimates_indirect.ado
 fmwww.bc.edu/repec/bocode/r/robit10.ado
 fmwww.bc.edu/repec/bocode/r/rndbinx.ado
+fmwww.bc.edu/repec/bocode/r/regfeiv.ado
 fmwww.bc.edu/repec/bocode/r/rcm.ado
 fmwww.bc.edu/repec/bocode/r/roctabi.pkg
 fmwww.bc.edu/repec/bocode/r/rdpower.pkg
@@ -13212,6 +13222,7 @@ fmwww.bc.edu/repec/bocode/r/rrp.ado
 fmwww.bc.edu/repec/bocode/r/rdmse.pkg
 fmwww.bc.edu/repec/bocode/r/rtfclose.ado
 fmwww.bc.edu/repec/bocode/r/recode12.sthlp
+fmwww.bc.edu/repec/bocode/r/regfe.sthlp
 fmwww.bc.edu/repec/bocode/r/rddensity_rep.mo
 fmwww.bc.edu/repec/bocode/r/rrp.sthlp
 fmwww.bc.edu/repec/bocode/r/russ_stata.pkg
@@ -13250,16 +13261,19 @@ fmwww.bc.edu/repec/bocode/r/repcmd6.html
 fmwww.bc.edu/repec/bocode/r/ralpha.ado
 fmwww.bc.edu/repec/bocode/r/regdis.ado
 fmwww.bc.edu/repec/bocode/r/rfldef.mac
+fmwww.bc.edu/repec/bocode/r/regfenbreg.sthlp
 fmwww.bc.edu/repec/bocode/r/ralscoint.sthlp
 fmwww.bc.edu/repec/bocode/r/rocauc.ado
 fmwww.bc.edu/repec/bocode/r/reghdfe_footnote.ado
 fmwww.bc.edu/repec/bocode/r/reghdfejl.pkg
 fmwww.bc.edu/repec/bocode/r/r2_mlm.ado
 fmwww.bc.edu/repec/bocode/r/reghdfe3_p.ado
+fmwww.bc.edu/repec/bocode/r/regfe_examples.sthlp
 fmwww.bc.edu/repec/bocode/r/reghdfe_accelerations.mata
 fmwww.bc.edu/repec/bocode/r/regconst.mo
 fmwww.bc.edu/repec/bocode/r/rddensity.sthlp
 fmwww.bc.edu/repec/bocode/r/reganat.pdf
+fmwww.bc.edu/repec/bocode/r/regfeppml.sthlp
 fmwww.bc.edu/repec/bocode/r/rassign.pkg
 fmwww.bc.edu/repec/bocode/r/regife.pkg
 fmwww.bc.edu/repec/bocode/r/reorder.ado
@@ -13274,6 +13288,7 @@ fmwww.bc.edu/repec/bocode/r/rbiprobit_margdec.sthlp
 fmwww.bc.edu/repec/bocode/r/r2sem.dta
 fmwww.bc.edu/repec/bocode/r/revlist.hlp
 fmwww.bc.edu/repec/bocode/r/rdrobustplot.ado
+fmwww.bc.edu/repec/bocode/r/regfe.pkg
 fmwww.bc.edu/repec/bocode/r/ridgeline_plot.sthlp
 fmwww.bc.edu/repec/bocode/r/rtfhyper.sthlp
 fmwww.bc.edu/repec/bocode/r/renames.pkg
@@ -13302,6 +13317,7 @@ fmwww.bc.edu/repec/bocode/r/rvfplot2.hlp
 fmwww.bc.edu/repec/bocode/r/rndpoix.hlp
 fmwww.bc.edu/repec/bocode/r/rcs.hlp
 fmwww.bc.edu/repec/bocode/r/rndnblx.hlp
+fmwww.bc.edu/repec/bocode/r/regfe_linux_x86_64.plugin
 fmwww.bc.edu/repec/bocode/r/regcoef.pkg
 fmwww.bc.edu/repec/bocode/r/rscore.ado
 fmwww.bc.edu/repec/bocode/r/rca.pkg
@@ -13411,6 +13427,7 @@ fmwww.bc.edu/repec/bocode/r/stata.toc
 fmwww.bc.edu/repec/bocode/r/riigen.ado
 fmwww.bc.edu/repec/bocode/r/robbox.ado
 fmwww.bc.edu/repec/bocode/r/repcmd.html
+fmwww.bc.edu/repec/bocode/r/regfe_macos_arm64.plugin
 fmwww.bc.edu/repec/bocode/r/roctabi.sthlp
 fmwww.bc.edu/repec/bocode/r/replist.html
 fmwww.bc.edu/repec/bocode/r/rcsplot.sthlp
@@ -13502,6 +13519,7 @@ fmwww.bc.edu/repec/bocode/r/regsen.sthlp
 fmwww.bc.edu/repec/bocode/r/ros.sthlp
 fmwww.bc.edu/repec/bocode/r/rdrobust_senate.dta
 fmwww.bc.edu/repec/bocode/r/runmixregls.pkg
+fmwww.bc.edu/repec/bocode/r/regfeiv.sthlp
 fmwww.bc.edu/repec/bocode/r/rpme.pkg
 fmwww.bc.edu/repec/bocode/r/ralloc.html
 fmwww.bc.edu/repec/bocode/r/r2sem.sthlp
@@ -13614,6 +13632,7 @@ fmwww.bc.edu/repec/bocode/r/rtnorm.mata.do
 fmwww.bc.edu/repec/bocode/r/realcomimpute.sthlp
 fmwww.bc.edu/repec/bocode/r/regoprob2.pkg
 fmwww.bc.edu/repec/bocode/r/rcl_mlib_and_test_data_generation.do
+fmwww.bc.edu/repec/bocode/r/regfe_p.sthlp
 fmwww.bc.edu/repec/bocode/r/rspeedindex.sthlp
 fmwww.bc.edu/repec/bocode/r/robreg10.pkg
 fmwww.bc.edu/repec/bocode/r/recast2.ado
@@ -13641,6 +13660,7 @@ fmwww.bc.edu/repec/bocode/r/rmse.hlp
 fmwww.bc.edu/repec/bocode/r/renlabv.sthlp
 fmwww.bc.edu/repec/bocode/r/rensheet.ado
 fmwww.bc.edu/repec/bocode/r/randomizr.do
+fmwww.bc.edu/repec/bocode/r/regfe_notices.sthlp
 fmwww.bc.edu/repec/bocode/r/rdci.ado
 fmwww.bc.edu/repec/bocode/r/recode12_example.do
 fmwww.bc.edu/repec/bocode/r/rdstagger_montecarlo.do
@@ -13716,6 +13736,7 @@ fmwww.bc.edu/repec/bocode/r/reproot.ado
 fmwww.bc.edu/repec/bocode/r/relrank.html
 fmwww.bc.edu/repec/bocode/r/randmarkovseq.pkg
 fmwww.bc.edu/repec/bocode/r/reformat.html
+fmwww.bc.edu/repec/bocode/r/regfe_p.ado
 fmwww.bc.edu/repec/bocode/r/rdqte.sthlp
 fmwww.bc.edu/repec/bocode/r/repado.sthlp
 fmwww.bc.edu/repec/bocode/r/regmain.pkg
@@ -13726,6 +13747,7 @@ fmwww.bc.edu/repec/bocode/r/rdbwdensity.ado
 fmwww.bc.edu/repec/bocode/r/resize.pkg
 fmwww.bc.edu/repec/bocode/r/rndpoi.hlp
 fmwww.bc.edu/repec/bocode/r/ridgereg.html
+fmwww.bc.edu/repec/bocode/r/regfe_windows.plugin
 fmwww.bc.edu/repec/bocode/r/regsensitivity_plot.sthlp
 fmwww.bc.edu/repec/bocode/r/replacebylab.ado
 fmwww.bc.edu/repec/bocode/r/r_ml_stata.ado
@@ -13795,6 +13817,7 @@ fmwww.bc.edu/repec/bocode/r/rcl_functions.do
 fmwww.bc.edu/repec/bocode/r/randomize.sthlp
 fmwww.bc.edu/repec/bocode/r/remr.sthlp
 fmwww.bc.edu/repec/bocode/r/rgsadf.mtx
+fmwww.bc.edu/repec/bocode/r/regfe_linux_aarch64.plugin
 fmwww.bc.edu/repec/bocode/r/rolling3.pkg
 fmwww.bc.edu/repec/bocode/r/rfldlg.mac
 fmwww.bc.edu/repec/bocode/r/runmlwin_verinfo.ado

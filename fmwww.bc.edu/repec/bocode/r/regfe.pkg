@@ -1,0 +1,47 @@
+d 'REGFE': module to estimate high-dimensional fixed-effects OLS with an independent Rust-native numerical engine
+d
+d      regfe fits a linear regression with any number of
+d high-dimensional fixed effects,	 y_it = x_it'b + d_it'g +
+d e_it	  where i indexes observations, x_it is the vector of
+d regressors, d_it is the vector of dummy variables for the
+d absorbed fixed effects, and	 e_it is the error term. The number
+d of levels of the absorbed effects can be in the millions, so the
+d dummy matrix is never formed. The    estimator is the within
+d (fixed-effects) estimator obtained by partialling the fixed
+d effects out of y and x by the Frisch-Waugh-Lovell    theorem, and
+d then running OLS on the partialled data. The fixed-effect
+d coefficients g are not reported; only the slopes b and the   
+d intercept are. The partialling step is described in Method;
+d degrees of freedom and standard errors are described in Degrees
+d of freedom and    Inference. 
+d
+d KW: fixed effects
+d KW: OLS
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261223
+d
+d Author: Weiwei Zheng,  Institute of Economics, Shanghai Academy of Social Sciences
+d Support: email vivid_zheng@@126.com
+d
+f regfe.ado
+f regfe.sthlp
+f regfe_p.ado
+f regfe_p.sthlp
+f regfe_windows.plugin
+f regfeiv.ado
+f regfeiv.sthlp
+f regfelogit.ado
+f regfelogit.sthlp
+f regfenbreg.ado
+f regfenbreg.sthlp
+f regfeppml.ado
+f regfeppml.sthlp
+f regfe_examples.sthlp
+f regfe_linux_aarch64.plugin
+f regfe_linux_x86_64.plugin
+f regfe_load.ado
+f regfe_macos_arm64.plugin
+f regfe_macos_x86_64.plugin
+f regfe_notices.sthlp

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.4 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "[R] nbreg" "help nbreg"}{...}
 {vieweralsosee "[XT] xtnbreg" "help xtnbreg"}{...}
 {vieweralsosee "regfe" "help regfe"}{...}
@@ -15,7 +15,7 @@
 {viewerjumpto "Stored results" "regfenbreg##results"}{...}
 {viewerjumpto "References" "regfenbreg##references"}{...}
 {viewerjumpto "Author" "regfenbreg##author"}{...}
-{viewerjumpto "See also" "regfenbreg##seealso"}{...}
+{viewerjumpto "Also see" "regfenbreg##seealso"}{...}
 {marker title}{...}
 {title:Title}
 
@@ -371,7 +371,7 @@ Wooldridge, J. M. 1999. "Distribution-free estimation of some nonlinear panel da
 {phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
-{title:See also}
+{title:Also see}
 
 {pstd}
 {helpb regfe}, {helpb regfeppml}, {helpb regfelogit}, {helpb regfeiv}, {helpb nbreg}, {helpb xtnbreg}, {helpb reghdfe}{p_end}

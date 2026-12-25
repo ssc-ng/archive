@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.1.25 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "[R] regress" "help regress"}{...}
 {vieweralsosee "" "--"}{...}
 {vieweralsosee "reghdfe" "help reghdfe"}{...}
@@ -22,7 +22,7 @@
 {viewerjumpto "Stored results" "regfe##results"}{...}
 {viewerjumpto "References" "regfe##references"}{...}
 {viewerjumpto "Author" "regfe##author"}{...}
-{viewerjumpto "See also" "regfe##seealso"}{...}
+{viewerjumpto "Also see" "regfe##seealso"}{...}
 {marker title}{...}
 {title:Title}
 
@@ -836,7 +836,7 @@ reproduces the run-time table on another computer, see {helpb regfe_examples}.{p
 {synopt:{cmd:e(wb_ci)}}null-imposed wild-bootstrap confidence intervals
                              (lower, upper){p_end}
 {synopt:{cmd:e(wb_ci_level)}}confidence level of {cmd:e(wb_ci)}{p_end}
-{synopt:{cmd:e(regfe_version)}}{cmd:2.1.25}{p_end}
+{synopt:{cmd:e(regfe_version)}}{cmd:2.2.0}{p_end}
 {synopt:{cmd:e(regfe_method)}}{cmd:direct}, {cmd:map,irons-tuck},
                              {cmd:schur,jacobi}, {cmd:schur,direct},
                              {cmd:schur,schwarz}, {cmd:schur,amg},
@@ -1105,7 +1105,7 @@ White, H. 1980. "A heteroskedasticity-consistent covariance matrix estimator and
 {phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
-{title:See also}
+{title:Also see}
 
 {pstd}
 {helpb regress}, {helpb reghdfe}, {helpb xhdfe}, {helpb fereg}, {helpb regfelogit}, {helpb regfeppml}, {helpb regfenbreg}, {helpb regfeiv}, {helpb regflow}, {helpb regfe_examples} {p_end}

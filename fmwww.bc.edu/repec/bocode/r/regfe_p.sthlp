@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.1.2 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "regfe" "help regfe"}{...}
 {vieweralsosee "regfelogit" "help regfelogit"}{...}
 {vieweralsosee "regfeppml" "help regfeppml"}{...}
@@ -191,6 +191,6 @@ Williams, R. 2012. "Using the margins command to estimate and interpret adjusted
 {phang}
 Wooldridge, J. M. 1999. "Distribution-free estimation of some nonlinear panel data models." {it:Journal of Econometrics} 90: 77-97. {browse "https://doi.org/10.1016/S0304-4076(98)00033-5":doi:10.1016/S0304-4076(98)00033-5}{p_end}
 
-{title:See also}
+{title:Also see}
 
 {helpb regfe}, {helpb regfelogit}, {helpb regfeppml}, {helpb regfenbreg}, {helpb regfeiv}

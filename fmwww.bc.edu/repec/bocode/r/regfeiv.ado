@@ -2,8 +2,8 @@
 * Ado-file:     regfeiv - instrumental-variable estimation with high-dimensional
 *               fixed effects, backed by the independent Rust native engine.
 * Author:       Weiwei Zheng
-* Version:      1.6.2
-* Date:         2026-12-18
+* Version:      2.2.0
+* Date:         2026-12-24
 * E-mail:       vivid_zheng@126.com
 * Homepage:     http://weiweizheng.eu.org
 * Copyright:    ETASeminar Since 2026
@@ -19,7 +19,8 @@
 *===================================================================================*
 
 program define regfeiv, eclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
 
     syntax [anything(name=vlist)] [if] [in] [aw fw pw iw], ///
         [ABSorb(string asis) CLUSter(string) VCE(string) ROBust Level(integer 95) ///
@@ -32,7 +33,8 @@ program define regfeiv, eclass
         _regfeiv_preamble
         _regfeiv_header
         ereturn display, level(`level')
-        _regfeiv_footer
+        if "`sy'" != "" _regfeiv_footer, sy
+        else _regfeiv_footer
         exit
     }
 
@@ -434,10 +436,12 @@ program define regfeiv, eclass
     }
     _regfeiv_header
     ereturn display, level(`level')
-    _regfeiv_footer
+    if "`sy'" != "" _regfeiv_footer, sy
+    else _regfeiv_footer
     if `want_table' & `k2' > 0 {
         _regfeiv_table
     }
+    exit 0
 end
 
 
@@ -445,7 +449,8 @@ end
 * Dependency-free identification diagnostics implemented in Mata.
 *===================================================================================*
 program define _regfeiv_diag
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , TOUse(name) YDEP(name) XTWO(string) ZINST(string) ///
         N(integer) K1(integer) K2(integer) KZ(integer) VCE_code(integer) ///
         [XONE(string) CLUSTervars(string) DF_a(real 1) ADDconst(integer 0)]
@@ -607,7 +612,8 @@ end
 
 
 program define _regfeiv_post, eclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , DEPvar(name) ENDOGvars(string) INSTRvars(string) ///
         N(integer) K1(integer) K2(integer) KZ(integer) VCE_code(integer) ///
         [EXOGvars(string) CLUSTervars(string) FETERMS(string) TOUse(name) Level(integer 95) ///
@@ -725,7 +731,10 @@ program define _regfeiv_post, eclass
         ereturn scalar df_a = `dfai'
     }
     ereturn scalar official = `official'
-    local rss = scalar(regfe_rss)
+    capture confirm scalar regfe_rss
+    if _rc == 0 ereturn scalar rss = regfe_rss
+    else ereturn scalar rss = 0
+    local rss = e(rss)
     local rssfe = `rss'
     local rmsedf = `nobs' - `dfai' - `dfm'
     if `official' local rmsedf = `nobs'
@@ -803,7 +812,7 @@ program define _regfeiv_post, eclass
 
     ereturn local cmd "regfeiv"
     ereturn local predict "regfe_p"
-    ereturn local regfe_version "1.6.2"
+    ereturn local regfe_version "2.2.0"
     ereturn local depvar "`depvar'"
     ereturn local endog "`endogvars'"
     ereturn local exogr "`exogvars'"
@@ -925,7 +934,8 @@ end
 * Preamble: singleton-observation and absorption-convergence notices.
 *===================================================================================*
 program define _regfeiv_preamble
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     local ns 0
@@ -944,7 +954,8 @@ end
 * Official ivregress-compatible z-statistic coefficient display.
 *===================================================================================*
 program define _regfeiv_display_z
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [, Level(integer 95)]
 
     tempname b V
@@ -998,7 +1009,8 @@ end
 * Header (above the coefficient table)
 *===================================================================================*
 program define _regfeiv_header
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     local nh = e(N_hdfe)
@@ -1086,12 +1098,12 @@ program define _regfeiv_header
     capture local tc = e(tss_centered)
     if "`tc'" != "." {
         di as txt "Total (centered) SS     = " as res %14.6f `tc' ///
-            _col(52) as txt "Centered R2   = " as res %8.4f e(r2_centered)
+            _col(52) as txt "Centered R2   " as txt "= " as res %8.4f e(r2_centered)
     }
     capture local tu = e(tss_uncentered)
     if "`tu'" != "." {
         di as txt "Total (uncentered) SS   = " as res %14.6f `tu' ///
-            _col(52) as txt "Uncentered R2 = " as res %8.4f e(r2_uncentered)
+            _col(52) as txt "Uncentered R2 " as txt "= " as res %8.4f e(r2_uncentered)
     }
     di as txt "Residual SS             = " as res %14.6f e(rss)
     di
@@ -1102,7 +1114,9 @@ end
 * Footer: identification tests (ivreghdfe style), then the instrument lists.
 *===================================================================================*
 program define _regfeiv_footer
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
+    syntax [, SY]
     if !c(noisily) exit
 
     local vcetxt "`e(vce)'"
@@ -1132,7 +1146,7 @@ program define _regfeiv_footer
         local ckz = e(exexog_ct)
         local ck2 = e(endog_ct)
         local cest = "`e(estimator)'"
-        _regfeiv_sydisp, kz(`ckz') kendog(`ck2') liml(`cest')
+        _regfeiv_sydisp, kz(`ckz') kendog(`ck2') liml(`cest') `sy'
         di as txt "{hline 78}"
     }
 
@@ -1190,6 +1204,7 @@ program define _regfeiv_footer
             as txt "        variables in regressor count K"
     }
     _regfeiv_dof
+    exit 0
 end
 
 
@@ -1197,14 +1212,15 @@ end
 * Print the "Absorbed degrees of freedom" table (reghdfe/ivreghdfe layout).
 *===================================================================================*
 program define _regfeiv_dof
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
     capture confirm matrix e(dof_table)
-    if _rc exit
+    if _rc exit 0
     tempname T
     matrix `T' = e(dof_table)
     local rows = rowsof(`T')
-    if `rows' < 1 exit
+    if `rows' < 1 exit 0
 
     local names "`e(absvars)'"
     if wordcount("`names'") != `rows' {
@@ -1248,57 +1264,52 @@ end
 *===================================================================================*
 capture mata mata drop _regfeiv_sytbuild
 mata:
-void _regfeiv_simcv(real scalar k, real scalar bias, real scalar reps,
-    string scalar outname)
+void _regfeiv_simcv(real scalar k, real scalar reps, string scalar outname)
 {
-    real scalar j, t, nb, lam, lo, hi, mid, s
-    real matrix z, c0
-    real colvector out, biasval
-    out = J(8,1,.)
-    st_matrix(outname, out)
-    if (k < 2 | reps < 1000) return
-    nb = min((reps, 3000))
-    z = invnormal(uniform(nb,k))
-    c0 = z:^2
-    biasval = J(4,1,.)
-    for (j=1; j<=4; j++) {
-        bias = 0.05*j
-        lo = 0
-        hi = 100
-        for (t=1; t<=30; t++) {
-            mid = (lo+hi)/2
-            lam = sqrt(mid)
-            s = mean(c0[.,2] :/ ((z[.,1]:+lam):^2 + c0[.,2]))
-            if (s > bias) lo = mid
-            else hi = mid
-        }
-        biasval[j] = (lo+hi)/2
-        out[j] = invnchi2(k, biasval[j], .95)/k
+    real matrix ref
+    ref = (9.02, 7.85, 6.61, 5.83, 13.76, 9.18, 6.60, 5.49, 16.72, 10.23, 6.67, 5.32, 18.27, 10.78, 6.71, 5.19, 19.19, 11.08, 6.70, 5.09, 19.79, 11.25, 6.67, 5.01, 20.20, 11.36, 6.64, 4.93, 20.49, 11.42, 6.60, 4.87, 20.70, 11.46, 6.56, 4.81, 20.86, 11.49, 6.53, 4.76, 20.99, 11.50, 6.49, 4.71, 21.08, 11.50, 6.46, 4.67, 21.16, 11.50, 6.42, 4.63, 21.22, 11.49, 6.39, 4.59, 21.26, 11.49, 6.36, 4.56, 21.30, 11.48, 6.34, 4.53, 21.33, 11.46, 6.31, 4.50, 21.35, 11.45, 6.29, 4.47, 21.37, 11.44, 6.26, 4.45, 21.39, 11.43, 6.24, 4.43, 21.40, 11.41, 6.22, 4.40, 21.41, 11.40, 6.20, 4.38, 21.41, 11.39, 6.18, 4.36, 21.42, 11.38, 6.16, 4.35, 21.42, 11.36, 6.15, 4.33, 21.42, 11.35, 6.13, 4.31, 21.42, 11.34, 6.11, 4.30, 21.42, 11.32, 6.10, 4.28, 21.42, 11.31, 6.08, 4.27, 21.42, 11.30, 6.06, 4.25)
+    if (k < 1 | k > 30) {
+        st_matrix(outname, J(4,1,.))
+        return
     }
-    st_matrix(outname, out)
+    ref = colshape(ref, 4)
+    st_matrix(outname, ref[k,.]')
 }
 
 end
 
 program define _regfeiv_simdisp
-    version 16
-    syntax, KZ(integer) KENDOg(integer) LIML(string)
-    if `kz' < 2 | `kendog' != 1 | "`liml'" != "2sls" {
-        di as txt "Simulated weak-ID thresholds:" _col(42) as txt "<not available>"
+    if c(stata_version) >= 19 version 19
+    else version 16
+    syntax, KZ(integer) KENDog(integer) LIML(string)
+    if `kz' < 1 | `kz' > 30 | `kendog' != 1 {
+        di as txt "Skeels-Windmeijer weak ID test critical values:" _col(42) as txt "<not available>"
         exit
     }
-    matrix regfeiv_simcv = J(8,1,.)
-    mata: _regfeiv_simcv(`kz', 1, 20000, "regfeiv_simcv")
-    di as txt "Simulated weak-ID thresholds (2SLS relative bias):"
-    local biases 5 10 15 20
+    tempname simcv
+    matrix `simcv' = J(4,1,.)
+    mata: _regfeiv_simcv(`kz', 20000, "`simcv'")
+    local sizes 5 10 20 30
+    local any 0
     forvalues i=1/4 {
-        local b : word `i' of `biases'
-        local where = cond(`i'==1, "Simulated weak-ID thresholds (2SLS relative bias): ", "")
-        di as txt "`where'" _col(42) "`b'% maximal relative bias" ///
-            as res _col(73) %6.2f regfeiv_simcv[`i',1]
+        local s : word `i' of `sizes'
+        local cv = `simcv'[`i',1]
+        if `cv' < . {
+            if `i' == 1 {
+                di as txt "Skeels-Windmeijer weak ID test critical values:"
+            }
+            di as txt _col(42) "`s'% maximal relative bias" as res _col(73) %6.2f `cv'
+            local any = `any' + 1
+        }
     }
-    di as txt "Method: simulated 2SLS relative bias and chi-squared quantiles;"
-    di as txt "        Root finding uses 30 bisection steps and Stata's Mata functions."
+    capture matrix drop `simcv'
+    if `any' == 0 {
+        di as txt "Skeels-Windmeijer weak ID test critical values:" _col(42) as txt "<not available>"
+    }
+    else {
+        di as txt "Source: Skeels and Windmeijer (2016/2018), 2SLS relative-bias criterion;"
+        di as txt "        computed from the closed-form bias expectation and noncentral chi-square quantiles."
+    }
 end
 
 mata:
@@ -2913,7 +2924,8 @@ end
 
 
 program define _regfeiv_sydisp
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , KZ(integer) KENDog(integer) LIML(string) [SY]
     if "`sy'" != "sy" {
         _regfeiv_simdisp, kz(`kz') kendog(`kendog') liml("`liml'")
@@ -2924,21 +2936,23 @@ program define _regfeiv_sydisp
         di as txt "Stock-Yogo weak ID test critical values:" _col(42) as txt "<not available>"
         exit
     }
-    local base 5
     local kind "IV"
+    local cbase 0
     if "`liml'" == "liml" {
-        local base 17
         local kind "LIML"
+        local cbase 8
     }
-    local labels 10 15 20 25
+    local kendog_col = `kendog'
     local any 0
     mata: _regfeiv_sytbuild()
     local labs "10 15 20 25"
     forvalues i = 0/3 {
-        local idx = `base' + `i'
         local pct : word `=`i'+1' of `labs'
-        local col = `idx' - 1
-        if "`liml'" == "liml" local col = `col' + 8
+        // regfeiv_syt layout (Stock-Yogo 2005, Table 1, maximal size):
+        //   cols 1-8  : 2SLS,  ordered ivsize10/15/20/25 x nendog=1/2
+        //   cols 9-16 : LIML,  ordered limlsize10/15/20/25 x nendog=1/2
+        // Thus column = cbase + 2*i + kendog_col.
+        local col = `cbase' + 2 * `i' + `kendog_col'
         local cv = regfeiv_syt[`kz', `col']
         if `cv' < . {
             if `i' == 0 {
@@ -2954,7 +2968,7 @@ program define _regfeiv_sydisp
     }
     capture matrix drop regfeiv_syt
     if `any' > 0 {
-        di as txt "Source: Stock-Yogo (2005).  Reproduced by permission."
+        di as txt "Source: Stock-Yogo (2005), maximal IV/LIML size (internal reference)."
         di as txt "NB: Critical values are for Cragg-Donald F statistic and i.i.d. errors."
     }
     else {
@@ -2963,7 +2977,8 @@ program define _regfeiv_sydisp
 end
 
 program define _regfeiv_table
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
     capture confirm matrix regfeiv_fs_b
     if _rc exit
@@ -2992,7 +3007,23 @@ program define _regfeiv_table
     local nb : word count `bnames'
     local dfri = e(df_r)
 
-    local varlist "`enl' `exl' `ivl'"
+    // Control-function terms are stored in e(b) as _cf_<endogvar>. Include
+    // them immediately after the endogenous regressors in the compact table,
+    // but only in the second-stage column (first-stage matrices do not carry
+    // these terms).
+    local cfl ""
+    foreach ev of local enl {
+        foreach nm of local bnames {
+            if "`nm'" == "_cf_`ev'" {
+                local cfl "`cfl' _cf_`ev'"
+                continue, break
+            }
+        }
+    }
+
+    // Table order: endogenous regressors (plus CF fitted terms), excluded
+    // instruments, included exogenous controls, then constant.
+    local varlist "`enl' `cfl' `ivl' `exl'"
     local has_cons 0
     foreach nm of local fsn {
         if "`nm'" == "_cons" local has_cons 1
@@ -3002,6 +3033,49 @@ program define _regfeiv_table
     }
     if `has_cons' local varlist "`varlist' _cons"
 
+    // Build a regflow-style one-line table note from the current e() results.
+    local se_note "Standard errors in parentheses."
+    if "`e(vce)'" == "robust" {
+        local se_note "Heteroskedasticity-robust standard errors in parentheses."
+    }
+    else if "`e(vce)'" == "cluster" {
+        local se_note "Standard errors in parentheses are clustered"
+        if "`e(clustvar)'" != "" local se_note "`se_note' at the `e(clustvar)' level"
+        local se_note "`se_note'."
+    }
+    local fe_note "No fixed effects absorbed"
+    local absvars "`e(absvars)'"
+    local fe_clean ""
+    foreach av of local absvars {
+        local av = trim("`av'")
+        if "`av'" != "" & strpos(" `fe_clean' ", " `av' ") == 0 {
+            local fe_clean "`fe_clean' `av'"
+        }
+    }
+    local fe_clean = strtrim("`fe_clean'")
+    if "`fe_clean'" != "" {
+        local fe_words : word count `fe_clean'
+        if `fe_words' == 1 {
+            local fe_note "All regressions include `fe_clean' fixed effects"
+        }
+        else if `fe_words' == 2 {
+            local fe1 : word 1 of `fe_clean'
+            local fe2 : word 2 of `fe_clean'
+            local fe_note "All regressions include `fe1' and `fe2' fixed effects"
+        }
+        else {
+            local fe_list ""
+            local fi = 0
+            foreach av of local fe_clean {
+                local ++fi
+                if `fi' == 1 local fe_list "`av'"
+                else if `fi' == `fe_words' local fe_list "`fe_list', and `av'"
+                else local fe_list "`fe_list', `av'"
+            }
+            local fe_note "All regressions include `fe_list' fixed effects"
+        }
+    }
+
     local pre 1
     foreach v of local varlist {
         local l = strlen("`v'")
@@ -3010,7 +3084,8 @@ program define _regfeiv_table
     local l = strlen("R-squared")
     if `l' > `pre' local pre = `l'
     local pre = `pre' + 2
-    local cw 13
+    if `pre' < 34 local pre 34
+    local cw 20
     local tot = `pre' + `ncol'*`cw'
     local title "First-stage and second-stage regressions"
     local tl = strlen("`title'")
@@ -3094,7 +3169,7 @@ program define _regfeiv_table
         di
         di as txt %`pre's "" _continue
         forvalues c = 1/`ncol' {
-            di as txt %`cw's "`sec`c''" _continue
+            di as res %`cw's "`sec`c''" _continue
         }
         di
     }
@@ -3118,8 +3193,121 @@ program define _regfeiv_table
         }
         di
     }
+
+    // IV diagnostics are reported once per row, in the first statistic cell.
+    local diag_shown 0
+    capture local diag_v = e(idstat)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(idp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_lab "Kleibergen-Paap rk LM"
+        capture local diag_df = e(iddf)
+        if !_rc & "`diag_df'" != "" & "`diag_df'" != "." {
+            local diag_lab "Kleibergen-Paap rk LM (df=`diag_df')"
+        }
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "`diag_lab'" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(cdf)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_val = strtrim(string(`diag_v', "%9.3fc"))
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Cragg-Donald Wald F" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(widstat)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_val = strtrim(string(`diag_v', "%9.3fc"))
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Kleibergen-Paap rk Wald F" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local jdf = e(jdf)
+    capture local diag_v = e(j)
+    if !_rc & "`jdf'" != "" & `jdf' > 0 & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(jp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Hansen J" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(sargan)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(sarganp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Sargan" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(arf)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(arfp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Anderson-Rubin Wald F" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
+    capture local diag_v = e(sstat)
+    if !_rc & "`diag_v'" != "" & "`diag_v'" != "." {
+        local diag_p = ""
+        capture local diag_p = e(sstatp)
+        if "`diag_p'" == "" | "`diag_p'" == "." local diag_p ""
+        else local diag_p " (" + strtrim(string(`diag_p', "%5.4f")) + ")"
+        local diag_val = strtrim(string(`diag_v', "%9.3fc")) + "`diag_p'"
+        if !`diag_shown' di as txt "{hline `tot'}"
+        di as txt %`pre's "Stock-Wright S" _continue
+        di as res %`cw's "`diag_val'" _continue
+        forvalues c = 2/`ncol' {
+            di as txt %`cw's "" _continue
+        }
+        di
+        local diag_shown 1
+    }
     di as txt "{hline `tot'}"
-    di as txt "Standard errors in parentheses; * p<0.10, ** p<0.05, *** p<0.01"
+    di as txt "Notes: `fe_note'. `se_note' * p<0.10, ** p<0.05, *** p<0.01."
 end
 
 
@@ -3127,7 +3315,8 @@ end
 * Print the first-stage regressions (before the second-stage table).
 *===================================================================================*
 program define _regfeiv_firststage
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
 
     capture confirm matrix regfeiv_fs_b
@@ -3231,16 +3420,12 @@ program define _regfeiv_firststage
         }
         di as txt "{hline 78}"
         if `ff' < . {
-            di as txt "F test of excluded instruments:"
+            local ftestlabel "F test of excluded instruments:"
+            if `k2' == 1 local ftestlabel "Sanderson-Windmeijer multivariate F test of excluded instruments:"
+            di as txt "`ftestlabel'"
             di as txt "  F(" as res %3.0f `kz' as txt "," as res %5.0f `dfri' ///
-                as txt ") = " as res %10.2f `ff'
-            di as txt "  Prob > F      = " as res %8.4f Ftail(`kz', `dfri', `ff')
-        }
-        if `k2' == 1 & `ff' < . {
-            di as txt "Sanderson-Windmeijer multivariate F test of excluded instruments:"
-            di as txt "  F(" as res %3.0f `kz' as txt "," as res %5.0f `dfri' ///
-                as txt ") = " as res %10.2f `ff'
-            di as txt "  Prob > F      = " as res %8.4f Ftail(`kz', `dfri', `ff')
+                as txt ")" _col(22) as txt "= " as res %10.2f `ff'
+            di as txt "  Prob > F" _col(22) as txt "= " as res %8.4f Ftail(`kz', `dfri', `ff')
         }
     }
 

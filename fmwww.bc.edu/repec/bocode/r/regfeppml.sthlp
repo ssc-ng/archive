@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.9 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "[R] poisson" "help poisson"}{...}
 {vieweralsosee "regfe" "help regfe"}{...}
 {vieweralsosee "regfelogit" "help regfelogit"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Stored results" "regfeppml##results"}{...}
 {viewerjumpto "References" "regfeppml##references"}{...}
 {viewerjumpto "Author" "regfeppml##author"}{...}
-{viewerjumpto "See also" "regfeppml##seealso"}{...}
+{viewerjumpto "Also see" "regfeppml##seealso"}{...}
 {marker title}{...}
 {title:Title}
 
@@ -309,7 +309,7 @@ Wooldridge, J. M. 1999. "Distribution-free estimation of some nonlinear panel da
 {phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
-{title:See also}
+{title:Also see}
 
 {pstd}
 {helpb regfe}, {helpb regfelogit}, {helpb regfenbreg}, {helpb regfeiv}, {helpb reghdfe}, {helpb ppmlhdfe}, {helpb poisson}{p_end}

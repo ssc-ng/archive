@@ -2,8 +2,8 @@
 * Ado-file:     regfelogit - Logistic regression with high-dimensional fixed effects,
 *               backed by the regfe Rust IRLS engine.
 * Author:       Weiwei Zheng
-* Version:      1.0.9
-* Date:         2026-12-18
+* Version:      2.2.0
+* Date:         2026-12-24
 * E-mail:       vivid_zheng@126.com
 * Homepage:     http://weiweizheng.eu.org
 * Copyright:    ETASeminar Since 2026
@@ -21,8 +21,8 @@
 *===================================================================================*
 
 program define regfelogit, eclass
-    version 16
-
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [anything(name=vlist)] [if] [in] [aw fw pw iw], ///
         [ABSorb(string asis) CLUSter(string) VCE(string) Level(integer 95) ///
          OFFSET(varname) RESIDuals(name) ///
@@ -300,7 +300,8 @@ end
 * Post a regfelogit-compatible e() set.
 *===================================================================================*
 program define _regfelogit_post, eclass
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax , DEPvar(name) INDEPvars(string) N(integer) K(integer) ///
         VCE_code(integer) [CLUSTervars(string) FETERMS(string) ///
         TOUse(name) Level(integer 95)]
@@ -341,7 +342,7 @@ program define _regfelogit_post, eclass
     ereturn scalar regfe_converged = regfe_converged
 
     ereturn local cmd "regfelogit"
-    ereturn local regfe_version "1.0.9"
+    ereturn local regfe_version "2.2.0"
     ereturn local depvar "`depvar'"
     ereturn local indepvars "`indepvars'"
     ereturn local model "logit"
@@ -383,7 +384,8 @@ end
 * Print the estimation header.
 *===================================================================================*
 program define _regfelogit_header
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     if !c(noisily) exit
     local acc "failed"
     if e(regfe_converged) == 1 local acc "passed"
@@ -440,7 +442,8 @@ end
 
 
 program define _regfelogit_display
-    version 16
+    if c(stata_version) >= 19 version 19
+    else version 16
     syntax [, Level(integer 95)]
     ereturn display, level(`level')
 end

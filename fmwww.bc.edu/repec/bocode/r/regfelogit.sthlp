@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.9 18dec2026}{...}
+{* *! version 2.2.0 24dec2026}{...}
 {vieweralsosee "[R] logit" "help logit"}{...}
 {vieweralsosee "regfe" "help regfe"}{...}
 {vieweralsosee "regfeppml" "help regfeppml"}{...}
@@ -13,7 +13,7 @@
 {viewerjumpto "Stored results" "regfelogit##results"}{...}
 {viewerjumpto "References" "regfelogit##references"}{...}
 {viewerjumpto "Author" "regfelogit##author"}{...}
-{viewerjumpto "See also" "regfelogit##seealso"}{...}
+{viewerjumpto "Also see" "regfelogit##seealso"}{...}
 {marker title}{...}
 {title:Title}
 
@@ -316,7 +316,7 @@ Stammann, A. 2018. "Fast and feasible estimation of generalized linear models wi
 {phang2}Homepage: {browse "https://weiweizheng.eu.org":https://weiweizheng.eu.org}{p_end}
 
 {marker seealso}{...}
-{title:See also}
+{title:Also see}
 
 {pstd}
 {helpb regfe}, {helpb regfeppml}, {helpb regfenbreg}, {helpb regfeiv}, {helpb clogit}, {helpb xtlogit}, {helpb logit}{p_end}

@@ -1,4 +1,7 @@
-*! 4.2.0 Ariel Linden 10Dec2026						// added automatic control selection and balance table
+*! 7.0.1 Ariel Linden 18Dec2026						// added cross-size local search to the multistart control selection in contid(auto)
+*! 7.0.0 Ariel Linden 13Dec2026						// added lag(auto) for automatic lag selection using the Cumby-Huizinga test
+*! 6.0.0 Ariel Linden 11Dec2026						// added season() option for automatic or user-specified seasonal (Fourier) terms
+*! 5.0.0 Ariel Linden 10Dec2026						// added automatic control selection and balance table
 *! 4.1.0 Ariel Linden 09Dec2026						// lowess now accepts an optional bandwidth, lowess(#); bwidth() removed
 *! 4.0.0 Ariel Linden 05Oct2026						// added betark
 *! 3.8.0 Ariel Linden 12Mar2026						// replaced prais with praisk; lag() required with no default
@@ -59,6 +62,8 @@ version 11.0
 	POOL(numlist int sort)										///
 	MINcont(integer 0)											///
 	MAXcont(integer 0)											///
+	SEASon(string)												///
+	BALance														///
 	CONTid2(numlist int sort)									/// IDs of second set of controls for type 4 (DDD-ITSA)
 	PRAISK														/// estimate Prais(k) model
 	BETARK														/// estimate a beta regression model
@@ -114,6 +119,41 @@ version 11.0
 	}
 	local dobal = ("`single'" == "" & "`contid2'" == "")
 
+	local seas_on = 0
+	local seas_auto = 0
+	local seas_k = 0
+	local seas_p = 0
+	if `"`season'"' != "" {
+		local seas_on = 1
+		gettoken sk sopt : season, parse(",")
+		local sk = trim(`"`sk'"')
+		local sopt = trim(substr(`"`sopt'"', 2, .))
+		if `"`sopt'"' != "" {
+			if regexm(`"`sopt'"', "^per[a-z]*\(([0-9]+\.?[0-9]*)\)$") local seas_p = real(regexs(1))
+			else {
+				di as err "season(): suboption may only be period(#)"
+				exit 198
+			}
+			if `seas_p' < 2 | `seas_p' >= . {
+				di as err "season(): period() must be at least 2"
+				exit 198
+			}
+		}
+		if "`sk'" == "auto" local seas_auto = 1
+		else {
+			capture confirm integer number `sk'
+			if _rc {
+				di as err "season() must be auto or a positive integer number of harmonics"
+				exit 198
+			}
+			local seas_k = `sk'
+			if `seas_k' < 1 {
+				di as err "season() must be auto or a positive integer number of harmonics"
+				exit 198
+			}
+		}
+	}
+
 	if "`praisk'" != "" & "`betark'" != "" {
 		di as err "praisk and betark options may not be combined"
 		exit 198
@@ -129,6 +169,24 @@ version 11.0
 		exit 101
 	}
 
+	local lag_auto 0
+	local lag_max 0
+	if regexm(`"`lag'"', "^[ ]*auto") {
+		local lag_auto 1
+		local lrest = trim(regexr(`"`lag'"', "^[ ]*auto", ""))
+		if `"`lrest'"' != "" {
+			if !regexm(`"`lrest'"', "^,[ ]*max\(([0-9]+)\)$") {
+				di as err "lag() must be auto [, max(#)] or a non-negative integer"
+				exit 198
+			}
+			local lag_max = real(regexs(1))
+			if `lag_max' < 1 {
+				di as err "lag(auto, max(#)) requires # >= 1"
+				exit 198
+			}
+		}
+		local lag 1
+	}
 	* validate lag(): required for both models; must be >= 1 for praisk, >= 0 for newey
 	capture confirm integer number `lag'
 	if _rc {
@@ -579,6 +637,82 @@ version 11.0
 			local if2 & inlist(`pvar', `treatid' `contid' `contid2')
 		}
 
+		if `seas_on' {
+			if `seas_p' == 0 {
+				if "`period'" == "m" local seas_p = 12
+				else if "`period'" == "q" local seas_p = 4
+				else if "`period'" == "w" local seas_p = 52
+				else if "`period'" == "h" local seas_p = 2
+				else if "`period'" == "d" local seas_p = 7
+				else {
+					noi di as err "season(): the seasonal period cannot be determined from the format of `tvar'; specify season(..., period(#))"
+					exit 198
+				}
+			}
+			local sstart : word 1 of `trperiod'
+			tempvar sdet
+			if `multi_pnl' gen byte `sdet' = (`touse' != 0) & `pvar' == `treatid' & `tvar' < `sstart' & !missing(`dvar1')
+			else gen byte `sdet' = (`touse' != 0) & `tvar' < `sstart' & !missing(`dvar1')
+			count if `sdet'
+			local sT0 = r(N)
+			local skmax = floor(`seas_p'/2)
+			if `seas_auto' {
+				if `sT0' < 2*`seas_p' {
+					noi di as err "season(auto) requires at least two full seasonal cycles (" ceil(2*`seas_p') " periods) before the intervention"
+					exit 498
+				}
+				local skmax = min(`skmax', 3)
+				tempvar sdt sdy
+				gen double `sdy' = `dvar1' if `sdet'
+				tempname sbic seb
+				gen double `sdt' = `tvar' if `sdet'
+				matrix `sbic' = J(`skmax' + 1, 2, .)
+				local sh
+				local bbest = .
+				forvalues k = 0/`skmax' {
+					if `k' > 0 {
+						if abs(2*`k' - `seas_p') > 1e-8 {
+							tempvar ss`k'
+							gen double `ss`k'' = sin(2*_pi*`k'*`tvar'/`seas_p')
+							local sh `sh' `ss`k''
+						}
+						tempvar sc`k'
+						gen double `sc`k'' = cos(2*_pi*`k'*`tvar'/`seas_p')
+						local sh `sh' `sc`k''
+					}
+					matrix `sbic'[`k' + 1, 1] = `k'
+					if "`praisk'" != "" capture regress `dvar1' `sdt' `sh' if `sdet'
+					else if "`betark'" != "" capture betark `sdy' `sdt' `sh' if `sdet', lag(`lag') `options'
+					else capture glm2 `dvar1' `sdt' `sh' if `sdet' [`weight' `exp'], force nodisplay `options'
+					if !_rc {
+						if e(ll) < . {
+							matrix `seb' = e(b)
+							matrix `sbic'[`k' + 1, 2] = -2*e(ll) + colsof(`seb')*ln(e(N))
+						}
+					}
+					if el(`sbic', `k' + 1, 2) < `bbest' {
+						local bbest = el(`sbic', `k' + 1, 2)
+						local seas_k = `k'
+					}
+				}
+				if `bbest' >= . {
+					noi di as err "season(auto): the seasonal models could not be fit"
+					exit 498
+				}
+				matrix colnames `sbic' = K BIC
+			}
+			else {
+				if `seas_k' > `skmax' {
+					noi di as err "season(): the number of harmonics may not exceed `skmax' (half the period of `seas_p')"
+					exit 198
+				}
+				if `sT0' < 2*`seas_k' + 3 {
+					noi di as err "season(): too few preintervention periods for `seas_k' harmonics"
+					exit 498
+				}
+			}
+		}
+
 		/* drop program variables if option "replace" is chosen */
 		if "`replace'" != "" {
 			local itsavars : char _dta[`prefix'_itsavars]
@@ -586,6 +720,13 @@ version 11.0
 				foreach v of local itsavars {
 					capture drop `v'
 				}
+			}
+			local itsaseas : char _dta[`prefix'_itsaseas]
+			if "`itsaseas'" != "" {
+				foreach v of local itsaseas {
+					capture drop `v'
+				}
+				char def _dta[`prefix'_itsaseas]
 			}
 		}
 		
@@ -601,6 +742,28 @@ version 11.0
 		if length("`pname'") > 32 {
 			noi di as err "variable name `pname' would exceed 32 characters: use a shorter {it:depvar} name or prefix()"
 			exit 198
+		}
+
+		local svars
+		if `seas_on' {
+			forvalues k = 1/`seas_k' {
+				if abs(2*`k' - `seas_p') > 1e-8 {
+					if "`replace'" != "" capture drop `prefix'_sin`k'
+					gen double `prefix'_sin`k' = sin(2*_pi*`k'*`tvar'/`seas_p') if `touse'
+					label variable `prefix'_sin`k' "Seasonal sine, harmonic `k' (period `seas_p')"
+					local svars `svars' `prefix'_sin`k'
+				}
+				if "`replace'" != "" capture drop `prefix'_cos`k'
+				gen double `prefix'_cos`k' = cos(2*_pi*`k'*`tvar'/`seas_p') if `touse'
+				label variable `prefix'_cos`k' "Seasonal cosine, harmonic `k' (period `seas_p')"
+				local svars `svars' `prefix'_cos`k'
+			}
+			if "`svars'" != "" {
+				local iv : char _dta[`prefix'_itsavars]
+				char def _dta[`prefix'_itsavars] "`iv' `svars'"
+				char def _dta[`prefix'_itsaseas] "`svars'"
+			}
+			local xvar `xvar' `svars'
 		}
 
 		/* ensure no repeated values of timevar (implying multiple panels) */
@@ -624,7 +787,7 @@ version 11.0
 		di as txt "  Selected controls:" _col(26) as res "`ac_contid'"
 		di
 	}
-	if `dobal' {
+	if `dobal' & "`balance'" != "" {
 		local bw = 12
 		foreach v of local blab {
 			local bw = max(`bw', length("`v'"))
@@ -652,6 +815,31 @@ version 11.0
 		di
 	}
 	
+	if `seas_on' {
+		di as txt "Seasonal component"
+		di as txt "  Period:" _col(26) as res `seas_p'
+		if `seas_auto' {
+			di as txt "  Selection:" _col(26) as res "BIC, `sT0' preintervention periods" 
+			local sbl
+			forvalues k = 0/`skmax' {
+				local sbv : di %9.2f el(`sbic', `k' + 1, 2)
+				local sbl `sbl' K=`k': `=trim("`sbv'")'
+				if `k' < `skmax' local sbl `sbl';
+			}
+			di as txt "  BIC:" _col(26) as res "`sbl'"
+		}
+		else di as txt "  Selection:" _col(26) as res "user-specified"
+		if `seas_k' == 0 {
+			di as txt "  Harmonics:" _col(26) as res 0
+			di as txt "{p 2 2 2}No seasonal component was detected; the model is fit without seasonal terms.{p_end}"
+		}
+		else {
+			di as txt "  Harmonics:" _col(26) as res `seas_k'
+			di as txt "  Variables added:" _col(26) as res "`svars'"
+		}
+		di
+	}
+	
 	/*************************************************
 	  TYPE 1 ANALYSIS: SINGLE GROUP IN DATA
 	**************************************************/
@@ -676,6 +864,24 @@ version 11.0
 	
 		/* run Praisk or Newey regression */
 		tsset
+		if `lag_auto' {
+			local lag_P = 0
+			if `seas_on' local lag_P = `seas_p'
+			else if "`period'" == "m" local lag_P = 12
+			else if "`period'" == "q" local lag_P = 4
+			else if "`period'" == "w" local lag_P = 52
+			else if "`period'" == "h" local lag_P = 2
+			else if "`period'" == "d" local lag_P = 7
+			if "`praisk'" != "" local lag_mod praisk
+			else if "`betark'" != "" local lag_mod betark
+			else local lag_mod glm
+			_itsa_aclag `dvar1' `rhs' `xvar' if `touse'  [`weight' `exp'], model(`lag_mod') maxuser(`lag_max') period(`lag_P') betay(`dvar') glmopts(`options')
+			local lag = r(lag)
+			local lag_maxused = r(maxlag)
+			local lag_q = r(q)
+			tempname aclag
+			matrix `aclag' = r(results)
+		}
 		if "`praisk'" != "" {
 			praisk `dvar1' `rhs' `xvar' if `touse' , lag(`lag') `options'
 			/* create matrix of r(table) to ensure it is available */
@@ -927,6 +1133,7 @@ version 11.0
 			else {
 				local note "GLM model: family(`e(varfunct)'), link(`e(linkt)') with Newey-West standard errors - lag(`lag')"
 			} 
+			if `seas_on' & `seas_k' > 0 local note "`note', seasonally adjusted"
 
 		/* CREATE PREDICTED VALUE FOR PLOTS */
 		quietly {
@@ -1151,6 +1358,24 @@ version 11.0
 
 		/* run Praisk or GLM (Newey) regression */
 		tsset
+		if `lag_auto' {
+			local lag_P = 0
+			if `seas_on' local lag_P = `seas_p'
+			else if "`period'" == "m" local lag_P = 12
+			else if "`period'" == "q" local lag_P = 4
+			else if "`period'" == "w" local lag_P = 52
+			else if "`period'" == "h" local lag_P = 2
+			else if "`period'" == "d" local lag_P = 7
+			if "`praisk'" != "" local lag_mod praisk
+			else if "`betark'" != "" local lag_mod betark
+			else local lag_mod glm
+			_itsa_aclag `dvar1' `rhs' `xvar' if `touse' & `pvar'==`treatid' [`weight' `exp'], model(`lag_mod') maxuser(`lag_max') period(`lag_P') betay(`dvar') glmopts(`options')
+			local lag = r(lag)
+			local lag_maxused = r(maxlag)
+			local lag_q = r(q)
+			tempname aclag
+			matrix `aclag' = r(results)
+		}
 		if "`praisk'" != "" {
 			praisk `dvar1' `rhs' `xvar' if `touse' & `pvar'==`treatid' , lag(`lag') `options'
 			/* create matrix of r(table) to ensure it is available */
@@ -1408,6 +1633,7 @@ version 11.0
 			else {
 				local note "GLM model: family(`e(varfunct)'), link(`e(linkt)') with Newey-West standard errors - lag(`lag')"
 			}
+			if `seas_on' & `seas_k' > 0 local note "`note', seasonally adjusted"
 
 			/* create predicted values for plots */
 			quietly {
@@ -1634,6 +1860,29 @@ version 11.0
 
 		/* run Praisk or Newey regression */
 		tsset
+		if `lag_auto' {
+			local lag_P = 0
+			if `seas_on' local lag_P = `seas_p'
+			else if "`period'" == "m" local lag_P = 12
+			else if "`period'" == "q" local lag_P = 4
+			else if "`period'" == "w" local lag_P = 52
+			else if "`period'" == "h" local lag_P = 2
+			else if "`period'" == "d" local lag_P = 7
+			if "`praisk'" != "" local lag_mod praisk
+			else if "`betark'" != "" local lag_mod betark
+			else local lag_mod glm
+			local lag_rhs `prefix'_t
+			foreach t in `trperiod' {
+				local tper = strofreal(`t',"`tsfr'")
+				local lag_rhs `lag_rhs' `prefix'_x`tper' `prefix'_x_t`tper'
+			}
+			_itsa_aclag `dvar1' `lag_rhs' `xvar' if `touse' & `pvar'==`treatid' [`weight' `exp'], model(`lag_mod') maxuser(`lag_max') period(`lag_P') betay(`dvar') glmopts(`options')
+			local lag = r(lag)
+			local lag_maxused = r(maxlag)
+			local lag_q = r(q)
+			tempname aclag
+			matrix `aclag' = r(results)
+		}
 		if "`praisk'" != "" {
 			praisk `dvar1' `rhs' `xvar' if `touse' `if2' , lag(`lag') `options'
 			/* create matrix of r(table) to ensure it is available for -itsamatch- */
@@ -1815,6 +2064,7 @@ version 11.0
 			else {
 				local note "GLM model: family(`e(varfunct)'), link(`e(linkt)') with Newey-West standard errors - lag(`lag')"
 			}
+			if `seas_on' & `seas_k' > 0 local note "`note', seasonally adjusted"
 
 			preserve
 
@@ -2176,6 +2426,29 @@ version 11.0
 		} // end quietly
 
 		tsset
+		if `lag_auto' {
+			local lag_P = 0
+			if `seas_on' local lag_P = `seas_p'
+			else if "`period'" == "m" local lag_P = 12
+			else if "`period'" == "q" local lag_P = 4
+			else if "`period'" == "w" local lag_P = 52
+			else if "`period'" == "h" local lag_P = 2
+			else if "`period'" == "d" local lag_P = 7
+			if "`praisk'" != "" local lag_mod praisk
+			else if "`betark'" != "" local lag_mod betark
+			else local lag_mod glm
+			local lag_rhs `prefix'_t
+			foreach t in `trperiod' {
+				local tper = strofreal(`t',"`tsfr'")
+				local lag_rhs `lag_rhs' `prefix'_x`tper' `prefix'_x_t`tper'
+			}
+			_itsa_aclag `dvar1' `lag_rhs' `xvar' if `touse' & `pvar'==`treatid' [`weight' `exp'], model(`lag_mod') maxuser(`lag_max') period(`lag_P') betay(`dvar') glmopts(`options')
+			local lag = r(lag)
+			local lag_maxused = r(maxlag)
+			local lag_q = r(q)
+			tempname aclag
+			matrix `aclag' = r(results)
+		}
 		// praisk model
 		if "`praisk'" != "" {
 			praisk `dvar1' `rhs' `xvar' if `touse' `if2' , lag(`lag') `options'
@@ -2416,6 +2689,7 @@ version 11.0
 			else {
 				local note "GLM model: family(`e(varfunct)'), link(`e(linkt)') with Newey-West standard errors - lag(`lag')"
 			}
+			if `seas_on' & `seas_k' > 0 local note "`note', seasonally adjusted"
 
 			preserve
 
@@ -2828,6 +3102,16 @@ version 11.0
 
 	} // end type 4
 	
+	if "`svars'" != "" {
+		local iv : char _dta[`prefix'_itsavars]
+		char def _dta[`prefix'_itsavars] "`iv' `svars'"
+	}
+	if `seas_on' {
+		return scalar season_period = `seas_p'
+		return scalar season_k = `seas_k'
+		return local season_vars "`svars'"
+		if `seas_auto' return matrix season_bic = `sbic'
+	}
 	if `autoc' {
 		return local contid "`ac_contid'"
 		return local ac_method "`ac_method'"
@@ -2839,6 +3123,12 @@ version 11.0
 		return scalar ac_critval = `ac_critval'
 		return scalar ac_rmse = `ac_rmse'
 		return matrix ac_info = `acinfo'
+	}
+	if `lag_auto' {
+		return scalar lag = `lag'
+		return scalar lag_q = `lag_q'
+		return scalar lag_maxlag = `lag_maxused'
+		return matrix lag_ac = `aclag'
 	}
 	if `dobal' return matrix balance = `acbal'
 	// save estimation table
@@ -3486,6 +3776,114 @@ version 11.0
 end
 
 version 11.0
+program define _itsa_aclag, rclass
+version 11.0
+	syntax varlist(min=1 numeric ts fv) [if] [aweight] , MODel(string) [ MAXuser(integer 0) PERiod(integer 0) BETAy(string) GLMopts(string asis) ]
+
+	gettoken y x : varlist
+	if "`model'" == "praisk" {
+		qui regress `y' `x' `if'
+		local mdesc "OLS"
+	}
+	else if "`model'" == "betark" {
+		qui glm `betay' `x' `if', family(binomial) link(logit)
+		local mdesc "fractional logit GLM"
+	}
+	else {
+		qui glm2 `y' `x' `if' [`weight' `exp'], force nodisplay `glmopts'
+		local mdesc "GLM, family(`e(varfunct)') link(`e(linkt)')"
+	}
+
+	tempvar touse uhat wvar tindex
+	qui gen byte `touse' = e(sample)
+	if "`model'" == "praisk" qui predict double `uhat' if `touse', resid
+	else qui predict double `uhat' if `touse', response
+
+	local wtype "`e(wtype)'"
+	local wexp "`e(wexp)'"
+	if "`wtype'" != "" qui gen double `wvar' `wexp' if `touse'
+	else qui gen byte `wvar' = 1 if `touse'
+	qui sum `wvar' if `touse' [`wtype'`wexp'], meanonly
+	if "`wtype'" == "" local wf = 1
+	else local wf = r(N)/r(sum_w)
+
+	local xv : colnames e(b)
+	local xv : subinstr local xv "_cons" "", count(local cons)
+	if `cons' == 1 {
+		tempvar one
+		qui gen byte `one' = 1 if `touse'
+	}
+	fvrevar `xv'
+	local xv "`r(varlist)' `one'"
+
+	qui tsset
+	local tvar "`r(timevar)'"
+	local ivar "`r(panelvar)'"
+	local tdelta = 1
+	if "`r(tdelta)'" != "" local tdelta = r(tdelta)
+
+	if "`ivar'" != "" {
+		tempvar np
+		qui egen long `np' = total(`touse'), by(`ivar')
+		qui sum `np' if `touse', meanonly
+		local Tp = r(max)
+	}
+	else {
+		qui count if `touse'
+		local Tp = r(N)
+	}
+
+	if `maxuser' > 0 local maxlag = `maxuser'
+	else local maxlag = max(1, min(12, floor(`Tp'/4)))
+	if `period' > 1 & `maxlag' > `period' - 1 {
+		if `maxuser' > 0 di as txt "note: lag(auto, max(`maxuser')) reduced to `=`period'-1' so that the tested lags exclude the seasonal lag (`period')"
+		local maxlag = `period' - 1
+	}
+	if `maxlag' > `Tp' - 2 local maxlag = max(1, `Tp' - 2)
+
+	mata: _itsa_acstat("`xv'", "`uhat'", "`touse'", "`wvar'", `wf', "`tvar'", `tdelta', "`ivar'", `maxlag', `cons')
+	tempname res
+	matrix `res' = r(acres)
+	matrix colnames `res' = lag chi2 p
+	local rn
+	forvalues j = 1/`maxlag' {
+		local rn `rn' lag`j'
+	}
+	matrix rownames `res' = `rn'
+
+	local q = 0
+	local brk = 0
+	forvalues j = 1/`maxlag' {
+		if !`brk' & `res'[`j',3] < 0.05 local q = `j'
+		else local brk = 1
+	}
+	local sel = `q'
+	if "`model'" != "glm" & `sel' < 1 local sel = 1
+
+	di _n as txt "Lag selection: Cumby-Huizinga test for autocorrelation"
+	di as txt "  Residuals of the treated unit from `mdesc'"
+	di as txt "  H0: q = lag-1 (MA process up to order q)"
+	di as txt "  HA: serial correlation present at lag specified"
+	di as txt "{hline 7}{c TT}{hline 29}"
+	di as txt _col(3) "lag" _col(8) "{c |}" _col(15) "chi2" _col(25) "df" _col(32) "p-val"
+	di as txt "{hline 7}{c +}{hline 29}"
+	forvalues j = 1/`maxlag' {
+		di as res _col(2) %3.0f `j' as txt _col(8) "{c |}" as res _col(13) %7.3f `res'[`j',2] _col(26) "1" _col(31) %5.4f `res'[`j',3]
+	}
+	di as txt "{hline 7}{c BT}{hline 29}"
+	di as txt "  Test requires conditional homoskedasticity; allows predetermined regressors"
+	if `q' == 0 di as txt "  No significant autocorrelation at lag 1 (5% level)"
+	else di as txt "  Contiguous significant lags (5% level): 1 to `q'"
+	if `sel' != `q' di as txt "  Selected lag: `sel' (minimum allowed with `model')"
+	else di as txt "  Selected lag: `sel'"
+
+	return scalar lag = `sel'
+	return scalar q = `q'
+	return scalar maxlag = `maxlag'
+	return matrix results = `res'
+end
+
+
 mata:
 real scalar _itsa_pos(real matrix u, real scalar v)
 {
@@ -3560,6 +3958,89 @@ real scalar _itsa_argmin(real matrix fv, real matrix inS)
 		}
 	}
 	return(b)
+}
+
+real scalar _itsa_ls(real rowvector S, real matrix G, real matrix c, real matrix d, real scalar yy, real scalar nj, real scalar minp, real scalar maxp, real scalar tol)
+{
+	real colvector inS, rG, fv
+	real scalar k, m, sc, sg, fc, bf, mv, bi, bj, i, j, ii, f
+
+	inS = J(nj, 1, 0)
+	k = cols(S)
+	for (m=1; m<=k; m++) inS[S[m]] = 1
+	sc = sum(c[S, 1])
+	sg = sum(G[S, S])
+	rG = rowsum(G[., S])
+	while (1) {
+		k = cols(S)
+		fc = yy - 2*sc/k + sg/(k*k)
+		bf = fc
+		mv = 0
+		bi = 0
+		bj = 0
+		if (k < maxp) {
+			fv = yy :- 2*(sc :+ c)/(k + 1) :+ (sg :+ 2*rG :+ d)/((k + 1)*(k + 1))
+			j = _itsa_argmin(fv, inS)
+			if (j > 0) {
+				if (fv[j] < bf) {
+					bf = fv[j]
+					mv = 1
+					bj = j
+				}
+			}
+		}
+		if (k > minp & k > 1) {
+			for (ii=1; ii<=k; ii++) {
+				i = S[ii]
+				f = yy - 2*(sc - c[i])/(k - 1) + (sg - 2*rG[i] + d[i])/((k - 1)*(k - 1))
+				if (f < bf) {
+					bf = f
+					mv = 2
+					bi = ii
+				}
+			}
+		}
+		for (ii=1; ii<=k; ii++) {
+			i = S[ii]
+			fv = yy :- 2*(sc - c[i] :+ c)/k :+ (sg - 2*rG[i] + d[i] :+ 2*(rG - G[., i]) :+ d)/(k*k)
+			j = _itsa_argmin(fv, inS)
+			if (j > 0) {
+				if (fv[j] < bf) {
+					bf = fv[j]
+					mv = 3
+					bi = ii
+					bj = j
+				}
+			}
+		}
+		if (!(bf < fc - tol)) break
+		if (mv == 1) {
+			sg = sg + 2*rG[bj] + d[bj]
+			sc = sc + c[bj]
+			rG = rG + G[., bj]
+			inS[bj] = 1
+			S = S, bj
+		}
+		else if (mv == 2) {
+			i = S[bi]
+			sg = sg - 2*rG[i] + d[i]
+			sc = sc - c[i]
+			rG = rG - G[., i]
+			inS[i] = 0
+			S = select(S, (1..k) :!= bi)
+		}
+		else {
+			i = S[bi]
+			j = bj
+			sg = sg - 2*rG[i] + d[i] + 2*(rG[j] - G[i, j]) + d[j]
+			sc = sc - c[i] + c[j]
+			rG = rG - G[., i] + G[., j]
+			inS[i] = 0
+			inS[j] = 1
+			S[bi] = j
+		}
+	}
+	return(yy - 2*sc/cols(S) + sg/(cols(S)*cols(S)))
 }
 
 void _itsa_acew(real matrix y, real matrix D, real matrix y0, real matrix D0, real matrix cand, real scalar T0, real scalar maxp0, real scalar minp, string scalar infoname)
@@ -3668,6 +4149,18 @@ void _itsa_acew(real matrix y, real matrix D, real matrix y0, real matrix D0, re
 				}
 			}
 		}
+		for (k=minp; k<=maxp; k++) {
+			if (bss[k] < .) {
+				S = bset[k, (1..k)]
+				fc = _itsa_ls(S, G, c, d, yy, nj, minp, maxp, tol)
+				m = cols(S)
+				if (fc < bss[m] - tol) {
+					bss[m] = fc
+					bset[m, .] = J(1, maxp, 0)
+					bset[m, (1..m)] = S
+				}
+			}
+		}
 	}
 
 	info = J(maxp, 3, .)
@@ -3723,6 +4216,81 @@ real matrix _itsa_fcols(real matrix gy, real matrix xs, real matrix M, real scal
 		if (cm[j] > 0) f[j] = .
 	}
 	return(f)
+}
+
+real scalar _itsa_lsnl(real rowvector S, real matrix gy, real matrix xs, real matrix D, real scalar lk, real scalar pw, real matrix A0, real scalar T0, real scalar nj, real scalar minp, real scalar maxp, real scalar tol)
+{
+	real colvector inS, sv, fv
+	real scalar k, m, fc, bf, mv, bi, bj, i, j, ii, f
+
+	inS = J(nj, 1, 0)
+	k = cols(S)
+	for (m=1; m<=k; m++) inS[S[m]] = 1
+	sv = rowsum(D[., S])
+	fc = _itsa_fcols(gy, xs, sv/k, lk, pw, A0, T0)
+	while (1) {
+		k = cols(S)
+		bf = fc
+		mv = 0
+		bi = 0
+		bj = 0
+		if (k < maxp) {
+			fv = _itsa_fcols(gy, xs, (sv :+ D)/(k + 1), lk, pw, A0, T0)
+			j = _itsa_argmin(fv, inS)
+			if (j > 0) {
+				if (fv[j] < bf) {
+					bf = fv[j]
+					mv = 1
+					bj = j
+				}
+			}
+		}
+		if (k > minp & k > 1) {
+			for (ii=1; ii<=k; ii++) {
+				i = S[ii]
+				f = _itsa_fcols(gy, xs, (sv - D[., i])/(k - 1), lk, pw, A0, T0)
+				if (f < bf) {
+					bf = f
+					mv = 2
+					bi = ii
+				}
+			}
+		}
+		for (ii=1; ii<=k; ii++) {
+			i = S[ii]
+			fv = _itsa_fcols(gy, xs, ((sv - D[., i]) :+ D)/k, lk, pw, A0, T0)
+			j = _itsa_argmin(fv, inS)
+			if (j > 0) {
+				if (fv[j] < bf) {
+					bf = fv[j]
+					mv = 3
+					bi = ii
+					bj = j
+				}
+			}
+		}
+		if (!(bf < fc - tol)) break
+		if (mv == 1) {
+			sv = sv + D[., bj]
+			inS[bj] = 1
+			S = S, bj
+		}
+		else if (mv == 2) {
+			i = S[bi]
+			sv = sv - D[., i]
+			inS[i] = 0
+			S = select(S, (1..k) :!= bi)
+		}
+		else {
+			i = S[bi]
+			sv = sv - D[., i] + D[., bj]
+			inS[i] = 0
+			inS[bj] = 1
+			S[bi] = bj
+		}
+		fc = bf
+	}
+	return(fc)
 }
 
 void _itsa_acnl(real matrix y, real matrix D0, real matrix xs, real matrix Xs, real matrix A0, real matrix cand, real scalar T0, real scalar maxp0, real scalar minp, real scalar lk, real scalar pw, string scalar infoname)
@@ -3818,6 +4386,18 @@ void _itsa_acnl(real matrix y, real matrix D0, real matrix xs, real matrix Xs, r
 					bss[k] = fc
 					bset[k, .] = J(1, maxp, 0)
 					bset[k, (1..k)] = S
+				}
+			}
+		}
+		for (k=minp; k<=maxp; k++) {
+			if (bss[k] < .) {
+				S = bset[k, (1..k)]
+				fc = _itsa_lsnl(S, gy, xs, D, lk, pw, A0, T0, nj, minp, maxp, tol)
+				m = cols(S)
+				if (fc < bss[m] - tol) {
+					bss[m] = fc
+					bset[m, .] = J(1, maxp, 0)
+					bset[m, (1..m)] = S
 				}
 			}
 		}
@@ -3925,4 +4505,89 @@ void _itsa_ac(string scalar yv, string scalar pv, string scalar tv, real scalar 
 	if (lk == 1) _itsa_acew((w0*Mt*y) \ xs, (w0*Mt*D) \ Xs, y, D, cand, T0, maxp0, minp, infoname)
 	else _itsa_acnl(y, D, xs, Xs, w0*Mt, cand, T0, maxp0, minp, lk, pw, infoname)
 }
+real colvector _itsa_lagidx(real colvector id, real colvector tt, real scalar tdelta, real scalar tau)
+{
+	real scalar T, i, k, target
+	real colvector p
+	T = rows(tt)
+	p = J(T, 1, 0)
+	for (i = 1; i <= T; i++) {
+		target = tt[i] - tau*tdelta
+		for (k = i-1; k >= 1; k--) {
+			if (id[k] != id[i]) break
+			if (abs(tt[k] - target) < 1e-8) {
+				p[i] = k
+				break
+			}
+			if (tt[k] < target) break
+		}
+	}
+	return(p)
+}
+
+void _itsa_acstat(string scalar xvars, string scalar uvar, string scalar touse,
+	string scalar wvarname, real scalar wf, string scalar tvar, real scalar tdelta,
+	string scalar ivar, real scalar maxlag, real scalar cons)
+{
+	real matrix X, eta, psi, shat, ZZh, g, A, Ainv, XZ, dhat, phi, ppp, V, res
+	real rowvector L
+	real colvector u, w, tt, id, pj, lu, pt, a, b
+	real scalar T, h, j, tau, r, mu, ml, sigma2, sig, vr, vrhat, lqs, bhat, sw
+
+	X = st_data(., tokens(xvars), touse)
+	u = st_data(., uvar, touse)
+	w = wf*st_data(., wvarname, touse)
+	tt = st_data(., tvar, touse)
+	if (ivar != "") id = st_data(., ivar, touse)
+	else id = J(rows(u), 1, 1)
+	T = rows(u)
+	h = cols(X)
+	sigma2 = quadcross(u, w, u)/T
+	XZ = quadcross(X, w, X)
+	res = J(maxlag, 3, .)
+
+	for (j = 1; j <= maxlag; j++) {
+		pj = _itsa_lagidx(id, tt, tdelta, j)
+		lu = J(T, 1, 0)
+		for (tau = 1; tau <= T; tau++) if (pj[tau] > 0) lu[tau] = u[pj[tau]]
+
+		sw = quadsum(w)
+		if (cons) {
+			mu = quadcross(w, u)/sw
+			ml = quadcross(w, lu)/sw
+			r = quadcross(u :- mu, w, lu :- ml) / quadcross(u :- mu, w, u :- mu)
+		}
+		else r = quadcross(u, w, lu) / quadcross(u, w, u)
+
+		eta = (X, lu)
+		shat = sigma2*quadcross(eta, w, eta)
+		for (tau = 1; tau <= j-1; tau++) {
+			pt = _itsa_lagidx(id, tt, tdelta, tau)
+			a = select((1::T), pt :> 0)
+			if (rows(a) == 0) continue
+			b = pt[a]
+			sig = quadcross(u[a], w[a], u[b])/T
+			ZZh = quadcross(eta[a,.], w[a], eta[b,.])
+			g = sig*ZZh
+			shat = shat + g + g'
+		}
+		psi = shat/T
+		if (det(psi) < 0) {
+			symeigensystem(psi, V=., L=.)
+			psi = V*diag(abs(L))*V'
+		}
+
+		vr = psi[h+1, h+1]/(sigma2^2)
+		A = psi[|1,1 \ h,h|]
+		Ainv = invsym(A)
+		dhat = T*invsym(XZ*Ainv*XZ')*XZ*Ainv
+		phi = (-quadcross(lu, w, X)/T/sigma2*dhat, 0 \ J(1, h, 0), 1/sigma2)
+		ppp = phi*psi*phi'
+		vrhat = vr + ppp[1,1] + ppp[1,2] + ppp[2,1]
+		lqs = T*r^2/vrhat
+		res[j, .] = (j, lqs, chi2tail(1, lqs))
+	}
+	st_matrix("r(acres)", res)
+}
+
 end

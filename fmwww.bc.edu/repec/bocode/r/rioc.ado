@@ -1,5 +1,6 @@
-*! version 2.0.1 21feb2021 daniel klein
+*! version 2.0.5  25dec2026
 program rioc , rclass byable(recall)
+    
     version 11.2
     
     syntax varlist(numeric min=2 max=2) ///
@@ -8,49 +9,55 @@ program rioc , rclass byable(recall)
         Tab                             ///
         Detail                          ///
         STATs(passthru)                 ///
-        CII(name)                       /// not documented        
-        KAPPA                           ///
+        cii(name)                       /// not documented        
+        kappa                           ///
         SMALLsample                     ///
-        SEZERO                          ///
-        ASR /*synonym*/ CHi2  /// retained; not documented        
+        sezero                          ///
+        asr /*synonym*/ CHi2  /// retained; not documented        
         Level(cilevel)                  ///
-        CFORMAT(passthru)               ///
-        PFORMAT(passthru)               ///
-        SFORMAT(passthru)               ///
-        PERCENT                         /// not documented
-        MATCELL(name)                   /// not documented        
+        cformat(passthru)               ///
+        pformat(passthru)               ///
+        sformat(passthru)               ///
+        percent                         /// not documented
+        matcell(name)                   /// not documented        
     ]
     
     marksample touse
     
     /*
-        the notation below follows Copas and Loeber (1990)
+        The notation below follows Copas and Loeber (1990)
         
-        we create 0/1 indicator variables from caller's varlist
-        note: we flip the coding so that zero indicates 'true'
-              and nonzero and nonmissing indicates 'false' to
-              create the same table as Copas and Loeber (1990) 
+        We create 0/1 indicator variables from caller's varlist
+        
+        Note: We flip the coding so that zero indicates 'true'
+              and nonzero and nonmissing indicates 'false' 
+              to replicate the tables in Copas and Loeber (1990) 
     */
     
-    if ("`tab'" == "tab") tempname plbl olbl
-    else               local quietly quietly
+    if ("`tab'" == "tab") ///
+        tempname plbl olbl
+    else ///
+        local quietly quietly
     
     tempvar prediction outcome
-    mk_binary `prediction' `outcome' `touse' `varlist' `plbl' `olbl' , `tab'    
+    Binarize `prediction' `outcome' `touse' `varlist' `plbl' `olbl' , `tab'    
     
     
     tempname F
     `quietly' tabulate `prediction' `outcome' [`weight' `exp'] , matcell(`F')
     
     if ( (r(r)!=2) | (r(c)!=2) ) {
+        
         display as err "table not 2 by 2"
         exit 459
+        
     }
     
-        /*
-            Copas and Loeber (1990:303) present all formulas assuming 
-            that e >= f; "if not, rows and columns are interchanged"
-        */
+    /*
+        Copas and Loeber (1990:303) present all formulas assuming that e >= f; 
+        "if not, rows and columns are interchanged"
+    */
+    
     local a = `F'[1, 1]
     local b = max(`F'[1, 2], `F'[2, 1])
     local c = min(`F'[2, 1], `F'[1, 2])
@@ -63,54 +70,60 @@ program rioc , rclass byable(recall)
     
     tempname rioc crit sr ll ul z p
     
-        // Copas and Loeber (1990) (4)
+    // Copas and Loeber (1990) (4)
     scalar `rioc' = (`n'*`a' - `e'*`f') / ( `f'*(`n'-`e') )
     
     scalar `crit' = -invnormal((1-`level'/100)/2)
     
-    if ( mi("`smallsample'") ) {
-            // Copas and Loeber (1990) (11)
+    if ("`smallsample'" == "") {
+        
+        // Copas and Loeber (1990) (11)
         scalar `sr' = sqrt( `n'*`c'*( `n'*`f'*(`n'-`e')            ///
                     + `c'*(`n'*`e' + `e'*`f' -  2*`n'*`f' - `n'^2) ///
                     + 2*`n'*`c'^2 ) / ( (`n'-`e')^3*`f'^3 ) )
-        scalar `z' = `rioc'/`sr'
-        scalar `p' = 2*normal(-abs(`z'))
+        scalar `z'  = `rioc'/`sr'
+        scalar `p'  = 2*normal(-abs(`z'))
         scalar `ll' = `rioc' - `crit'*`sr'
         scalar `ul' = `rioc' + `crit'*`sr'
+        
     }    
     else {
+        
         tempname alpha beta delta
         
         scalar `alpha' = `e'/`n'
         scalar `beta'  = `f'/`n'
         
-            // Copas and Loeber (1990) (20) 
+        // Copas and Loeber (1990) (20) 
         scalar `delta'  =  ln( ((`a'+.5)*(`d'+.5)) / ((`b'+.5)*(`c'+.5)) )
         
-            // Copas and Loeber (1990) (21)
+        // Copas and Loeber (1990) (21)
         scalar `sr' = sqrt( ((`e'+1)*(`e'+2)) / (`e'*(`a'+1)*(`b'+1)) ///
                     + ((`n'+1-`e')*(`n'+2-`e')) / ((`n'-`e')*(`c'+1)*(`d'+1)) )
-        
         scalar `ll' = exp(`delta' - `crit'*`sr')
         scalar `ul' = exp(`delta' + `crit'*`sr')
         
-            // Copas and Loeber (1990= (23)
+        // Copas and Loeber (1990) (23)
         foreach phi in ll ul {
             scalar ``phi'' = ( 1+(``phi''-1)*(`alpha'+`beta'-2*`alpha'*`beta') ///
                            - sqrt( (1+(`alpha'+`beta')*(``phi''-1))^2          ///
                                   - 4*`alpha'*`beta'*``phi''*(``phi''-1) ) )   ///
                            / ( 2*(``phi''-1)*`beta'*(1-`alpha') )
         }
+        
         scalar `sr' = .z
         scalar `z'  = .z
         scalar `p'  = .z
+        
     }
     
     if ( ("`sezero'"=="sezero") | ("`asr'"=="asr") | ("`chi2'"=="chi2") ) {
-            // Copas and Loeber (1990) (13)
+        
+        // Copas and Loeber (1990) (13)
         scalar `sr' = sqrt( (`e'*(`n'-`f')) / (`n'*`f'*(`n'-`e')) )
         scalar `z'  = `rioc'/`sr'
         scalar `p'  = 2*normal(-abs(`z'))
+        
     }
     
     tempname table
@@ -120,20 +133,24 @@ program rioc , rclass byable(recall)
     
     
     if ( ("`detail'"=="detail") | (`"`stats'"'!="") ) {
+        
         Detail `table' `F' `a' `b' `c' `d' `e' `f' `n' , level(`level') ///
             `smallsample' `sezero' `asr' `chi2' `detail' `stats' cii(`cii')
+        
     }
     
     if ("`kappa'" == "kappa") {
-        Kappa `table' `F' `e' `f' `n' , level(`level') ///
+        
+        Kappa `table' `F' `n' , level(`level') ///
             `smallsample' `sezero' `asr' `chi2'
+        
     }
     
     if ( c(noisily) ) Display `table' , nobs(`n') level(`level') ///
         `kappa' `sezero' `asr' `chi2' `cformat' `pformat' `sformat' `percent'
     
-    
-    if ("`matcell'" != "") matrix `matcell' = `F'
+    if ("`matcell'" != "") ///
+        matrix `matcell' = `F'
     
     return scalar rioc  =  `rioc'
     return scalar level = `level'
@@ -142,9 +159,12 @@ program rioc , rclass byable(recall)
     return local cmd      "rioc"
     
     return matrix table = `table'
+    
 end
 
-program mk_binary
+
+program Binarize
+    
     syntax namelist(min=5 max=7) [ , TAB ]
     
     gettoken prediction namelist : namelist
@@ -152,73 +172,101 @@ program mk_binary
     gettoken touse      namelist : namelist
     
     foreach varname in `prediction' `outcome' {
+        
         gettoken `varname' namelist : namelist
         quietly generate byte `varname' = (``varname'' == 0) if `touse'
-        if ( mi("`tab'") ) continue
+        
+        if ("`tab'" != "tab") ///
+            continue
+        
         local varlabel : variable label ``varname''
-        if ( mi(`"`varlabel'"') ) local varlabel ``varname''
+        if (`"`varlabel'"' == "") ///
+            local varlabel ``varname''
+        
         label variable `varname' `"`varlabel'"'
+        
     }
     
-    if ( mi("`tab'") ) exit
+    if ("`tab'" != "tab") ///
+        exit
     
     gettoken plbl olbl : namelist
+    
     label define `plbl' 0 "True (+)" 1 "False (-)"
     label define `olbl' 0 "True"     1 "False"
+    
     label values `prediction' `plbl'
     label values `outcome'    `olbl'
+    
 end
 
+
 program Detail
-    syntax anything , LEVEL(cilevel) ///
-    [ SMALLSAMPLE SEZERO ASR CHI2 DETAIL STATS(passthru) CII(name) ]
+    
+    syntax anything , level(cilevel) ///
+    [ smallsample sezero asr chi2 detail stats(passthru) cii(name) ]
     
     tokenize `anything'
     args table F a b c d e f n
     
     if ("`detail'" == "detail") {
-            // Farrington and Loeber 1989 (2) (4) (5)
+        
+        // Farrington and Loeber 1989 (2) (4) (5)
         local Total   `n' (`= `a' + `d'')
         local Chance  (`= `n'^2') (`= (2*`e'*`f'+`n'^2-`e'*`n'-`f'*`n')')
         local Maximum `n' (`= `f'+`n'-`e'')
         
         local dstats Correct:Total Correct:Chance Correct:Maximum
         local cnames `dstats'
+        
     }
     
     if (`"`stats'"' != "") {
+        
         // original table cells; orientation matters
         local b = `F'[1, 2]
         local c = `F'[2, 1]
         local e = `a' + `b'
         local f = `a' + `c'
-        get_stats `a' `b' `c' `d' `e' `f' `n' , `stats' `detail'
+        
+        Parse_stats `a' `b' `c' `d' `e' `f' `n' , `stats' `detail'
+        
         local i 0
         foreach sname of local snames {
             local dstats `dstats'  STAT`++i'
             local cnames `cnames' `sname'
         }
+        
     }
     
     local colname : colnames `table'
     
     local ciicol (r(mean)\ r(se)\ .z\ .z\ r(lb)\ r(ub)\ .z\ .\ 0)
+    
     if ( ("`sezero'"=="sezero") | ("`asr'"=="asr") | ("`chi2'"=="chi2") ) ///
         local  ciicol (r(mean)\ .z\ .z\ .z\ r(lb)\ r(ub)\ .z\ .\ 0)
+        
     if ("`smallsample'" == "smallsample")   ///
         local  ciicol (r(mean)\ .z\ .z\ .z\  .z\ .z\ .z\ .\ 0)
     
     foreach s of local dstats {
+        
         local s = substr("`s'", strpos("`s'", ":")+1, .)
+        
         quietly cii ``s'' , level(`level') `cii'
+        
         matrix `table' = `table', `ciicol'
+        
     }
     
     matrix colnames `table' = `colname' `cnames'
+    
 end
 
-program get_stats
-    syntax anything , STATS(string asis) [ DETAIL ]
+
+program Parse_stats
+    
+    syntax anything , stats(string asis) [ detail ]
     
     tokenize `anything'
     args a  b  c  d  e  f  n
@@ -238,71 +286,107 @@ program get_stats
     
     local i 0
     while (`"`stats'"' != "") {
+        
         gettoken sname stats : stats , parse(" :=")
         gettoken colon stats : stats , parse(" :=")
+        
         if ( !inlist("`colon'", ":", "=") ) {
+            
             local Usname = strupper("`sname'")
             local stats ``Usname'' `colon' `stats'
-            if (`"`sname'"' == "all") continue
+            
+            if (`"`sname'"' == "all") ///
+                continue
+            
             if ( !`: list Usname in shortcuts' ) {
+                
                 display as err `"`sname' invalid"'
-                error_stats
+                Error_stats
+                
             }
+            
             local sname `Usname'
+            
         }
-        gettoken nomin stats : stats , parse(" /") match(junk)
+        
+        gettoken numer stats : stats , parse(" /") match(junk)
         gettoken slash stats : stats , parse(" /")
         gettoken denom stats : stats , parse(" ;") match(junk)
         
         capture noisily confirm name `sname'        
-        if ( _rc ) error_stats
+        if ( _rc ) ///
+            Error_stats
+        
         if ("`slash'" != "/") {
+            
             display as err `"'`slash'' found where / expected"'
-            error_stats
+            Error_stats
+            
         }
         
-        foreach nd in nomin denom {
+        foreach nd in numer denom {
+            
             // note: must substitute the two-letter macros first
             foreach x in tp fp fn tn r1 c1 a b c d e f n {
+                
                 local `nd' : subinstr local `nd '"`x'" "``x''" , all
                 local x = strupper(`"`x'"')
                 local `nd' : subinstr local `nd' "`x'" "``x''" , all
+                
             }
+            
             capture noisily local `nd' = ``nd''
-            if ( _rc ) error_stats
+            if ( _rc ) ///
+                Error_stats
+            
             capture noisily numlist "``nd''" , integer range(>0)
-            if ( _rc ) error_stats
+            if ( _rc ) ///
+                Error_stats
+            
         }
         
         gettoken semi stats : stats , parse(";")
-        if (`"`semi'"'!=";") local stats `semi' `stats'
+        if (`"`semi'"'!=";") ///
+            local stats `semi' `stats'
         
-        c_local STAT`++i' `denom' `nomin'
+        c_local STAT`++i' `denom' `numer'
           local snames `snames' `sname'
+        
     }
     
     c_local snames : copy local snames
+    
 end
 
-program error_stats
-    display as err "above applies to option stats()"
+
+program Error_stats
+    
+    display as err "above applies to option {bf:stats()}"
     exit 198
+    
 end
+
 
 program Kappa
-    syntax anything [ , LEVEL(cilevel) SMALLSAMPLE SEZERO ASR CHI2 ]
+    
+    syntax anything [ , level(cilevel) smallsample sezero asr chi2 ]
     
     tokenize `anything'
-    args table F e f n
-        
+    args table F n
+    
+    // original table cells; orientation matters for std. err.
+    local e = `F'[1,1]+`F'[1,2]
+    local f = `F'[1,1]+`F'[2,1]
+    
     tempname po pe kappa
+    
     scalar `po'    = (`F'[1, 1]+`F'[2, 2])/`n'
     scalar `pe'    = (2*`e'*`f'+`n'^2-`e'*`n'-`f'*`n')/`n'^2
     scalar `kappa' = (`po'-`pe') / (1-`pe')
     
-    
-    // below, we follow Fleiss et al. 1969
+    // Below, we follow Fleiss et al. 1969
     tempname P p1_ p2_ p_1 p_2 tc
+    
     matrix `P'   = `F'/`n'
     scalar `p1_' = `e'/`n'
     scalar `p2_' = (`n'-`e')/`n'
@@ -312,8 +396,9 @@ program Kappa
     
     tempname s z p crit ll ul
     
-    if ( mi("`smallsample'") ) {
-            // Fleiss et al. 1969 [8]
+    if ("`smallsample'" != "smallsample") {
+        
+        // Fleiss et al. 1969 [8]
         scalar `s' = sqrt( (                                         ///
                      (`P'[1, 1]*((1-`pe')-(`p_1'+`p1_')*(1-`po'))^2  ///
                    +  `P'[1, 2]*((`p_1'+`p2_')*(1-`po'))^2           ///
@@ -325,14 +410,18 @@ program Kappa
         scalar `crit' = -invnormal((1-`level'/100)/2)
         scalar `ll'   = `kappa'-`crit'*`s'
         scalar `ul'   = `kappa'+`crit'*`s'
+        
         if ( ("`asr'"=="asr") | ("`chi2'"=="chi2") ) ///
-                matrix `tc' = (`kappa'\ .z\ .z\ .z\ `ll'\ `ul'\ `crit'\ .\ 0)
-        else matrix `tc' = (`kappa'\ `s'\ `z'\ `p'\ `ll'\ `ul'\ `crit'\ .\ 0)
+            matrix `tc' = (`kappa'\ .z\ .z\ .z\ `ll'\ `ul'\ `crit'\ .\ 0)
+        else ///
+            matrix `tc' = (`kappa'\ `s'\ `z'\ `p'\ `ll'\ `ul'\ `crit'\ .\ 0)
+        
     }
-    else matrix `tc' = (`kappa'\ .z\ .z\ .z\ .z\ .z\ .z\ .\ 0)
+    else    matrix `tc' = (`kappa'\ .z\ .z\ .z\ .z\ .z\ .z\ .\ 0)
     
     if ("`sezero'" == "sezero") {
-            // Fleiss et al. 1969 [9]
+        
+        // Fleiss et al. 1969 [9]
         scalar `s' = sqrt( ///
                      (`p1_'*`p_1'*(1-(`p_1'+`p1_'))^2  ///
                    +  `p1_'*`p_2'*(0-(`p_1'+`p2_'))^2  ///
@@ -341,42 +430,60 @@ program Kappa
                    -  `pe'^2) / ( (1-`pe')*sqrt(`n') )
         scalar `z' = `kappa'/`s'
         scalar `p' = 2*normal(-abs(`z'))
+        
         matrix `tc'[2, 1] = `s'
         matrix `tc'[3, 1] = `z'
         matrix `tc'[4, 1] = `p'
+        
     }
     
     local colnames : colnames `table'
     matrix `table' = `table', `tc'
     matrix colnames `table' = `colnames' Kappa
+    
 end
 
+
 program Display
+    
     syntax name(name=table) , nobs(integer) LEVEL(cilevel) ///
-    [ KAPPA SEZERO ASR CHI2 CFORMAT(string) PFORMAT(string) SFORMAT(string) PERCENT ]
+    [ kappa sezero asr chi2 cformat(string) pformat(string) sformat(string) percent ]
     
     tempname rtable
     matrix `rtable' = (`table')'
     local nrows = rowsof(`rtable')
     
     if ("`percent'" == "percent") {
+        
         local cfd %6.2f
+        
         matrix `rtable' = ///
             `rtable'[1..., 1]*100, J(`nrows', 3, .z), ///
             `rtable'[1..., 5..6]*100, `rtable'[1..., 7..9]   
+        
     }
-    else local cfd %9.0g
+    else    local cfd %9.0g
     
-    set_fmt cf `cfd' `cformat'
-    set_fmt pf %5.3f `pformat'
-    set_fmt sf %8.2f `sformat'
+    Set_fmt cf `cfd' `cformat'
+    Set_fmt pf %5.3f `pformat'
+    Set_fmt sf %8.2f `sformat'
     
-    if      ( !`--nrows' ) local rspec &-
-    else if ( !`--nrows' ) local rspec &--
+    if ( !`--nrows' ) {
+        
+        local rspec &-
+        
+    }
+    else if ( !`--nrows' ) {
+        
+        local rspec &--
+        
+    }
     else {
+        
         local and : display _dup(`--nrows') "&"
         local sep = cond("`kappa'"=="kappa", "-", "&")
         local rspec &-`and'`sep'-
+        
     }
     
     local cspec & %12s | ///
@@ -397,39 +504,59 @@ program Display
     display as txt "{hline 13}{c +}{hline 64}" _continue
     matlist `rtable'[., 1..6] , rspec(`rspec') cspec(`cspec') ///
         names(row) nodotz underscore
+    
 end
 
-program set_fmt
+
+program Set_fmt
+    
     args f w ww
+    
     c_local `f' `w'
-    if ( mi("`ww'") ) exit
-    if (fmtwidth(`"`ww'"') <= fmtwidth("`w'")) c_local `f' `ww'
-    else display as txt "note: invalid `f'ormat(), using default"
+    
+    if ("`ww'" == "") ///
+        exit
+    
+    if (fmtwidth(`"`ww'"') <= fmtwidth("`w'")) ///
+        c_local `f' `ww'
+    else ///
+        display as txt "note: invalid `f'ormat(), using default"
+    
 end
+
+
 exit
 
-/* --------------------------------------
-2.0.1 21feb2021 make binary indicators byte
-                typo in a comment
-2.0.0 02feb2021 changed default standard error for kappa
-                confindence intervals for kappa
-                new option -sezero-
-                set se, z, and p to .z for -smallsample-
-                -quietly- skips Display routine
-                options -asr- and -chi2- no longer documented
-                revised help file
-1.1.0 29jan2021 support -by- (recall)
-                new option -kappa-
-                new option -matcell()-; not documented
-                add FPR and FNR to stats(); not documented
-                modified table header
-                revised help file
-1.0.0 26jan2021 new options -detail-, -stats()-, -{c s p}format()-
-                new option -cii()-; not documented
-                new option -percent-; not documented
-                additional r(N), r(level), r(cmd)
-                split main code into subroutines
-                use locals to hold integers
-                new immediate command -rioci-
-                new help files
-0.0.9 23jan2021 posted on Statalist
+
+/*  _________________________________________________________________________
+                                                              Version history
+
+2.0.5   25dec2016   bug fix std. err. of kappa when e < f
+                    minor code polish
+2.0.4   16jul2026   code polish and revised comments
+2.0.3   16may2025   code polished
+2.0.2   23mar2021   more typos in comments
+2.0.1   21feb2021   make binary indicators byte
+                    typo in a comment
+2.0.0   02feb2021   changed default standard error for kappa
+                    confindence intervals for kappa
+                    new option -sezero-
+                    set se, z, and p to .z for -smallsample-
+                    -quietly- skips Display routine
+                    options -asr- and -chi2- no longer documented
+                    revised help file
+1.1.0   29jan2021   support -by- (recall)
+                    new option -kappa-
+                    new option -matcell()-; not documented
+                    add FPR and FNR to stats(); not documented
+                    modified table header
+                    revised help file
+1.0.0   26jan2021   new options -detail-, -stats()-, -{c s p}format()-
+                    new option -cii()-; not documented
+                    new option -percent-; not documented
+                    additional r(N), r(level), r(cmd)
+                    split main code into subroutines
+                    use locals to hold integers
+                    new immediate command -rioci-
+                    new help files
+0.0.9   23jan2021   posted to Statalist

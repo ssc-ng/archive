@@ -1,0 +1,44 @@
+d 'NARDLKIT': module to estimate nonlinear ARDL models: estimation, tests, multipliers, graphs
+d
+d  nardlkit estimates nonlinear autoregressive distributed lag
+d (NARDL) models for one time series, with one or several variables
+d split into rises and falls. Estimation is in one step (Shin, Yu,
+d and Greenwood-Nimmo 2014) or in two steps (Cho, Greenwood-Nimmo,
+d and Shin 2026), and both can be printed side by side. The package
+d offers bounds tests with simulated and bootstrap critical values,
+d long-run and short-run symmetry tests with bootstrap p-values,
+d the drift protocol of Golitsis and Szamosi (2026), cumulative
+d dynamic multipliers with bootstrap intervals, an estimated
+d threshold, error correction that differs above and below the long
+d run, unit-root tests, robust, Newey-West and bootstrap standard
+d errors, residual diagnostics, and graphs. 
+d
+d KW: ARDL
+d KW: nonlinear models
+d KW: dynamic multipliers
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261225
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f nardlkit.ado
+f nardlkit.sthlp
+f nardlkitplot.ado
+f nardlkitplot.sthlp
+f nardlkit_analysis.sthlp
+f nardlkit_bounds.sthlp
+f nardlkit_diagnostics.sthlp
+f nardlkit_estat.ado
+f nardlkit_example.do
+f nardlkit_innov.sthlp
+f nardlkit_methods.sthlp
+f nardlkit_multipliers.sthlp
+f nardlkit_p.ado
+f nardlkit_postestimation.sthlp
+f nardlkit_protocol.sthlp
+f nardlkit_simulate.sthlp
+f nardlkit_symmetry.sthlp
+f nardlkit_tools.sthlp

@@ -1,0 +1,28 @@
+d 'LUSHINCIDENCE': module to estimate who pays for an imported cost shock
+d
+d  lushincidence estimates how a rise in an imported cost, such as
+d crude oil, is divided among buyers, the State and sellers. The
+d price must equal the imported cost plus the parts listed by the
+d user (taxes, margins, freight). A distributed lag in first
+d differences with unit effects is fitted to each part with the
+d same regressors, so the shares add up to one. Standard errors are
+d Driscoll-Kraay. Options separate rises from falls or use an
+d outside instrument. 
+d
+d KW: incidence
+d KW: pass-through
+d KW: cost shocks
+d KW: fuel prices
+d KW: panel data
+d KW: Driscoll-Kraay
+d
+d Requires: Stata version 17
+d
+d Distribution-Date: 20261225
+d
+d Author: Eliya Lushiku,  Institute of Finance Management (IFM), Dar es Salaam
+d Support: email eliya.lushiku@@ifm.ac.tz
+d
+f lushincidence.ado
+f lushincidence.sthlp
+f lushincidence_test.do

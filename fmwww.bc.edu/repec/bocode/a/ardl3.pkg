@@ -1,0 +1,45 @@
+d 'ARDL3': module to perform ARDL bounds testing with three tests, dependent variable I(0) or I(1)
+d
+d  ardl3 estimates autoregressive distributed lag (ARDL) models in
+d error-correction form for one time series and runs the three
+d bounds tests of the augmented ARDL approach. It follows Stewart
+d (2025, Econometrics 13(4), 39), who shows that the three tests
+d can detect an equilibrium when the dependent variable is I(0),
+d not only when it is I(1). Critical values are simulated for the
+d sample size, lag orders and deterministic case of the model; the
+d published values of the third test for a restricted intercept or
+d trend are included. The package also offers tests on the long-run
+d coefficients, a table of several deterministic cases for Word or
+d LaTeX, lag selection with six misspecification tests, unit-root
+d and stationarity tests, bootstrap critical values, power
+d simulations, robust, Newey-West and ARCH-based inference, dynamic
+d multipliers, and graphs. 
+d
+d KW: ARDL
+d KW: bounds testing
+d KW: error correction model
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261225
+d
+d Author:   Merwan Roudane, NA
+d Support: email  merwanroudane920@@gmail.com
+d
+f ardl3.ado
+f ardl3.sthlp
+f ardl3plot.ado
+f ardl3plot.sthlp
+f ardl3_bounds.sthlp
+f ardl3_cases.sthlp
+f ardl3_cv.sthlp
+f ardl3_estat.ado
+f ardl3_example.do
+f ardl3_lags.sthlp
+f ardl3_longrun.sthlp
+f ardl3_methods.sthlp
+f ardl3_order.sthlp
+f ardl3_p.ado
+f ardl3_postestimation.sthlp
+f ardl3_power.sthlp
+f ardl3_simulate.sthlp

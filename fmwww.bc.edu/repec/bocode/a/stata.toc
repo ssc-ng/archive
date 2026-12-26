@@ -89,6 +89,7 @@ p archlm module to calculate LM test for ARCH effects
 p archqq module to generate Q-Q plot and distribution tests for ARCH models
 p arcplot module for arc plots
 p ardl module to perform autoregressive distributed lag model estimation
+p ardl3 module to perform ARDL bounds testing with three tests, dependent variable I(0) or I(1)
 p ardldml module to perform DML-Bounds: ARDL bounds testing for cointegration with many persistent controls
 p ardlflex module for regularized, nonlinear, instrumental-variable, and spatial ARDL econometrics
 p area module to modify string variables

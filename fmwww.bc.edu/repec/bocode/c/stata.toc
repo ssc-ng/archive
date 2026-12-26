@@ -31,7 +31,7 @@ p cc_xd_didtextbook module to provide do-files and datafiles for textbook
 p ccgi module to compute China Corporate Governance Index (CCGI)
 p ccmatch module to match cases and controls using specified  variables
 p ccmpre module to compute PRE Measures for Cultural Consensus Models
-p cconv module to  Convert a string variable to a classification from a built-in or user-defined JSON file using libjson 
+p cconv module to convert a string variable to a classification from a built-in or user-defined JSON file using libjson 
 p cctable module to calculate summary table for case-control study
 p ccv module to implement the causal cluster variance estimator
 p ccweight module to generate inverse sampling probability weights

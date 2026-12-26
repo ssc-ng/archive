@@ -21,8 +21,8 @@ d alternative to glm with family(binomial) and HAC standard errors.
 d itsa estimates treatment effects for (1) a single treatment unit
 d (with preintervention and postintervention observations), (2) a
 d multiple-group comparison (that is, the single treatment unit is
-d compared to a control group), and (3) a "triple-difference" ITSA,
-d in which a treatment unit is compared to two different sets of
+d compared to a control group), and (3) a "three-group" ITSA, in
+d which a treatment unit is compared to two different sets of
 d controls. Additionally, itsa can estimate treatment effects for
 d multiple sequential treatments. Because itsa is a wrapper for
 d glm, praisk, and betark, all available model options are allowed. d
@@ -32,7 +32,7 @@ d KW: causal inference
 d
 d Requires: Stata version 11
 d
-d Distribution-Date: 20261212
+d Distribution-Date: 20261225
 d
 d Author: Ariel Linden, Linden Consulting Group, LLC
 d Support: email alinden@@lindenconsulting.org

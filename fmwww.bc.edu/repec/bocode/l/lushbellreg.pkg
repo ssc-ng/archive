@@ -1,0 +1,30 @@
+d 'LUSHBELLREG': module to fit Bell, zero-inflated Bell, and hurdle Bell regression
+d
+d  lushbellreg fits regression models for overdispersed counts
+d based on the Bell distribution by maximum likelihood. It fits the
+d Bell regression model of Castellares, Ferrari, and Lemonte
+d (2018), the zero-inflated Bell model of Lemonte, Moreno-Arenas,
+d and Castellares (2020), and a hurdle version. Factor variables,
+d weights, robust and clustered standard errors, svy, margins, and
+d predict are supported. 
+d
+d KW: Bell regression
+d KW: zero-inflated model
+d KW: hurdle model
+d
+d Requires: Stata version 17
+d
+d Distribution-Date: 20261225
+d
+d Author: Eliya Lushiku,  Institute of Finance Management (IFM), Dar es Salaam
+d Support: email eliya.lushiku@@ifm.ac.tz
+d
+f lushbellreg.ado
+f lushbellreg.sthlp
+f lushbellreg_hu_lf.ado
+f lushbellreg_lf.ado
+f lushbellreg_lnb.ado
+f lushbellreg_p.ado
+f lushbellreg_test.do
+f lushbellreg_w.ado
+f lushbellreg_zi_lf.ado

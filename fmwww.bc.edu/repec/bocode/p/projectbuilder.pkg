@@ -15,24 +15,25 @@ d overwrites a do-file you have edited unless you add replace. The
 d tool is self-contained (every file is written by the program, no
 d template folder), uses only Stata's cross-platform file commands,
 d and never overwrites an existing project. Optional companions add
-d power when installed but are never required: convertanything and
-d combineall (author's GitHub), descsave (SSC), srctag/srcfind
-d (author's GitHub), and webdoc2 (author's GitHub). The command
-d leaves the dataset in memory untouched. A test battery ships with
-d the package as an ancillary file; retrieve it with -net get
-d projectbuilder- and run it with -do test_projectbuilder.do-. 
+d power when installed but are never required: convertanything,
+d combineall, srctag/srcfind, datadictionary, and descsave (all on
+d SSC), and webdoc2 (author's GitHub; needs webdoc, which is on
+d SSC). The command leaves the dataset in memory untouched. A test
+d battery ships with the package as an ancillary file; retrieve it
+d with -net get projectbuilder- and run it with -do
+d test_projectbuilder.do-. 
 d
 d KW: reproducible research; project management; workflow; do-files
 d
-d Requires: Stata version 16.0
+d Requires: Stata version 16.1
 d
-d Distribution-Date: 20260730
+d Distribution-Date: 20261225
 d
-d Author: Eric A. Booth, Texas 2036
+d Author: Eric Booth, Texas 2036
 d Support: email eric.a.booth@@gmail.com
 d
 d Author: Elizabeth Teas, Far Harbor, LLC
-d Support: email elizabeth@@farharbor.com
+d Support: email easohns@@gmail.com
 d
 f projectbuilder.ado
 f projectbuilder.sthlp

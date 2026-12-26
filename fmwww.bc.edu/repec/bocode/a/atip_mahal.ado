@@ -1,10 +1,13 @@
-*! atip_mahal.ado v3.0.0  Andres Talavera  INEI/DNCE  22jul2026
+*! atip_mahal.ado v3.1.0  Andres Talavera Cuya  22dic2026
 *! Distribuido bajo licencia GPL v3 (https://www.gnu.org/licenses/gpl-3.0.txt)
 program define atip_mahal, rclass
     version 14
     syntax varlist(numeric min=2) [if] [in], GROUP(varlist) ///
         [ALPHA(real 0.995) GEN(name) GENDIST(name) CLASSIC SUPPORT(real 0.75) ///
-         NSTARTS(integer 20) SEED(integer 12345) GRAPH COMPARE NPOINTS(integer 200)]
+         NSTARTS(integer 20) SEED(integer 12345) GRAPH COMPARE NPOINTS(integer 200) ///
+         LOGaxes TItle(string) XTItle(string) YTItle(string) ///
+         XLABel(string asis) YLABel(string asis) NAME(string) noLEGend]
+    if "`logaxes'" != "" local graph "graph"
     if "`gen'"     == "" local gen "MAHAL_MV"
     if "`gendist'" == "" local gendist "D2_MV"
     marksample touse
@@ -44,7 +47,7 @@ program define atip_mahal, rclass
             exit 198
         }
         mata: atip_mahal_graph("`varlist'", "`grp'", "`touse'", "`gen'", ///
-            ("`classic'"==""), `support', `nstarts', `seed', `thresh', `npoints', ("`compare'"!=""))
+            ("`classic'"==""), `support', `nstarts', `seed', `thresh', `npoints', ("`compare'"!=""), ("`logaxes'"!=""))
     }
 end
 version 14
@@ -158,12 +161,50 @@ real matrix mcd_ref(real matrix Xg, real scalar support, real scalar nstarts)
     S_best = S_best * c_factor
     return(media_best \ S_best)
 }
+// marcas para un eje logaritmico; lnv = valores en ln()
+// rango corto (hasta 7 marcas): 1, 2, 5, 10, 20, 50...
+// rango largo: potencias de 10
+string scalar atip_mahal_marcas(real colvector lnv)
+{
+    real scalar a, b, k, k0, k1, j, i, lo, hi, paso
+    real rowvector m
+    real colvector v, sel
+    string colvector t
+    string scalar num, out
+    a  = min(lnv)/ln(10)
+    b  = max(lnv)/ln(10)
+    k0 = floor(a + 1e-9)
+    k1 = ceil(b - 1e-9)
+    m  = (1, 2, 5)
+    v  = J(0,1,.)
+    t  = J(0,1,"")
+    for (k=k0; k<=k1; k++) {
+        for (j=1; j<=3; j++) {
+            num = (k<0 ? "0." + (-k-1)*"0" + strofreal(m[j]) : strofreal(m[j]) + k*"0")
+            v = v \ (k + log10(m[j]))
+            t = t \ num
+        }
+    }
+    // desde la marca anterior al minimo hasta la siguiente al maximo
+    lo  = max(select(v, v:<=a+1e-9))
+    hi  = min(select(v, v:>=b-1e-9))
+    sel = (v:>=lo) :& (v:<=hi)
+    if (sum(sel) > 7) {
+        paso = ceil((k1 - k0 + 1)/6)
+        sel  = (v:==floor(v)) :& (mod(v, paso):==0)
+    }
+    out = ""
+    for (i=1; i<=rows(v); i++) {
+        if (sel[i]) out = out + t[i] + `" ""' + t[i] + `"" "'
+    }
+    return(out)
+}
 void atip_mahal_graph(string scalar varlist, string scalar grpvar,
                        string scalar touse, string scalar genflag,
                        real scalar usemcd, real scalar support,
                        real scalar nstarts, real scalar seedopt,
                        real scalar thresh, real scalar npoints,
-                       real scalar docompare)
+                       real scalar docompare, real scalar logaxes)
 {
     real matrix X, Xg, refC, refM, S, eigvec
     real colvector g, flag, idx, eigval, theta
@@ -171,7 +212,8 @@ void atip_mahal_graph(string scalar varlist, string scalar grpvar,
     real scalar n, i, ng, ngroups, metodo
     real matrix ellx, elly, grpid_ell, met_ell, allx, ally, allgrp, allflag
     real matrix cenx, ceny, cengrp, cenmet
-    string scalar cmd, note1
+    string scalar cmd, note1, tit, xtit, ytit, xlab, ylab, nom
+    real scalar cen
     string rowvector varnames
     varnames = tokens(varlist)
     if (seedopt >= 0) rseed(seedopt)
@@ -217,9 +259,26 @@ void atip_mahal_graph(string scalar varlist, string scalar grpvar,
             cenmet = cenmet \ metodo
         }
     }
+    // logaxes: las variables estan en ln(); se dibujan en su valor original
+    xlab = st_local("xlabel")
+    ylab = st_local("ylabel")
+    if (logaxes) {
+        if (max(allx) > 30 | max(ally) > 30) {
+            errprintf("logaxes requiere que las dos variables esten en logaritmo natural\n")
+            exit(198)
+        }
+        if (xlab=="") xlab = atip_mahal_marcas(allx)
+        if (ylab=="") ylab = atip_mahal_marcas(ally)
+        allx = exp(allx)
+        ally = exp(ally)
+        ellx = exp(ellx)
+        elly = exp(elly)
+        cenx = exp(cenx)
+        ceny = exp(ceny)
+    }
     stata("preserve")
     stata("clear")
-    stata("set obs " + strofreal(rows(allx) + rows(ellx) + rows(cenx)))
+    stata("quietly set obs " + strofreal(rows(allx) + rows(ellx) + rows(cenx)))
     (void) st_addvar("double", "gx")
     (void) st_addvar("double", "gy")
     (void) st_addvar("double", "ggrp")
@@ -249,18 +308,33 @@ void atip_mahal_graph(string scalar varlist, string scalar grpvar,
     if (docompare) {
         cmd = cmd + `"(scatter gy gx if gtipo==0 & gmet==2, mcolor(orange) msymbol(D) msize(medium)) "'
     }
-    if (docompare) {
+    // posicion del centroide en la leyenda: despues de los puntos y las elipses
+    cen = 3 + ngroups*(docompare ? 2 : 1)
+    if (st_local("legend")!="") {
+        cmd = cmd + `", legend(off) "'
+    }
+    else if (docompare) {
         cmd = cmd + `", "' +
-              sprintf(`"legend(order(1 "No outlier" 2 "Outlier" 3 "Elipse %s" 4 "Elipse %s" 5 "Centroide %s" 6 "Centroide %s") pos(6) rows(2)) "', ///
+              sprintf(`"legend(order(1 "No outlier" 2 "Outlier" 3 "Elipse %s" 4 "Elipse %s" %g "Centroide %s" %g "Centroide %s") pos(6) rows(2)) "', ///
                       (usemcd ? "MCD" : "clasica"), (usemcd ? "clasica" : "MCD"), ///
-                      (usemcd ? "MCD" : "clasica"), (usemcd ? "clasica" : "MCD"))
+                      cen, (usemcd ? "MCD" : "clasica"), cen+1, (usemcd ? "clasica" : "MCD"))
     }
     else {
         cmd = cmd + `", "' +
-              sprintf(`"legend(order(1 "No outlier" 2 "Outlier" 3 "Elipse (%s)" 4 "Centroide") pos(6) rows(1)) "', (usemcd ? "MCD" : "clasica"))
+              sprintf(`"legend(order(1 "No outlier" 2 "Outlier" 3 "Elipse (%s)" %g "Centroide") pos(6) rows(1)) "', (usemcd ? "MCD" : "clasica"), cen)
     }
-    cmd = cmd + sprintf(`"xtitle("%s") ytitle("%s") "', varnames[1], varnames[2]) +
-          `"title("Elipse de tolerancia -- Mahalanobis multivariado") "' + note1
+    tit  = st_local("title")
+    xtit = st_local("xtitle")
+    ytit = st_local("ytitle")
+    nom  = st_local("name")
+    if (tit=="")  tit  = "Elipse de tolerancia -- Mahalanobis multivariado"
+    if (xtit=="") xtit = varnames[1]
+    if (ytit=="") ytit = varnames[2]
+    cmd = cmd + `"xtitle(""' + xtit + `"") ytitle(""' + ytit + `"") title(""' + tit + `"") "' + note1
+    if (logaxes)  cmd = cmd + " xscale(log) yscale(log)"
+    if (xlab!="") cmd = cmd + " xlabel(" + xlab + ")"
+    if (ylab!="") cmd = cmd + " ylabel(" + ylab + (strpos(ylab,",") ? "" : ", angle(0)") + ")"
+    if (nom!="")  cmd = cmd + " name(" + nom + ")"
     stata(cmd)
     stata("restore")
 }

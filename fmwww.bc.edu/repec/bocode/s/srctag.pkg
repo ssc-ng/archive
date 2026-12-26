@@ -15,13 +15,13 @@ d KW: provenance; data lineage; metadata; characteristics; documentation; data m
 d
 d Requires: Stata version 16
 d
-d Distribution-Date: 20261127
+d Distribution-Date: 20261225
 d
-d Author: Eric A. Booth, Texas 2036
+d Author: Eric Booth, Texas 2036
 d Support: email eric.a.booth@@gmail.com
 d
 d Author: Elizabeth Teas, Far Harbor, LLC
-d Support: email elizabeth@@farharbor.com
+d Support: email easohns@@gmail.com
 d
 f srcfind.ado
 f srctag.ado

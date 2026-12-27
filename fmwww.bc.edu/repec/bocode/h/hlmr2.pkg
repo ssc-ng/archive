@@ -1,0 +1,21 @@
+d 'HLMR2': module to compute Nakagawa marginal and conditional R-squared after mixed 
+d
+d    hlmr2 computes the Nakagawa and Schielzeth (2013) marginal and
+d conditional R-squared for linear multilevel models fit by mixed.
+d The marginal R-squared is the share of outcome variance explained
+d by the fixed effects; the conditional R-squared adds the random
+d effects. It handles one or more nested levels, accepts both the
+d sd() and var() labels that estat sd produces, and stores results
+d in r(). 
+d
+d KW: multilevel models; mixed models; hierarchical linear models; R-squared; variance components; Nakagawa
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261226
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f hlmr2.ado
+f hlmr2.sthlp

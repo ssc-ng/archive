@@ -1,0 +1,28 @@
+d 'RATESHRINK': module for empirical-Bayes shrinkage of noisy small-denominator rates 
+d
+d    rateshrink pulls each unit's raw rate toward the overall mean
+d in proportion to how little data supports it, which gives rates
+d stable enough for ranking and benchmarking. It fits Beta-binomial
+d shrinkage for proportions and Poisson-gamma shrinkage for event
+d rates with exposure denominators, estimating the prior by the
+d method of moments or by maximum likelihood, or taking a prior the
+d user supplies. Optional outputs are equal-tailed posterior
+d intervals and, for the Beta-binomial model, a reliability for
+d each unit, the Adams signal-to-noise reliability for comparison,
+d the probability that a unit's true rate is below a benchmark, and
+d the caseload that reaches a target reliability. The reliability
+d options implement the methods in Field, Malone, Dong, Booth, and
+d Hastings (2026), Health Services and Outcomes Research
+d Methodology, https://doi.org/10.1007/s10742-026-00403-x. 
+d
+d KW: empirical Bayes; shrinkage; small-area estimation; beta-binomial; Poisson-gamma; reliability; rates
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261226
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f rateshrink.ado
+f rateshrink.sthlp

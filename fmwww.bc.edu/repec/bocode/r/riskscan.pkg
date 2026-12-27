@@ -1,0 +1,22 @@
+d 'RISKSCAN': module to scan a dataset for k-anonymity re-identification risk 
+d
+d  riskscan measures how exposed a de-identified dataset still is.
+d It groups records by every combination of the named
+d quasi-identifiers, computes each record's cell size k, and
+d reports distinct cells, unique records, records below a threshold
+d (default k < 5), and a cell-size distribution. Options add an
+d l-diversity check on a sensitive variable, a flag variable for
+d at-risk records, and a listing of the smallest cells; returned
+d scalars let a do-file decide whether a file can be released. 
+d
+d KW: k-anonymity; l-diversity; disclosure control; re-identification risk; privacy; data release
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261226
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f riskscan.ado
+f riskscan.sthlp

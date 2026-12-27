@@ -64,6 +64,7 @@ p hkwarrant module to download warrant or warrant's information associated with 
 p hl module to compute Hodges and Lehman (1963) robust measure of location
 p hlist module for horizontally listing values
 p hlm module to invoke and run HLM v6 software from within Stata
+p hlmr2 module to compute Nakagawa marginal and conditional R-squared after mixed 
 p hlp2html module to translate a list of Stata help files to HTML
 p hlp2pdf module to create PDF or PostScript from Stata help file
 p hlp2winpdf module to convert Stata's help files into pdf in Windows environment

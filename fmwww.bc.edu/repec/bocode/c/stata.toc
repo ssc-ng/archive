@@ -245,6 +245,7 @@ p confa module to perform confirmatory factor analysis modeling
 p confall module to plot and display estimates to assess confounding
 p confirmdir module to confirm if a directory exists
 p confnd module to plot and display estimates to assess confounding
+p conformalpred module  to compute split-conformal prediction intervals after regress or poisson
 p confreg module to compute confusion matrix (Accuracy measures) estimated by mixed regression and nlcom
 p confsvy module to assess confounding effects in survey studies 
 p conindex module to perform estimation of concentration indices
@@ -353,4 +354,5 @@ p cvequal module to compute the equality of coefficients of variation (CV) from 
 p cvmtest module to perform a k-sample Cramer-von Mises equality-of-distributions test
 p cvxhull module to compute and plot convex hulls of bivariate data
 p cwmglm module to estimate Cluster Weighted Models (CWM)
+p cxchangelog module to rebuild a cross-wave survey codebook from a long-format crosswalk
 p cycleplot module for cycle plot (month plot or seasonal subseries plot)

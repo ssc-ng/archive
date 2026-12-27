@@ -46,6 +46,7 @@ p raschtest module to estimate parameters of the Rasch model by CML, MML or GEE
 p raschtestv7 module to estimate parameters of the Rasch model by CML, MML or GEE (v7)
 p rasprt module to plot the risk adjusted sequential probability ratio test (+/- risk adjusted cusum)
 p rassign module to perform regression-based test for random assignment to peer groups 
+p rateshrink module for empirical-Bayes shrinkage of noisy small-denominator rates 
 p ratio_plot module to plot ratios and confidence intervals of specified variables
 p rbfmvar module to estimate the Residual-Based Fully Modified VAR (RBFM-VAR) model
 p rbiprobit module to estimate recursive bivariate probit regressions
@@ -208,6 +209,7 @@ p rii module to perform Repeated-Imputation Inference
 p riigen module to generate Variables to Compute the Relative Index of Inequality
 p rioc module to compute Relative improvement over chance (RIOC)
 p riskcalplot module to plot observed and model-predicted risks across values of discrete clinical scores
+p riskscan module to scan a dataset for k-anonymity re-identification risk 
 p ritest module to perform randomization inference and permutation tests
 p rkqte module for estimation and robust inference for quantile treatment effects (QTE) in regression kink designs (RKD)
 p rmanova module to estimate repeated measures ANOVA

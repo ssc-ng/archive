@@ -1,0 +1,22 @@
+d 'CXCHANGELOG': module to rebuild a cross-wave survey codebook from a long-format crosswalk
+d
+d  cxchangelog reads a long-format crosswalk of a multi-wave survey
+d instrument, with one row per concept per wave in .xlsx or .csv,
+d and writes a codebook: an items-by-wave grid of question wording
+d and per-wave counts of items added, removed, and reworded.
+d Optional sheets cover response options and study coverage, and it
+d can compare the crosswalk with an earlier saved version. Output
+d is one workbook or a set of .csv files; the data in memory are
+d not changed. 
+d
+d KW: urvey; codebook; crosswalk; questionnaire; question wording; multi-wave survey
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261226
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f cxchangelog.ado
+f cxchangelog.sthlp

@@ -1,0 +1,44 @@
+d 'ECOBOUNDS': module for partial identification and policy microsimulation
+d
+d  ECOBOUNDS computes identification bounds for weighted
+d finite-state allocation models under incomplete information. It
+d supports robust policy comparisons under a common latent-state
+d coupling, endpoint allocation witnesses, assumption-specific
+d confidence-set projections, simultaneous uncertainty bands, and
+d distributional vulnerability analysis. The package is designed
+d for applications in applied econometrics, policy microsimulation,
+d household welfare, environmental economics, and energy economics. d
+d KW: identification bounds
+d KW: policy microsimulation
+d
+d Requires: Stata version 17
+d
+d Distribution-Date: 20261226
+d
+d Author: Badr ABOUFARASSE,  University of Bordeaux 
+d Support: email badr.aboufarasse@@gmail.com
+d
+f ecobounds.ado
+f ecobounds.sthlp
+f ecobounds_bandinfer.ado
+f ecobounds_bandinfer.sthlp
+f ecobounds_clusterbands.ado
+f ecobounds_clusterbands.sthlp
+f ecobounds_costbands.ado
+f ecobounds_costbands.sthlp
+f ecobounds_cv.ado
+f ecobounds_cv.sthlp
+f ecobounds_example.do
+f ecobounds_gap.ado
+f ecobounds_gap.sthlp
+f ecobounds_gapbands.ado
+f ecobounds_gapbands.sthlp
+f ecobounds_gapinfer.ado
+f ecobounds_gapinfer.sthlp
+f ecobounds_gapproj.ado
+f ecobounds_gapproj.sthlp
+f ecobounds_infer.ado
+f ecobounds_infer.sthlp
+f ecobounds_popinfer.ado
+f ecobounds_popinfer.sthlp
+f ECOBOUNDS_User_Manual.pdf

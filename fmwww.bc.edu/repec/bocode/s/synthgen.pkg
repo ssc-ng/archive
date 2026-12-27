@@ -1,0 +1,27 @@
+d 'SYNTHGEN': module to generate a rank-preserving synthetic stand-in dataset
+d
+d   synthgen builds a synthetic dataset that behaves like the
+d source, using a Gaussian copula with empirical margins. It draws
+d new rows rather than copying source rows, though a drawn row can
+d match a real record by chance, and each run counts how many do.
+d Every synthetic value is an observed value, each variable's
+d distribution and missing share are reproduced, and rank
+d correlations between variables are preserved. String and
+d identifier-like variables are refused. Each run reports the
+d largest standardized mean gap, the largest rank-correlation gap,
+d and the number of synthetic rows that duplicate a real record. 
+d
+d KW:  synthetic data; privacy; disclosure; copula; data sharing
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261226
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+d Author: Elizabeth Teas, Far Harbor, LLC
+d Support: email easohns@@gmail.com
+d
+f synthgen.ado
+f synthgen.sthlp

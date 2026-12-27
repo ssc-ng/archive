@@ -496,4 +496,5 @@ p syndatakit module to generate synthetic econometric and financial data
 p synlight module to highlight syntax in SMCL and translate to HTML format
 p synth module to implement Synthetic Control Methods for Comparative Case Studies
 p synth2 module to implement synthetic control method (SCM) with placebo tests, robustness test and visualization
+p synthgen module to generate a rank-preserving synthetic stand-in dataset
 p sysport module to zip system directories for porting to another machine

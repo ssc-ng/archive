@@ -1,0 +1,29 @@
+d 'EDGARGEO': module to load geographic revenue breakdowns from SEC EDGAR filings
+d
+d  edgargeo loads a bundled snapshot of geographic, segment and
+d long-lived asset lines extracted from SEC EDGAR Form 10-K, 20-F
+d and 40-F filings. The snapshot dated 23 December 2026 covers 421
+d listed companies and 10,148 rows (395 Form 10-K filers, 23 Form
+d 20-F filers and 3 Form 40-F filers). Geography labels are kept
+d exactly as filed and never merged into a plain country label.
+d Each row keeps its filing accession number so any figure can be
+d traced back to the filing. Options filter by ticker, fiscal year,
+d line type (revenue, segment or long_lived_assets) and label text.
+d The dataset page and methodology are at
+d https://metricshour.com/research/datasets/geo-revenue/ and the
+d archived snapshot is DOI 10.5281/zenodo.25561454. 
+d
+d KW: EDGAR
+d KW: geocoding
+d KW: financial statements
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261226
+d
+d Author: Onyedika Nwankwo,  MetricsHour
+d Support: email metricshour@@gmail.com
+d
+f edgargeo.ado
+f edgargeo.sthlp
+f edgargeo_data.csv

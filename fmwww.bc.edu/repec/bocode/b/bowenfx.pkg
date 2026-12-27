@@ -1,0 +1,39 @@
+d 'BOWENFX': module to perform Bowen's (2012) decomposition of a total interaction effect
+d
+d     bowenfx computes, for an already-estimated nonlinear model of
+d the form Y = G(u) = G(b0 + b1*F + b2*M + b3*F#M + b4*Z),     the
+d Total, Structural, and Secondary interaction effect, each
+d indicating how "focus" variable F's effect on Y varies     with
+d "moderator" variable M. The program performs Bowen's (2012)
+d decomposition of the Total interaction effect in a	 nonlinear
+d model (which is NOT the coefficient (b3) on the interaction
+d variable, see Ai and Norton (2003)). Per Bowen,     the Total
+d interaction effect confounds two interaction effects: a
+d Structural effect arising from the model's	 nonlinearity and a
+d Secondary effect due to including an interaction variable (F#M)
+d in the model.  Bowen's method     permits identification and
+d testing of the theoretically correct Secondary interaction effect
+d that arises only from the	presence of the interaction
+d variable in the model. The program also (optionally) computes the
+d marginal effect of F,     which can take Full, Structural and Net
+d forms. 
+d
+d KW: nonlinear models
+d KW: interaction effects
+d
+d Requires: Stata version 
+d
+d Distribution-Date: 20261226
+d
+d Author: Harry Bowen,  Queens University of Charlotte
+d Support: email bowenh@@queens.edu
+d
+f bowenfx.ado
+f bowenfx.sthlp
+f ../m/mfbowenfx.ado
+f ../m/mfbowenfx.sthlp
+f ../x/xtbowenfx.ado
+f ../x/xtbowenfx.sthlp
+f ../x/xtmfbowenfx.ado
+f ../x/xtmfbowenfx.sthlp
+f ../g/Guide_to_bowenfx_and_mfbowenfx.pdf

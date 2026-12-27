@@ -1,0 +1,22 @@
+d 'CONFORMALPRED': module  to compute split-conformal prediction intervals after regress or poisson
+d
+d    conformalpred wraps a regress or poisson model and adds
+d prediction intervals that do not assume normal or equal-variance
+d errors. It splits the estimation sample, refits on the training
+d part, and takes a quantile of the absolute prediction errors on
+d the calibration part, so the intervals' coverage holds in finite
+d samples for any error distribution. Bounds are also written for
+d observations with a missing outcome, so holdout data can be
+d scored directly. 
+d
+d KW: conformal prediction; prediction intervals; distribution-free; regression; Poisson; uncertainty quantification
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261226
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f conformalpred.ado
+f conformalpred.sthlp

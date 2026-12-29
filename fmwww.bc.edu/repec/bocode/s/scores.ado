@@ -1,4 +1,4 @@
-*! version 2.2.2  20july2018
+*! version 2.4.0  27dec2026
 
 program define scores, byable(onecall) sortpreserve
   version 9.2
@@ -8,11 +8,16 @@ program define scores, byable(onecall) sortpreserve
   local opt = trim(subinstr("`opt'","=","",1))
   gettoken vars 0 : 0, match(parns)
   local 0 = "`vars' `0'"
-  syntax varlist(numeric) [if] [in] [fweight aweight iweight] [, minvalid(integer 1) nv(integer 1) SCore(name) MINval(integer 0) MAXval(integer 0) P(real 50) ENDshift(real 0) Center(real 0.5) Auto replace]
+  syntax varlist(numeric) [if] [in] [fweight aweight iweight] [, MINVALID MINVALID2(string) NV NV2(string) SCore(name) MINval(integer 0) MAXval(integer 0) P(real 50) ENDshift(real 0) Center(real 0.5) Auto REVerse(varlist numeric) replace]
   marksample touse, nov
-  if `nv' != 1 {
-    local minvalid = `nv'
-  }
+  // number of valid values required: #, or a fraction and a minimum; without argument: 2/3, 3
+  if "`nv2'" != "" & trim("`nv2'") != "1" local minvalid2 "`nv2'"
+  else if "`nv'" != "" & "`nv2'" == "" local minvalid "minvalid"
+  if "`minvalid'" != "" & "`minvalid2'" == "" local minvalid2 "2/3, 3"
+  if "`minvalid2'" == "" local minvalid2 "1"
+  _scores_minvalid `minvalid2'
+  local mvfrac = r(frac)
+  local minvalid = r(min)
   if ("`score'"=="c") {
     local score = "centered"
   }
@@ -54,10 +59,19 @@ program define scores, byable(onecall) sortpreserve
       version 11.2
     }
   }
+  if "`reverse'" != "" {
+    local notin : list reverse - varlist
+    if "`notin'" != "" {
+      display as error "{hi:reverse(`notin')}: items to be reversed must be elements of {hi:varlist}"
+      display "-scores- not executed"
+      exit 498
+    }
+  }
   if ("`varlist'")==("`newv'") {
     tempvar nv
 	qui gen `nv' = `varlist'
 	local varlist = "`nv'"
+	if "`reverse'" != "" local reverse = "`nv'"
   }
   if subinword("`varlist'","`newv'"," ",.) != "`varlist'" {
     display as error "{hi:newvar (`newv')} may not be an element of {hi:varlist (`varlist')}"
@@ -79,7 +93,7 @@ program define scores, byable(onecall) sortpreserve
   if "`opt'"=="pctile" {
     if float(`p') <= 0 | float(`p') >= 100 {
       display as error "To specify the {hi:#th} percentile a value of the open interval {hi:]0,100[} must be used"
-      display "-scores- not executed
+      display "-scores- not executed"
       exit 498
     }
     local egenopt = ", p(`p')"
@@ -87,14 +101,14 @@ program define scores, byable(onecall) sortpreserve
   if "`score'"=="prop" {
     if float(`endshift') < 0 | float(`endshift') >= .5 {
       display as error "To shift the endpoints of the proportion [0,1]" _n "{hi:endshift} must be a value of the half open interval {hi:[0,0.5[}"
-      display "-scores- not executed
+      display "-scores- not executed"
       exit 498
     }
   }
   if "`score'"=="sprop" {
     if float(`center') < 0 | float(`center') > 1 {
       display as error "The {hi:center} of a shrunken proportion must be a value of the closed interval {hi:[0,1]}"
-      display "-scores- not executed
+      display "-scores- not executed"
       exit 498
     }
   }
@@ -109,13 +123,17 @@ program define scores, byable(onecall) sortpreserve
     exit 498
   }
   local k: word count `varlist'
+  if `mvfrac' < . {  // fraction of the variables, rounded up, but not less than the minimum
+    local minvalid = min(`k', max(`minvalid', ceil(`k'*`mvfrac' - 1e-9)))
+    display as text "(minvalid: at least " as result `minvalid' as text " of " as result `k' as text " variables must have valid values)"
+  }
   if (`minvalid' > `k') {
     display as error "value specified in {hi:minvalid({it:#})} may not be greater than"
     display as error "the number of variables specified in {hi:={it:function}(varlist)} (=`k')"
     display "-scores- not executed"
     exit 498
   }
-  if inlist("`score'","pomp","prop","sprop") {
+  if inlist("`score'","pomp","prop","sprop") | "`reverse'" != "" {
     if "`auto'"=="auto" {
       foreach vname of varlist `varlist' {
         local vlab: value label `vname'
@@ -142,14 +160,35 @@ program define scores, byable(onecall) sortpreserve
     }
     if (`minval'>=`maxval') {
       display as error "{hi:minval({it:#})} and {hi:maxval({it:#})} options should allow {hi:minval} to be less than {hi:maxval}"
+      if "`reverse'" != "" display as error "({hi:reverse()} requires {hi:minval()} and {hi:maxval()}, or {hi:auto})"
       display "-scores- not executed"
       exit 498
     }
   }
+  if "`reverse'" != "" {  // use recoded copies of reversed items: minval + maxval - old value
+    local items = ""
+    local i = 0
+    foreach vname of varlist `varlist' {
+      if `: list vname in reverse' {
+        local ++i
+        tempvar rev`i'
+        qui gen double `rev`i'' = `minval' + `maxval' - `vname'
+        local items "`items' `rev`i''"
+        if inlist("`score'","pomp","prop","sprop")==0 {  // otherwise checked below
+          qui sum `vname' if `touse'
+          if r(N) > 0 & (r(min) < `minval' | r(max) > `maxval') {
+            di "Warning: Value(s) of reversed item {hi:`vname'} outside of the range {hi:minval(`minval')} to {hi:maxval(`maxval')}."
+          }
+        }
+      }
+      else local items "`items' `vname'"
+    }
+    local varlist "`items'"
+  }
   if "`replace'"=="" {
     capture confirm new var `newv'
     if _rc > 0 {
-      di as error "variable {bf:`newv'} already defined
+      di as error "variable {bf:`newv'} already defined"
 	  exit 110
     }
 	else qui gen `newv' = .
@@ -248,4 +287,44 @@ program define scores, byable(onecall) sortpreserve
     qui replace `newv' = `tmpscore'
   }
   qui sum `newv' if `touse' [`weight' `exp']  //  to create returns of -summarize- of the scores created
+end
+
+
+// parse option minvalid(): # or fraction[, #]
+program define _scores_minvalid, rclass
+  version 9.2
+  gettoken a b : 0, parse(",")
+  gettoken comma b : b, parse(",")
+  local a = trim("`a'")
+  local b = trim("`b'")
+  local ok = regexm("`a'", "^[0-9]*[.]?[0-9]*(/[0-9]+)?$") & "`a'" != ""
+  local x = .
+  if `ok' capture local x = `a'
+  if `x' >= . local ok = 0
+  if `ok' & `x' >= 1 {
+    if `x' != int(`x') | "`comma'" != "" local ok = 0
+  }
+  local m = 3
+  if `ok' & "`comma'" != "" {
+    capture confirm integer number `b'
+    if _rc local ok = 0
+    else {
+      local m = `b'
+      if `m' < 1 local ok = 0
+    }
+  }
+  if !`ok' {
+    display as error "invalid option {hi:minvalid()}: specify the number of valid values, e.g., {hi:minvalid(6)},"
+    display as error "or a fraction (less than 1) and the minimum number, e.g., {hi:minvalid(2/3, 3)}"
+    display "-scores- not executed"
+    exit 498
+  }
+  if `x' > 0 & `x' < 1 {
+    return scalar frac = `x'
+    return scalar min = `m'
+  }
+  else {
+    return scalar frac = .
+    return scalar min = `x'
+  }
 end

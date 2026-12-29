@@ -150,6 +150,23 @@ capture noisily {
 }
 report `=_rc' "hurdle Bell matches benchmark and logit"
 
+capture noisily {
+    foreach o in "" "inflate(smoker gender)" "hurdle(smoker gender)" {
+        quietly lushbellreg cells smoker gender [fw=freq], `o'
+        assert e(N) == 511
+        assert e(N_zero) == 314
+    }
+    preserve
+    expand freq
+    foreach o in "" "inflate(smoker gender)" "hurdle(smoker gender)" {
+        quietly lushbellreg cells smoker gender, `o'
+        assert e(N) == 511
+        assert e(N_zero) == 314
+    }
+    restore
+}
+report `=_rc' "e(N_zero) uses frequency weights"
+
 expand freq
 generate id = _n
 generate psu = ceil(_n/10)

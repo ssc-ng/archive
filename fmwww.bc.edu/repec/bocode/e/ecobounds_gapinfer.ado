@@ -1,4 +1,4 @@
-*! ecobounds_gapinfer 0.7.1 26dec2026
+*! ecobounds_gapinfer 0.7.2 26dec2026
 program define ecobounds_gapinfer, rclass
     version 17.0
     syntax , CP(real) CN(real) DP(real) DN(real) K(real) N(real) DELTA(real) [Level(real 95)]

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0  24dec2026}{...}
+{* *! version 1.0.1  28dec2026}{...}
 {vieweralsosee "[R] poisson" "help poisson"}{...}
 {vieweralsosee "[R] nbreg" "help nbreg"}{...}
 {vieweralsosee "[R] zip" "help zip"}{...}
@@ -177,7 +177,7 @@ Log Bell numbers are computed from Dobinski's formula. The largest count allowed
 {p 4 4 2}{cmd:lushbellreg} stores the usual {helpb ml} results in {cmd:e()}, and also:
 
 {synoptset 16 tabbed}{...}
-{synopt:{cmd:e(N_zero)}}number of zero observations{p_end}
+{synopt:{cmd:e(N_zero)}}number of zero observations; frequency weights are applied{p_end}
 {synopt:{cmd:e(r2_p)}}pseudo-R-squared, when the constant-only model is fit{p_end}
 {synopt:{cmd:e(cmd)}}{cmd:lushbellreg}{p_end}
 {synopt:{cmd:e(model)}}{cmd:bell}, {cmd:zibell}, or {cmd:hbell}{p_end}
@@ -201,3 +201,10 @@ models for count data. {it:Journal of Applied Statistics} 47: 265-286.
 {p 4 4 2}
 Eliya Lushiku, Department of Economics, Institute of Finance Management (IFM),
 Dar es Salaam, Tanzania. eliya.lushiku@ifm.ac.tz
+
+
+{marker ack}{...}
+{title:Acknowledgment}
+
+{pstd}
+Choonjoo Lee reported that {cmd:e(N_zero)} ignored frequency weights in version 1.0.0 and suggested the correction.

@@ -1,11 +1,11 @@
-*! ecobounds 0.7.1 26dec2026
+*! ecobounds 0.7.2 26dec2026
 program define ecobounds, rclass
     version 17.0
     gettoken action 0 : 0, parse(" ,")
     if "`action'"=="buildinfo" {
-        return local build "0.7.1"
+        return local build "0.7.2"
         return local features "solve compare check report infer popinfer clusterbands costbands bandinfer gap gapinfer gapproj gapbands"
-        di as result "ecobounds build 0.7.1 -- policy microsimulation"
+        di as result "ecobounds build 0.7.2 -- policy microsimulation"
         exit
     }
     if "`action'"=="gapbands" {
@@ -175,7 +175,7 @@ program define ecobounds, rclass
         // Keep the legacy compatibility marker for older readers.
         char _dta[ecobounds_version] "0.1.0-alpha"
         char _dta[ecobounds_schema] "1"
-        char _dta[ecobounds_software_version] "0.7.1"
+        char _dta[ecobounds_software_version] "0.7.2"
         char _dta[ecobounds_tol] "`tol'"
         char _dta[ecobounds_action] "`action'"
         char _dta[ecobounds_outcomes] "`varlist'"
@@ -285,7 +285,9 @@ real matrix _ecb_binary(real matrix C, real matrix A, real colvector w,
     mx=min((1,hi[2],1-lo[1],m0+cap))
     if (mn>mx+tol) _ecb_fail("incompatible binary margins/support",g,498)
     if (mn>mx) mn=mx
-    scale=max((1,max(abs(C))))
+    // Positive objective scaling, including costs below one; zero is unchanged.
+    scale=max(abs(C))
+    if (scale==0) scale=1
     d=(C[,2]:/scale)-(C[,1]:/scale)
     x=selectindex(free)
     P=J(rows(w)*2,2,0)
@@ -338,7 +340,9 @@ real colvector _ecb_lp_binary_reduced(real matrix C, real matrix A, real colvect
     U=max((0,min((1,high/cap))))
     wf=w[x]:/cap
     p=fixed
-    scale=max((1,max(abs(C))))
+    // Positive objective scaling, including costs below one; zero is unchanged.
+    scale=max(abs(C))
+    if (scale==0) scale=1
     d=C[x,2]:/scale-C[x,1]:/scale
     // A one-variable feasible interval or a fully fixed total at either endpoint
     // needs no numerical optimization. This is exact LP presolve.
@@ -412,7 +416,9 @@ real colvector _ecb_lp_retry(real matrix C, real matrix A, real colvector w,
     m0=w'*B
     l=(lo-m0):/cap; u=(hi-m0):/cap
     obj=J(1,k,0)
-    scale=max((1,max(abs(C))))
+    // Positive objective scaling, including costs below one; zero is unchanged.
+    scale=max(abs(C))
+    if (scale==0) scale=1
     for (z=1;z<=k;z++) {
         i=hh[z]; j=ss[z]
         if (mode==1) {
@@ -526,7 +532,9 @@ real colvector _ecb_lp_one(real matrix C, real matrix A, real colvector w,
         I[t,]=((ss:==j):*w[hh])'; bi[t]=hi[j]
     }
     c=vec(C')
-    scale=max((1,max(abs(c[ix]))))
+    // Scale allowed objective coefficients even when all are smaller than one.
+    scale=max(abs(c[ix]))
+    if (scale==0) scale=1
     obj=(w[hh]:*(c[ix]:/scale))'
     lp=LinearProgram()
     lp.setCoefficients(obj)

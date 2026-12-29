@@ -97,6 +97,9 @@ program define PredictCmean
 	local p = e(p_lag)
 
 	tempvar xb eta xi xicomplete
+	tempname b
+	matrix `b' = e(b)
+	local k0 = colsof(`b') - `p'
 	quietly _predict double `xb' if `touse', xb equation(`dv')
 
 	quietly gen double `xi' = 0 if `touse'
@@ -106,7 +109,7 @@ program define PredictCmean
 		tempvar lagy lagxb term
 		quietly gen double `lagy'  = L`k'.`dv' if `touse'
 		quietly gen double `lagxb' = L`k'.`xb' if `touse'
-		quietly gen double `term'  = _b[ar:rho`k'] * (logit(`lagy') - `lagxb') if `touse'
+		quietly gen double `term'  = el(`b', 1, `k0' + `k') * (logit(`lagy') - `lagxb') if `touse'
 		quietly replace `xi' = `xi' + `term' if `touse' & !missing(`term')
 		quietly replace `xicomplete' = 0 if `touse' & missing(`term')
 	}

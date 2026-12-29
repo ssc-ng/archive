@@ -11,9 +11,9 @@ d VIF calculations based on the original regressors, this approach
 d measures multicollinearity in    the actual regression model
 d underlying each estimator. The command supports high-dimensional
 d fixed effects, categorical	interactions, and weighted
-d estimation.  It can be used independently or after standard STATA
-d estimation commands, such as	   regress, xtreg, areg, and
-d reghdfe. 
+d estimation.  It can be used independently or after standard Stata
+d estimation commands, such as	   regress, xtreg, areg, reghdfe,
+d xtgls, xtgls2, xtregar, ivregress, ivreg2, xtivreg2, xtivreg. 
 d
 d KW: panel data
 d KW: variance inflation factor
@@ -21,7 +21,7 @@ d KW: VIF
 d
 d Requires: Stata version 11.2 and ivreg2, ranktest from SSC (q.v.) 
 d
-d Distribution-Date: 20261210
+d Distribution-Date: 20261228
 d
 d Author: Manh Hoang-Ba ,  NA
 d Support: email hbmanh9492@@gmail.com

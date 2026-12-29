@@ -1,0 +1,20 @@
+d 'XTAR1': module to provide the Wooldridge robust test for firat-order serial correlation. 
+d
+d  xtar1 is a post-estimation command used to test for serial
+d correlation. It implements the regression-based tests discussed
+d by Wooldridge (2010).  The test is chosen according to the last
+d estimation command. 
+d
+d KW: time series
+d KW: panel data
+d KW: autocorrelation
+d
+d Requires: Stata version 14
+d
+d Distribution-Date: 20261228
+d
+d Author: Manh Hoang-Ba ,  NA
+d Support: email hbmanh9492@@gmail.com
+d
+f xtar1.ado
+f xtar1.sthlp

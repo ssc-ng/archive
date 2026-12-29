@@ -1,4 +1,4 @@
-*! ecobounds_gapproj 0.7.1 26dec2026
+*! ecobounds_gapproj 0.7.2 26dec2026
 program define ecobounds_gapproj, rclass
     version 17.0
     syntax , PLO(real) PHI(real) DPL(real) DPU(real) DNL(real) DNU(real) TLO(real) THI(real) DELTA(real)

@@ -9,14 +9,20 @@ d jointly in a single exact conditional maximum likelihood. This is
 d possible because the recursive substitution of Rocha and
 d Cribari-Neto (2009) and Ferreira, Figueroa-Zuniga, and de Castro
 d (2015) yields a closed-form conditional beta density at each time
-d period, given the AR(k) history. 
+d period, given the AR(k) history. After estimation, betark
+d displays a table of residual autocorrelations at lags 1 through
+d k.  The untransformed row uses the standardized residuals from
+d the marginal mean (before the AR adjustment), and the transformed
+d row uses the standardized one-step-ahead conditional residuals
+d (predict option rstandard). Transformed autocorrelations close to
+d zero indicate that the AR(k) adjustment is adequate. 
 d
 d KW: Beta regression
 d KW: autoregressive errors
 d
 d Requires: Stata version 11
 d
-d Distribution-Date: 20261208
+d Distribution-Date: 20261227
 d
 d Author: Ariel Linden, Linden Consulting Group, LLC
 d Support: email alinden@@lindenconsulting.org

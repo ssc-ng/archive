@@ -1,4 +1,4 @@
-*! ecobounds_popinfer 0.7.1 26dec2026
+*! ecobounds_popinfer 0.7.2 26dec2026
 program define ecobounds_popinfer, rclass
     version 17.0
     syntax varlist(numeric min=1 max=2), TYPE(varname numeric) GROUP(varname numeric) STATE(varname numeric) TYPECOUNT(varname numeric) STATECOUNT(varname numeric) NTOTAL(real) STOTAL(real) [ALLOWED(varname numeric) Level(real 95) MAXCELLS(integer 2000000) TOL(real 1e-8)]

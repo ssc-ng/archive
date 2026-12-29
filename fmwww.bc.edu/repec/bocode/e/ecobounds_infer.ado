@@ -1,4 +1,4 @@
-*! ecobounds_infer 0.7.1 26dec2026
+*! ecobounds_infer 0.7.2 26dec2026
 program define ecobounds_infer, rclass
     version 17.0
     syntax varlist(numeric min=1 max=2), ID(varname numeric) STATE(varname numeric) GROUP(varname numeric) WEIGHT(varname numeric) COUNTS(string) [ALLOWED(varname numeric) Level(real 95) METHOD(string) MAXCELLS(integer 2000000) TOL(real 1e-8)]

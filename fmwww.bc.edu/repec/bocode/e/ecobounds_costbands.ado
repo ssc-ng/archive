@@ -1,4 +1,4 @@
-*! ecobounds_costbands 0.7.1 26dec2026
+*! ecobounds_costbands 0.7.2 26dec2026
 program define ecobounds_costbands, rclass
     version 17.0
     syntax varname(numeric), ID(varname numeric) STATE(varname numeric) DRAW(varname numeric) RANGE(varname numeric) SAVING(string) [Level(real 95) REPLACE]

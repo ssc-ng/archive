@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 2.2.2  20july2018}{...}
+{* *! version 2.4.0  27dec2026}{...}
 {cmd:help scores}
 {hline}
 
@@ -37,10 +37,12 @@ where the syntax of {it:fcn} is
 {syntab:Main}{p2colset 7 24 24 2}
 {p2col:{opt mi{ul on}nv{ul off}alid(#)}}minimum number of variables with valid values;
          default is {cmd:(1)}{p_end}
+{p2col:{opt mi{ul on}nv{ul off}alid(f, #)}}at least the fraction {it:f} of the variables, but no fewer than {it:#}, with valid values{p_end}
+{p2col:{opt mi{ul on}nv{ul off}alid}}the same as {cmd:minvalid(2/3, 3)}{p_end}
 {p2col:{opt sc:ore(argument)}}transformation of mean scores according to {it:argument}{p_end}
-{p2col:{opt min:val(#)}}theoretically lowest value of scale items - use with transformation argument {it:pomp}, {it:prop}, or {it:sprop};
+{p2col:{opt min:val(#)}}theoretically lowest value of scale items - use with transformation argument {it:pomp}, {it:prop}, or {it:sprop}, or with {opt rev:erse()};
          default is {cmd:(0)}{p_end}
-{p2col:{opt max:val(#)}}theoretically highest value of scale items - use with transformation argument {it:pomp}, {it:prop}, or {it:sprop};
+{p2col:{opt max:val(#)}}theoretically highest value of scale items - use with transformation argument {it:pomp}, {it:prop}, or {it:sprop}, or with {opt rev:erse()};
          default is {cmd:(0)}{p_end}
 {p2col:{opt end:shift(#)}}value added to lower end (0) and subtracted from upper end (1) of scores transformed to proportions - use with transformation argument {it:prop};
          default is {cmd:(0)} (= no shift of ends){p_end}
@@ -48,7 +50,8 @@ where the syntax of {it:fcn} is
          default is {cmd:(0.5)}{p_end}
 {p2col:{opt p(#)}}the #th percentiles of variables with valid values  - use with function {it:pctile};
          default is {cmd:(50)} (= medians){p_end}
-{p2col:{opt a:uto}}determine range of values of scale items automatically - use with transformation argument {it:pomp}, {it:prop}, or {it:sprop}{p_end}
+{p2col:{opt a:uto}}determine range of values of scale items automatically - use with transformation argument {it:pomp}, {it:prop}, or {it:sprop}, or with {opt rev:erse()}{p_end}
+{p2col:{opt rev:erse(varlist)}}items to be reversed before calculating the scores - requires {opt min:val(#)} and {opt max:val(#)}, or {opt a:uto}{p_end}
 {p2col:{opt replace}}replace existing variable by {it:newvar}{p_end}
 
 {syntab:Sub (arguments of {hi:score()})}
@@ -81,20 +84,20 @@ a transformation of the scores to{p_end}
 {p 4 6 2}
 - z-scores,{p_end}
 {p 4 6 2}
-- z/2-scores, i.e. z-scores divided by 2 (see: Gelman, A. (2008) {browse "https://onlinelibrary.wiley.com/doi/abs/10.1002/sim.3107":Scaling regression inputs by dividing by two standard deviations}. {it:Statistics in Medicine}, {it:27}, 
+- z/2-scores, i.e. z-scores divided by 2 (see: Gelman, A. (2008) {browse "https://doi.org/10.1002/sim.3107":Scaling regression inputs by dividing by two standard deviations}. {it:Statistics in Medicine}, {it:27}, 
 2865-2873),{p_end}
 {p 4 6 2}
 - scores centered at the overall (group) mean,{p_end}{p 4 6 2}
-- scores divided by 2 standard deviations (see: Gelman, A. (2008) {browse "https://onlinelibrary.wiley.com/doi/abs/10.1002/sim.3107":Scaling regression inputs by dividing by two standard deviations}. {it:Statistics in Medicine}, {it:27},
+- scores divided by 2 standard deviations (see: Gelman, A. (2008) {browse "https://doi.org/10.1002/sim.3107":Scaling regression inputs by dividing by two standard deviations}. {it:Statistics in Medicine}, {it:27},
  2865-2873),{p_end}{p 4 6 2}
 - POMP (= {hi:p}ercent {hi:o}f {hi:m}aximum {hi:p}ossible) scores with 0 and 100 as minimum
 and maximum possible values (see: Cohen, P., Cohen, J., Aiken, L.S., &
-West, S.G. (1999). {browse "http://www.informaworld.com/smpp/content~content=a785043286~db=all~order=page":The problem of units and the circumstance for POMP}. {it:Multivariate Behavioral Research}, {it:34}, 315-346),{p_end}
+West, S.G. (1999). {browse "https://doi.org/10.1207/S15327906MBR3403_2":The problem of units and the circumstance for POMP}. {it:Multivariate Behavioral Research}, {it:34}, 315-346),{p_end}
 {p 4 6 2}
 - the proportion of maximum possible scores with 0 and 1 as minimum and maximum possible scores, or{p_end}
 {p 4 6 2}
 - the shrunken proportion of maximum possible scores with values in the open interval ]0,1[ (see: Smithson, M. &
-Verkuilen, J. (2006). {browse "http://psycnet.apa.org/journals/met/11/1/54/":A better lemon squeezer? Maximum-likelihood regression with beta-distributed dependent variables}. {it:Psychological Methods}, {it:11}, 54-71).{p_end}
+Verkuilen, J. (2006). {browse "https://doi.org/10.1037/1082-989X.11.1.54":A better lemon squeezer? Maximum-likelihood regression with beta-distributed dependent variables}. {it:Psychological Methods}, {it:11}, 54-71).{p_end}
 
 {p 4 4 2}
 The transformation arguments {it:pomp}, {it:prop}, and {it:sprop} require to specify the minimum and
@@ -102,6 +105,12 @@ maximum values possible of the items listed in {hi:{it:varlist}} by using the
 options {hi:minval({it:#})} and {hi:maxval({it:#})}. Alternatively, if all items listed
 in {hi:{it:varlist}} have value labels defining the same range of values, the minimum and maximum possible values
 can be determined automatically by using the option {hi:auto}.
+
+{pstd}
+If items are worded in the opposite direction, use the option {hi:reverse({it:varlist})}. The scores are
+then calculated using minval + maxval - (original value) of these items. This requires to specify the minimum
+and maximum values possible by using the options {hi:minval({it:#})} and {hi:maxval({it:#})} (or {hi:auto}). The
+original variables remain unchanged.
 
 {pstd}
 POMP scores are calculated by POMP = 100*(raw - min)/(max - min) with raw = original mean score of variables (items) with
@@ -148,7 +157,21 @@ variable generated.
 
 {phang}
 {opt mi{ul on}nv{ul off}alid(#)} specifies how many variables must have valid values for calculating a score. If
-the number of valid values is less than {it:#} the resulting score will be set to missing.
+the number of valid values is less than {it:#} the resulting score will be set to missing. If
+the option is not specified, one valid value is sufficient.
+
+{pmore}
+{opt minvalid(f, #)} requires that at least the fraction {it:f} (less than 1) of the variables has valid values,
+rounded up, but no fewer than {it:#} variables (all variables if there are fewer than {it:#}); {it:#} is 3 if omitted. The
+resulting number is displayed.
+
+{pmore}
+{opt minvalid} without argument is the same as {cmd:minvalid(2/3, 3)}: at least two thirds of the variables, but no fewer
+than three, must have valid values, e.g., 3 of 3, 3 of 4, 4 of 5, 4 of 6, 6 of 8, or 7 of 10. This is a compromise: cases
+with only a few missing values are not lost, whereas scores based on only one or two items are avoided.
+
+{pmore}
+{cmd:nv} can be used instead of {cmd:minvalid} in all three forms.
 
 {phang}
 {opt sc:ore(argument)} requests a transformation of the scores. This will only work if mean
@@ -185,6 +208,14 @@ automatically. {hi:auto} requires that all items listed in {hi:{it:varlist}} hav
 the same range of values. This option overrides values specified using {hi:minval({it:#})} and
 {hi:maxval({it:#})} (only useful if percents or (shrunken) proportions of maximum possible scores
 have been requested by {hi:score(pomp)}, {hi:score(prop)}, or {hi:score(sprop)}).
+
+{phang}
+{opt rev:erse(varlist)} specifies the items to be reversed before the scores are calculated. All
+of them must be included in the {it:varlist} of {hi:{it:fcn}({it:varlist})}, either by name or as part of a range
+(e.g., item3 in item1-item5); otherwise, an error message is displayed. Note that a range contains all variables
+between the first and the last one in the order of the data set (see {helpb describe}). Reversed values are minval + maxval - (original
+value). Therefore, {hi:minval({it:#})} and {hi:maxval({it:#})} (or {hi:auto}) must be specified; the range must be
+the same for all reversed items. The original variables remain unchanged.
 
 {phang}
 {opt replace} requests that {hi:{it:newvar}} will replace an already existing
@@ -462,6 +493,20 @@ Same as above but creating {hi:mean} scores instead of the 1st quartiles:
 
 
 {pstd}
+Generate the {hi:mean} scores of all five variables if at least two thirds of them, but no fewer than three, have valid
+values (here at least 4 of 5):
+
+{com}. scores test=mean(v1-v5), minvalid replace
+{txt}(minvalid: at least {res}4{txt} of {res}5{txt} variables must have valid values)
+
+{pstd}
+The same with a different rule (at least half of the variables, but no fewer than two; here at least 3 of 5):
+
+{com}. scores test=mean(v1-v5), minvalid(1/2, 2) replace
+{txt}(minvalid: at least {res}3{txt} of {res}5{txt} variables must have valid values)
+
+
+{pstd}
 Same as above but creating mean scores {hi:centered} at the overall mean:
 
 {com}. scores test=mean(v1 v3-v5), nv(3) sc(c) replace
@@ -589,16 +634,38 @@ Same as above but {hi:shrinking the proportions} to the center of 0.5:
      {c BLC}{hline 4}{c -}{hline 4}{c -}{hline 4}{c -}{hline 4}{c -}{hline 4}{c -}{hline 10}{c BRC}
 
 
+{pstd}
+Calculate {hi:mean} scores with item v2 {hi:reversed} (items with anchors ranging from 1 to 5, i.e. v2 is
+replaced by 1 + 5 - v2 when calculating the scores):
+
+{com}. scores test=mean(v1-v3), nv(3) reverse(v2) min(1) max(5) replace
+{com}. list v1-v3 test, sep(0)
+{txt}
+     {c TLC}{hline 4}{c -}{hline 4}{c -}{hline 4}{c -}{hline 11}{c TRC}
+     {c |} {res}v1   v2   v3        test {txt}{c |}
+     {c LT}{hline 4}{c -}{hline 4}{c -}{hline 4}{c -}{hline 11}{c RT}
+  1. {c |} {res} 1    2    3   2.6666667 {txt}{c |}
+  2. {c |} {res} 1    2    3   2.6666667 {txt}{c |}
+  3. {c |} {res} 1    2    3   2.6666667 {txt}{c |}
+  4. {c |} {res} 1    .    3           . {txt}{c |}
+  5. {c |} {res} 1    2    .           . {txt}{c |}
+  6. {c |} {res} 1    .    .           . {txt}{c |}
+  7. {c |} {res} .    .    .           . {txt}{c |}
+  8. {c |} {res} 1    1    1   2.3333333 {txt}{c |}
+  9. {c |} {res} 5    5    5   3.6666667 {txt}{c |}
+     {c BLC}{hline 4}{c -}{hline 4}{c -}{hline 4}{c -}{hline 11}{c BRC}
+
+
 {title:References}
 
 {p 4 7 2}Cohen, P., Cohen, J., Aiken, L.S., & West, S.G. (1999). The problem of units and the circumstance for
-POMP. {it:Multivariate Behavioral Research}, {it:34}, 315-346.{p_end}
+POMP. {it:Multivariate Behavioral Research}, {it:34}, 315-346. {browse "https://doi.org/10.1207/S15327906MBR3403_2"}.{p_end}
 
 {p 4 7 2}Gelman, A. (2008). Scaling regression inputs by dividing by two standard
-deviations. {it:Statistics in Medicine}, {it:27}, 2865-2873.{p_end}
+deviations. {it:Statistics in Medicine}, {it:27}, 2865-2873. {browse "https://doi.org/10.1002/sim.3107"}.{p_end}
 
 {p 4 7 2}Smithson, M. & Verkuilen, J. (2006). A better lemon squeezer? Maximum-likelihood regression with
-beta-distributed dependent variables. {it:Psychological Methods}, {it:11}, 54-71.{p_end}
+beta-distributed dependent variables. {it:Psychological Methods}, {it:11}, 54-71. {browse "https://doi.org/10.1037/1082-989X.11.1.54"}.{p_end}
 
 {title:Also see}
 
@@ -614,5 +681,5 @@ Thanks to Kit Baum for helpful advice and to Alan Acock for suggesting to calcul
 {title:Author}
 
     Dirk Enzmann
-    {browse "http://www.jura.uni-hamburg.de/die-fakultaet/personenverzeichnis/enzmann-dirk.html"}
+    {browse "https://www.wiso.uni-hamburg.de/en/fachbereich-sowi/ueber-den-fachbereich/personen/enzmann-dirk.html"}
     dirk.enzmann@uni-hamburg.de

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.0.0 26dec2026}{...}
+{* *! version 1.1.0 27dec2026}{...}
 {title:Title}
 
 {pstd}
@@ -15,9 +15,10 @@
 {pstd}
 {cmd:edgargeo} loads a bundled snapshot of geographic, segment and
 long-lived asset lines extracted from SEC EDGAR Form 10-K, 20-F and 40-F
-filings. The snapshot dated 23 December 2026 covers 421 listed companies
-and 10,148 rows (395 Form 10-K filers, 23 Form 20-F filers and 3 Form 40-F
-filers). Geography labels are kept exactly as filed and are never merged
+filings. The snapshot dated 27 December 2026 covers 583 tickers
+(581 distinct CIKs) and 27,166 rows (20,062 revenue, 4,005 segment and
+3,099 long-lived asset rows) (546 Form 10-K filers, 31 Form 20-F
+filers and 6 Form 40-F filers), fiscal years 2016 to 2026. Geography labels are kept exactly as filed and are never merged
 into a plain country label, so a label such as Greater China stays Greater
 China. Each row keeps its filing accession number so any figure can be
 traced back to the filing it came from.
@@ -25,7 +26,7 @@ traced back to the filing it came from.
 {pstd}
 The dataset page, methodology and current downloads are at
 {browse "https://metricshour.com/research/datasets/geo-revenue/":company revenue by geography from SEC filings, MetricsHour dataset}.
-The archived snapshot is DOI 10.5281/zenodo.25561454.
+The archived snapshot is under concept DOI 10.5281/zenodo.24744818.
 
 {pstd}
 Source: SEC EDGAR. Licence: MIT.

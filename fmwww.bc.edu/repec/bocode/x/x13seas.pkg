@@ -1,0 +1,20 @@
+d 'X13SEAS': module providing an interface to X-13ARIMA-SEATS 
+d
+d  The package provides an interface to X-13ARIMA-SEATS for
+d seasonal adjustment of monthly and quarterly time-series data.   
+d
+d KW: time series
+d KW: seasonal adjustment
+d KW: X-13ARIMA 
+d
+d Requires: Stata version 17 
+d
+d Distribution-Date: 20261228
+d
+d Author: Hamid Adebayo Muili,  NA
+d Support: email hamidmuili@@gmail.com
+d
+f x13seas.ado
+f x13seas.sthlp
+f x13seas_setup.ado
+f x13seas_setup.sthlp

@@ -1,4 +1,5 @@
 {smcl}
+{* *! version 2.2.0 27Dec2026}{...}
 {* *! version 2.1.0 11Oct2026}{...}
 {* *! version 2.0.0 30Sep2026}{...}
 {* *! version 1.0.0 27Jun2026}{...}
@@ -140,6 +141,13 @@ recursive substitution of {help betark##references:Rocha and Cribari-Neto (2009)
 and {help betark##references:Ferreira, Figueroa-Zuniga, and de Castro (2015)} yields a
 closed-form conditional beta density at each time period, given the AR(k) history.
 
+{pstd}
+After estimation, {cmd:betark} displays a table of residual autocorrelations at lags 1 through {it:k}.
+The {it:untransformed} row uses the standardized residuals from the marginal mean (before the AR
+adjustment), and the {it:transformed} row uses the standardized one-step-ahead conditional residuals
+({cmd:predict} option {opt rstandard}). Transformed autocorrelations close to zero indicate
+that the AR({it:k}) adjustment is adequate.
+
 
 
 {marker options}{...}
@@ -255,6 +263,8 @@ coefficients{p_end}
 {synopt:{cmd:e(ngaps)}}number of gaps in sample (includes panel changes); the AR
 recursion is restarted at each{p_end}
 {synopt:{cmd:e(tolerance)}}convergence tolerance used{p_end}
+{synopt:{cmd:e(ac_res1)}, {cmd:e(ac_res2)}, ...}autocorrelation of untransformed residuals at lag {it:k}{p_end}
+{synopt:{cmd:e(ac_inn1)}, {cmd:e(ac_inn2)}, ...}autocorrelation of transformed residuals at lag {it:k}{p_end}
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Macros}{p_end}
@@ -274,7 +284,8 @@ recursion is restarted at each{p_end}
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{cmd:e(b)}}coefficient vector, with three equation blocks: the mean equation
-(named after {it:depvar}), {cmd:scale}, and {cmd:ar} (rho_1,...,rho_k){p_end}
+(named after {it:depvar}), {cmd:scale}, and {cmd:ar} ({cmd:rho} if {cmd:lag(1)};
+otherwise {cmd:rho1}, {cmd:rho2}, ...){p_end}
 {synopt:{cmd:e(V)}}variance-covariance matrix of the joint conditional MLE{p_end}
 
 {synoptset 20 tabbed}{...}

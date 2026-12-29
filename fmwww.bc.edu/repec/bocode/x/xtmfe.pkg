@@ -1,0 +1,25 @@
+d 'XTMFE': module to perform GMM estimation in linear panel data models with fixed-T and unobserved multifactor error structures. 
+d
+d  xtmfe performs GMM estimation in linear panel data models with
+d fixed-T and unobserved multifactor error structures. The command
+d accommodates both static and dynamic specifications, allowing
+d exogenous or endogenous explanatory variables to be included in
+d the model. It also allows for cross-sectional dependence arising
+d from unobserved common factors with heterogeneous factor loadings
+d across panel units. The estimation sample must be a strongly
+d balanced panel without gaps. 
+d
+d KW:  panel data
+d KW: GMM
+d KW: unobserved common factors
+d
+d Requires: Stata version 12
+d
+d Distribution-Date: 20261228
+d
+d Author: Manh Hoang-Ba ,  NA
+d Support: email hbmanh9492@@gmail.com
+d
+f xtmfe.ado
+f xtmfe.sthlp
+f ../l/lxtmfe.mlib

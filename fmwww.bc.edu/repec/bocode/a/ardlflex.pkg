@@ -37,9 +37,9 @@ d KW: IPCC RCP
 d
 d Requires: Stata version 16
 d
-d Distribution-Date: 20261205
+d Distribution-Date: 20261227
 d
-d Author: Samuel Asumadu Sarkodie,  NA
+d Author: Samuel Asumadu Sarkodie,  El99Link Research and Technologies LTD, Kumasi, Ghana
 d Support: email  asumadusarkodiesamuel@@yahoo.com
 d
 f ardlflex.ado
@@ -69,6 +69,7 @@ f ardlflex_p.ado
 f ardlflex_plot.ado
 f ardlflex_plot.sthlp
 f ardlflex_policy.ado
+f ardlflex_postlr.ado
 f ardlflex_rcp.ado
 f ardlflex_rebound.ado
 f ardlflex_rebound.sthlp

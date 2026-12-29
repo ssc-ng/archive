@@ -1,3 +1,4 @@
+p x13seas module providing an interface to X-13ARIMA-SEATS 
 p xauto module to input an extended version of the auto data
 p xb2pi module to transform the logit scores into probabilities
 p xbalance module to compute standardized differences for stratified comparisons via R
@@ -35,6 +36,7 @@ p xt2treatments module to estimate event studies with two treatments
 p xtab module to tabulate longitudinal data
 p xtable module for exporting table output to Excel 
 p xtabond2 module to extend xtabond dynamic panel data estimator 
+p xtar1 module to provide the Wooldridge robust test for firat-order serial correlation. 
 p xtarimau module to find the best [S]ARIMA[X] models in heterogeneous panels with the help of arimaauto 
 p xtarsim module to perform Monte Carlo analysis for dynamic panel data models
 p xtasym module to analyze directional asymmetry with panel data: partial sums, diagnostics and graphics
@@ -143,6 +145,7 @@ p xtlmbreak module to provide Panel LM cointegration test with multiple structur
 p xtloglin module to perform robust Lagrange multiplier test of linear and log-linear models against Box-Cox alternatives after regress or xtreg
 p xtlongestim module providing long-run and mean-coefficient estimators with small-T bias correction for dynamic heterogeneous panels
 p xtlsdvc module to estimate bias corrected LSDV dynamic panel data models
+p xtmfe module to perform GMM estimation in linear panel data models with fixed-T and unobserved multifactor error structures. 
 p xtmg module to estimate panel time series models with heterogeneous slopes 
 p xtmipolateu module to replace missing values in a time series, two- or multidimensional varlist with interpolated (extrapolated) ones 
 p xtmis module to report missing observations for each variable in xt data

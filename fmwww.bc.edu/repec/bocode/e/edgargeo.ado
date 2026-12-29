@@ -1,7 +1,7 @@
-*! version 1.0.0 26dec2026 Onyedika Nwankwo, MetricsHour
+*! version 1.1.0 27dec2026 Onyedika Nwankwo, MetricsHour
 *! Licence: MIT. Source: SEC EDGAR.
 *! Dataset page: https://metricshour.com/research/datasets/geo-revenue/
-*! Archived snapshot DOI: 10.5281/zenodo.25561454
+*! Archived snapshot concept DOI: 10.5281/zenodo.24744818
 
 program define edgargeo
     version 14.0
@@ -48,10 +48,10 @@ program define edgargeo
     label variable currency "Filing currency"
     label variable cik "SEC Central Index Key"
 
-    notes: Geographic, segment and long-lived asset lines extracted from SEC EDGAR Form 10-K, 20-F and 40-F filings. Snapshot 2026-12-23: 421 companies, 10148 rows before filtering.
+    notes: Geographic, segment and long-lived asset lines extracted from SEC EDGAR Form 10-K, 20-F and 40-F filings. Snapshot 2026-12-27: 583 tickers (581 distinct CIKs), 27166 rows (20062 revenue, 4005 segment, 3099 long-lived assets) before filtering.
     notes: Source: SEC EDGAR. Licence: MIT.
     notes: Dataset page and methodology: https://metricshour.com/research/datasets/geo-revenue/
-    notes: Archived snapshot DOI: 10.5281/zenodo.25561454
+    notes: Archived snapshot concept DOI: 10.5281/zenodo.24744818
 
     local n = _N
     display as text "edgargeo: `n' rows loaded. Source: SEC EDGAR. Licence: MIT."

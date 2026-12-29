@@ -1,3 +1,4 @@
+*! 2.1.0	Ariel Linden 27Dec2026	// added autocorrelations of residuals table
 *! 2.0.0	Ariel Linden 10Oct2026	// fixed exact conditional ML
 *! 1.3.1	Ariel Linden 05Oct2026	// fixed moptimize error when if/in excludes observations
 *! 1.2.0	Ariel Linden 01Oct2026  // fixed from()
@@ -50,6 +51,34 @@ program define Display
 
 	_coef_table, `diopts' level(`level')
 	ml_footnote
+
+	if !missing(e(ac_res1)) {
+		local p_lag = e(p_lag)
+		local col0 = 20
+		local colw = 10
+		di
+		di as txt "Autocorrelations of residuals:"
+		di
+		di as txt _col(`col0') _continue
+		forvalues k = 1/`p_lag' {
+			local colpos = `col0' + (`k'-1)*`colw'
+			di as txt _col(`colpos') %9s "lag `k'" _continue
+		}
+		di
+		di as txt "  Untransformed:" _continue
+		forvalues k = 1/`p_lag' {
+			local colpos = `col0' + (`k'-1)*`colw'
+			di as txt _col(`colpos') as res %9.4f e(ac_res`k') _continue
+		}
+		di
+		di as txt "  Transformed:  " _continue
+		forvalues k = 1/`p_lag' {
+			local colpos = `col0' + (`k'-1)*`colw'
+			di as txt _col(`colpos') as res %9.4f e(ac_inn`k') _continue
+		}
+		di
+		di
+	}
 end
 
 program define Estimate, eclass
@@ -176,6 +205,7 @@ program define Estimate, eclass
 	forvalues j = 1/`lag' {
 		local arnames `arnames' rho`j'
 	}
+	if `lag' == 1 local arnames rho
 
 	local k1 : word count `meannames'		// FULL count (display)
 	local k2 : word count `scalenames'		// FULL count (display)
@@ -326,6 +356,21 @@ program define Estimate, eclass
 	else {
 		ereturn scalar chi2 = 0
 		ereturn scalar p    = 1
+	}
+
+	tempvar smpl mu zb ures uinn
+	quietly gen byte `smpl' = e(sample)
+	quietly betark_p double `mu' if `smpl', mean
+	quietly betark_p double `zb' if `smpl', xbscale
+	quietly gen double `ures' = (`depvar' - `mu')/sqrt(`mu'*(1 - `mu')/(1 + exp(`zb'))) if `smpl'
+	quietly betark_p double `uinn' if `smpl', rstandard
+	forvalues k = 1/`lag' {
+		capture quietly correlate `ures' L`k'.`ures' if `smpl'
+		if _rc ereturn scalar ac_res`k' = .
+		else   ereturn scalar ac_res`k' = r(rho)
+		capture quietly correlate `uinn' L`k'.`uinn' if `smpl'
+		if _rc ereturn scalar ac_inn`k' = .
+		else   ereturn scalar ac_inn`k' = r(rho)
 	}
 
 	Display, level(`level') `coeflegend'

@@ -1,4 +1,4 @@
-*! version 1.0.0  24dec2026  Eliya Lushiku
+*! version 1.0.1  28dec2026  Eliya Lushiku
 *! Bell, zero-inflated Bell, and hurdle Bell regression for overdispersed counts
 program lushbellreg, eclass byable(onecall) properties(svyb svyj svyr irr)
     version 17
@@ -103,6 +103,11 @@ program Estimate, eclass byable(recall)
     }
     quietly count if `touse' & `y' == 0
     local nzero = r(N)
+    if "`weight'" == "fweight" {
+        // count observations, not rows, as e(N) does (Choonjoo Lee)
+        quietly summarize `y' `wgt' if `touse' & `y' == 0, meanonly
+        local nzero = r(N)
+    }
     quietly count if `touse' & `y' > 0
     local npos = r(N)
     if `npos' == 0 {

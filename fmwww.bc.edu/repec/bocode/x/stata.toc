@@ -40,6 +40,7 @@ p xtar1 module to provide the Wooldridge robust test for firat-order serial corr
 p xtarimau module to find the best [S]ARIMA[X] models in heterogeneous panels with the help of arimaauto 
 p xtarsim module to perform Monte Carlo analysis for dynamic panel data models
 p xtasym module to analyze directional asymmetry with panel data: partial sums, diagnostics and graphics
+p xtatlas module to provide structural adaptive choice estimation for repeated two-player games
 p xtavplot module to produce added-variable plots for panel data estimation
 p xtbalance module to transform the dataset into balanced Panel Data
 p xtbalance2 module to create a balanced subsample from unbalanced panel data

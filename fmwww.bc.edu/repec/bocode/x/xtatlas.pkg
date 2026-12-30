@@ -1,0 +1,31 @@
+d 'XTATLAS': module to provide structural adaptive choice estimation for repeated two-player games
+d
+d  XTATLAS is a structural estimation method designed to analyse
+d individual strategic decision-making, adaptive learning
+d processes, and behavioural differences across incentive regimes
+d in repeated two-player games within a panel data framework. 
+d
+d KW: structural estimatioo
+d KW: strategic decisions
+d KW: panel data
+d KW: repeated games
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261229
+d
+d Author:  Zehra Yalnız,  Kocaeli University
+d Support: email zehrayalnizz41@@gmail.com
+d
+d Author: Figen Buyukakin , NA
+d Support: email 
+d
+d Author: Sinan Bedir , NA
+d Support: email 
+d
+f xtatlas.ado
+f xtatlas.sthlp
+f XTATLAS_BOS_FULL_REPORT_v0_7_4.do
+f xtatlas_bos.do
+f xtatlas_mc_500.do
+f xtatlas_synthetic.do

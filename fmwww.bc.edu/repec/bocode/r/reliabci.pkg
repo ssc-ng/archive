@@ -1,0 +1,35 @@
+d 'RELIABCI': module to compute confidence intervals of coefficient omega and alpha 
+d
+d   reliabci computes McDonald’s coefficient omega (default) or
+d Cronbach’s alpha of a scale with confidence intervals, and
+d optionally omega or alpha with confidence intervals if an item is
+d removed from the scale. Confidence intervals can be based on
+d robust, normal-theory, or bootstrap standard errors; for alpha,
+d the methods of Bonett, Fisher, Feldt, and Jeffreys are available.
+d For omega, the fit of the one-factor model is tested and its
+d RMSEA is reported. The coefficients can be projected to another
+d number of items by the Spearman-Brown formula. Optionally, cases
+d with a minimum number of valid items are included. The by prefix
+d is supported; the results of all groups are displayed in one
+d table and can be saved in a data set for a meta-analysis. Results
+d can be plotted. A covariance or correlation matrix can be used
+d instead of raw data. 
+d
+d KW: reliability
+d KW: coefficient omega
+d KW: Cronbach’s alpha
+d KW: confidence interval
+d KW: Spearman-Brown 
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261229
+d
+d Author: Dirk Enzmann, University of Hamburg
+d Support: email dirk.enzmann@@uni-hamburg.de
+d
+f reliabci.ado
+f reliabci.sthlp
+f ../e/example_meta_reliabci.do
+f ../i/isrd3_selfcontrol.dta
+f reliabci_simulation_report.pdf

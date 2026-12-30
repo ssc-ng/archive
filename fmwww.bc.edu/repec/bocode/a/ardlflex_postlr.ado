@@ -5,7 +5,7 @@
 program define ardlflex_postlr, eclass
     version 16.0
 
-    syntax [, SR EQuations Level(cilevel)]
+    syntax [, SR ALL EQuations Level(cilevel)]
 
     if "`e(cmd)'" != "ardlflex" {
         di as err "last estimates not found or not from {cmd:ardlflex}"
@@ -34,6 +34,9 @@ program define ardlflex_postlr, eclass
     /* Capture scalars before ereturn post clears e() */
     local s_N        = e(N)
     local s_N_g      = e(N_g)
+    local s_df_r     = e(df_r)
+    local s_df_m     = e(df_m)
+    local s_k        = e(k)
     local s_r2       = e(r2)
     local s_r2_a     = e(r2_a)
     local s_rmse     = e(rmse)
@@ -51,15 +54,25 @@ program define ardlflex_postlr, eclass
     local s_iv_Jp    = e(iv_Jp)
 
     /* Capture matrices before ereturn post clears e() */
-    tempname th th_se sr_mat sr_se_mat
+    tempname th th_se sr_mat sr_se_mat b_orig V_orig
     matrix `th'    = e(theta)
     matrix `th_se' = e(theta_se)
     local tnames : colnames `th'
     local kt = colsof(`th')
 
+    local has_all = 0
+    local ka = 0
+    if "`all'" != "" {
+        local has_all = 1
+        matrix `b_orig' = e(b)
+        matrix `V_orig' = e(V)
+        local bnames_orig : colnames `b_orig'
+        local ka = colsof(`b_orig')
+    }
+
     local has_sr = 0
     local ks = 0
-    if "`sr'" != "" {
+    if `has_all' == 0 & "`sr'" != "" {
         capture confirm matrix e(sr)
         if _rc == 0 {
             local has_sr = 1
@@ -70,7 +83,7 @@ program define ardlflex_postlr, eclass
         }
     }
 
-    local ktot = 1 + `kt' + `ks'
+    local ktot = 1 + `kt' + `ks' + `ka'
     tempname b_post V_post
     matrix `b_post' = J(1, `ktot', 0)
     matrix `V_post' = J(`ktot', `ktot', 0)
@@ -107,6 +120,33 @@ program define ardlflex_postlr, eclass
         }
         else {
             local cnames "`cnames' LR_`vn_clean'"
+        }
+    }
+
+    /* Optional Entries: Full Short-Run ARDL Dynamics (when all is specified) */
+    if `has_all' == 1 {
+        forvalues j = 1/`ka' {
+            local col_idx = 1 + `kt' + `j'
+            local vn : word `j' of `bnames_orig'
+            if "`vn'" == "_cons" local vn_clean "Intercept"
+            else {
+                local vn_clean = subinstr("`vn'", ".", "_", .)
+                local vn_clean = subinstr("`vn_clean'", ":", "_", .)
+            }
+
+            local c = `b_orig'[1, `j']
+            local v = `V_orig'[`j', `j']
+            matrix `b_post'[1, `col_idx'] = `c'
+            if !missing(`v') & `v' > 0 {
+                matrix `V_post'[`col_idx', `col_idx'] = `v'
+            }
+
+            if "`equations'" != "" {
+                local cnames "`cnames' SR:`vn_clean'"
+            }
+            else {
+                local cnames "`cnames' SR_`vn_clean'"
+            }
         }
     }
 
@@ -159,7 +199,10 @@ program define ardlflex_postlr, eclass
     ereturn local panelvar   "`panelvar'"
 
     ereturn scalar N        = `s_N'
-    if !missing(`s_N_g')      ereturn scalar N_g      = `s_N_g'
+    if !missing(`s_N_g') & `s_N_g' > 1 ereturn scalar N_g = `s_N_g'
+    if !missing(`s_df_r')     ereturn scalar df_r     = `s_df_r'
+    if !missing(`s_df_m')     ereturn scalar df_m     = `s_df_m'
+    ereturn scalar k        = `ktot'
     if !missing(`s_r2')       ereturn scalar r2       = `s_r2'
     if !missing(`s_r2_a')     ereturn scalar r2_a     = `s_r2_a'
     if !missing(`s_rmse')     ereturn scalar rmse     = `s_rmse'

@@ -1,0 +1,30 @@
+d 'ESTSAMP': module to audit estimation samples, attribute missingness and assess balance
+d
+d  estsamp compares the observations used in two or more stored
+d estimation results or supplied as binary indicators. It reports
+d overlap, exits, entries, turnover and Jaccard similarity, with
+d optional counts of distinct panel entities. For stored results,
+d it uses available model metadata to separate single-term and
+d multiple-term missingness from complete-data exclusions and to
+d flag potential fixed-effect singletons. Users can compare the
+d means of exiting and entering observations with those of retained
+d observations using standardized differences and Welch or
+d cluster-robust tests. The command returns matrices and can
+d generate indicators for common samples or two-sample membership. 
+d
+d KW: estimation sample
+d KW: sample attrition
+d KW: missing values
+d KW: panel data
+d KW: covariate balance
+d
+d Requires: Stata version 
+d
+d Distribution-Date: 20261229
+d
+d Author: Chenzhao Li,  Zhejiang University of Technology
+d Support: email lichenzhao@@zjut.edu.cn
+d
+f estsamp.ado
+f estsamp.sthlp
+f estsamp_example.do

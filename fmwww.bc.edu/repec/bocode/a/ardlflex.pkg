@@ -37,10 +37,10 @@ d KW: IPCC RCP
 d
 d Requires: Stata version 16
 d
-d Distribution-Date: 20261227
+d Distribution-Date: 20261229
 d
 d Author: Samuel Asumadu Sarkodie,  El99Link Research and Technologies LTD, Kumasi, Ghana
-d Support: email  asumadusarkodiesamuel@@yahoo.com
+d Support: email  samuel.sarkodie@@el99link.com
 d
 f ardlflex.ado
 f ardlflex.dlg

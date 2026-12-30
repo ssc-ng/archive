@@ -144,6 +144,7 @@ p regwls module to estimate Weighted Least Squares with factor variables
 p regxfe module to fit a linear high-order fixed-effects model
 p rel_clust module to compute indices of relative clusterability of variables 
 p reldist module for relative distribution analysis
+p reliabci module to compute confidence intervals of coefficient omega and alpha 
 p relicoef module to compute Raykov's factor reliability coefficient
 p relogit module to perform Rare Event Logistic Regression
 p relrank module to generate relative data (grade transformation)
@@ -238,6 +239,7 @@ p robustpf module for robust estimation of production functions with errors in p
 p rocmic module to estimate minimally important change (MIC) thresholds for continuous clinical outcome measures using ROC curves
 p rocss module to calculate ROC curve and other statistics for any classification method
 p roctabi module for performing nonparametric ROC analysis using summarized data
+p roisim module to simulate return on investment and rank its inputs
 p rollbook module to provide student sampling for class roll management
 p rolling2 module to perform rolling window and recursive estimation 
 p rolling3 module to compute predicted values for rolling regressions

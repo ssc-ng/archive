@@ -1,0 +1,31 @@
+d 'GPOLISH': module to polish Stata graphs after they are drawn (direct labels, point labels with leader lines, callouts), with a matplotlib renderer
+d
+d   gpolish edits a Stata twoway graph after it is drawn. It labels
+d each line at its end, places point labels where they fit and
+d moves crowded ones out on leader lines, adds callouts, shaded
+d notes, arrows, braces and significance brackets, and colors
+d legend labels to match their keys. Run with no subcommand, it
+d makes the title bold and removes the y-axis line and tick marks.
+d The result is still a Stata graph that can be saved, edited and
+d exported. The scheme pypolish sets matching defaults. gr2mpl
+d redraws a Stata graph held in memory with matplotlib (twoway,
+d graph bar, box and dot, by() and combined graphs), keeping every
+d gpolish edit; it needs Python with matplotlib 3.6 or later and
+d numpy, and gpolish itself does not. 
+d
+d KW: graphics
+d KW: matplotlib
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261229
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f gpolish.ado
+f gpolish.sthlp
+f gr2mpl_render.py
+f gr2mpl.ado
+f gr2mpl.sthlp
+f ../s/scheme-pypolish.scheme

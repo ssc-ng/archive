@@ -1,0 +1,20 @@
+d 'ROISIM': module to simulate return on investment and rank its inputs
+d
+d  roisim draws uncertain program inputs many times (the effect,
+d the cost, and optionally the discount rate and horizon), computes
+d the return on investment for each draw, and reports percentiles
+d of the ROI distribution and the break-even probability Pr(ROI >
+d 0). A one-way sensitivity sweep ranks the inputs by how much they
+d move the ROI and can be saved to CSV for a tornado bar chart. 
+d
+d KW: return on investment; cost-benefit analysis; Monte Carlo simulation; sensitivity analysis; tornado chart; program evaluation
+d
+d Requires: Stata version 16
+d
+d Distribution-Date: 20261229
+d
+d Author: Eric Booth, Texas 2036
+d Support: email eric.a.booth@@gmail.com
+d
+f roisim.ado
+f roisim.sthlp

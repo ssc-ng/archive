@@ -369,6 +369,7 @@ fmwww.bc.edu/repec/bocode/g/gensplines.ado
 fmwww.bc.edu/repec/bocode/g/gologit2.pdf
 fmwww.bc.edu/repec/bocode/g/ge_gravity2.ado
 fmwww.bc.edu/repec/bocode/g/gridsearch.ado
+fmwww.bc.edu/repec/bocode/g/gpolish.ado
 fmwww.bc.edu/repec/bocode/g/germany_gdp.dta
 fmwww.bc.edu/repec/bocode/g/_gsqfreq.ado
 fmwww.bc.edu/repec/bocode/g/get2ref.pkg
@@ -383,6 +384,7 @@ fmwww.bc.edu/repec/bocode/g/ginilma.sthlp
 fmwww.bc.edu/repec/bocode/g/gtools_macosx_v3.plugin
 fmwww.bc.edu/repec/bocode/g/genass.html
 fmwww.bc.edu/repec/bocode/g/googlesheets.ado
+fmwww.bc.edu/repec/bocode/g/gr2mpl.sthlp
 fmwww.bc.edu/repec/bocode/g/gammasym.hlp
 fmwww.bc.edu/repec/bocode/g/GlobalSearchRegression.pdf
 fmwww.bc.edu/repec/bocode/g/glcurve5.hlp
@@ -850,6 +852,7 @@ fmwww.bc.edu/repec/bocode/g/gnbstrat.ado
 fmwww.bc.edu/repec/bocode/g/ged.src
 fmwww.bc.edu/repec/bocode/g/genindweights.ado
 fmwww.bc.edu/repec/bocode/g/gtoplevelsof.sthlp
+fmwww.bc.edu/repec/bocode/g/gpolish.sthlp
 fmwww.bc.edu/repec/bocode/g/getsymbols.sthlp
 fmwww.bc.edu/repec/bocode/g/gs2slsar.dta
 fmwww.bc.edu/repec/bocode/g/geninteract.sthlp
@@ -925,6 +928,7 @@ fmwww.bc.edu/repec/bocode/g/getmxdata.ado
 fmwww.bc.edu/repec/bocode/g/ghistcum.pkg
 fmwww.bc.edu/repec/bocode/g/gmlabvpos.pkg
 fmwww.bc.edu/repec/bocode/g/gcause.ado
+fmwww.bc.edu/repec/bocode/g/gpolish.pkg
 fmwww.bc.edu/repec/bocode/g/gtsheckman.pkg
 fmwww.bc.edu/repec/bocode/g/stata.toc
 fmwww.bc.edu/repec/bocode/g/gwhet.hlp
@@ -996,6 +1000,7 @@ fmwww.bc.edu/repec/bocode/g/grqreg.hlp
 fmwww.bc.edu/repec/bocode/g/gpsmdbal.ado
 fmwww.bc.edu/repec/bocode/g/gllamm.html
 fmwww.bc.edu/repec/bocode/g/gduplicates.sthlp
+fmwww.bc.edu/repec/bocode/g/gr2mpl_render.py
 fmwww.bc.edu/repec/bocode/g/gepwreg.dlg
 fmwww.bc.edu/repec/bocode/g/gby.html
 fmwww.bc.edu/repec/bocode/g/ghsurv.pkg
@@ -1079,6 +1084,7 @@ fmwww.bc.edu/repec/bocode/g/gvar_gc.sthlp
 fmwww.bc.edu/repec/bocode/g/gmd.sthlp
 fmwww.bc.edu/repec/bocode/g/geodist.pkg
 fmwww.bc.edu/repec/bocode/g/glgamma2.html
+fmwww.bc.edu/repec/bocode/g/gr2mpl.ado
 fmwww.bc.edu/repec/bocode/g/grf_estat.sthlp
 fmwww.bc.edu/repec/bocode/g/gmap.pkg
 fmwww.bc.edu/repec/bocode/g/grlogit.ado
@@ -11326,6 +11332,7 @@ fmwww.bc.edu/repec/bocode/e/ewma.ado
 fmwww.bc.edu/repec/bocode/e/_eststo.hlp
 fmwww.bc.edu/repec/bocode/e/emiss.sthlp
 fmwww.bc.edu/repec/bocode/e/estout_summary_statistics_options.hlp
+fmwww.bc.edu/repec/bocode/e/estsamp_example.do
 fmwww.bc.edu/repec/bocode/e/estread.ado
 fmwww.bc.edu/repec/bocode/e/eurostatdata.sthlp
 fmwww.bc.edu/repec/bocode/e/encodefrom.pkg
@@ -12276,6 +12283,7 @@ fmwww.bc.edu/repec/bocode/e/example_didparallel.do
 fmwww.bc.edu/repec/bocode/e/elabel_duplicates.sthlp
 fmwww.bc.edu/repec/bocode/e/estudy.ado
 fmwww.bc.edu/repec/bocode/e/elife.pkg
+fmwww.bc.edu/repec/bocode/e/estsamp.ado
 fmwww.bc.edu/repec/bocode/e/epigen.sthlp
 fmwww.bc.edu/repec/bocode/e/explorelabs.sthlp
 fmwww.bc.edu/repec/bocode/e/encodelabel.sthlp
@@ -12339,6 +12347,7 @@ fmwww.bc.edu/repec/bocode/e/edm_Windows_x64.plugin
 fmwww.bc.edu/repec/bocode/e/erepost.ado
 fmwww.bc.edu/repec/bocode/e/elabel.sthlp
 fmwww.bc.edu/repec/bocode/e/elfs_sql.sthlp
+fmwww.bc.edu/repec/bocode/e/estsamp.sthlp
 fmwww.bc.edu/repec/bocode/e/estquant.ado
 fmwww.bc.edu/repec/bocode/e/eltmle.pkg
 fmwww.bc.edu/repec/bocode/e/easidiag.sthlp
@@ -12356,6 +12365,7 @@ fmwww.bc.edu/repec/bocode/e/esrmte.sthlp
 fmwww.bc.edu/repec/bocode/e/epimodels.sthlp
 fmwww.bc.edu/repec/bocode/e/epimodels_common_options.ihlp
 fmwww.bc.edu/repec/bocode/e/estwrite.hlp
+fmwww.bc.edu/repec/bocode/e/example_meta_reliabci.do
 fmwww.bc.edu/repec/bocode/e/exquantile.ado
 fmwww.bc.edu/repec/bocode/e/example_classes.dta
 fmwww.bc.edu/repec/bocode/e/ellip_dlopts.idlg
@@ -12396,6 +12406,7 @@ fmwww.bc.edu/repec/bocode/e/eui.sthlp
 fmwww.bc.edu/repec/bocode/e/eurostatuse.dlg
 fmwww.bc.edu/repec/bocode/e/example_3.prj
 fmwww.bc.edu/repec/bocode/e/ex3_codesetinfo_a.csv
+fmwww.bc.edu/repec/bocode/e/estsamp.pkg
 fmwww.bc.edu/repec/bocode/e/evalue_estat.pkg
 fmwww.bc.edu/repec/bocode/e/example_ascvd.dta
 fmwww.bc.edu/repec/bocode/e/eucldist.ado
@@ -12634,6 +12645,7 @@ fmwww.bc.edu/repec/bocode/r/repadolog.ado
 fmwww.bc.edu/repec/bocode/r/ralsdiag.ado
 fmwww.bc.edu/repec/bocode/r/rankseg.sthlp
 fmwww.bc.edu/repec/bocode/r/regfelogit.ado
+fmwww.bc.edu/repec/bocode/r/roisim.sthlp
 fmwww.bc.edu/repec/bocode/r/rmanova.pkg
 fmwww.bc.edu/repec/bocode/r/reweight2.ado
 fmwww.bc.edu/repec/bocode/r/R.sthlp
@@ -13161,6 +13173,7 @@ fmwww.bc.edu/repec/bocode/r/runmplus_load_savedata.hlp
 fmwww.bc.edu/repec/bocode/r/rardl.pkg
 fmwww.bc.edu/repec/bocode/r/robit1.sthlp
 fmwww.bc.edu/repec/bocode/r/reweight2.pkg
+fmwww.bc.edu/repec/bocode/r/roisim.pkg
 fmwww.bc.edu/repec/bocode/r/robit2.ado
 fmwww.bc.edu/repec/bocode/r/rndbin.html
 fmwww.bc.edu/repec/bocode/r/rcsgen.html
@@ -13260,6 +13273,7 @@ fmwww.bc.edu/repec/bocode/r/ridder.hlp
 fmwww.bc.edu/repec/bocode/r/reweight.ado
 fmwww.bc.edu/repec/bocode/r/rowsum.ado
 fmwww.bc.edu/repec/bocode/r/RES_tfdiff.dta
+fmwww.bc.edu/repec/bocode/r/reliabci.ado
 fmwww.bc.edu/repec/bocode/r/returnsyh.sthlp
 fmwww.bc.edu/repec/bocode/r/rvfplot27.ado
 fmwww.bc.edu/repec/bocode/r/riigen.sthlp
@@ -13477,6 +13491,7 @@ fmwww.bc.edu/repec/bocode/r/rddsga.ado
 fmwww.bc.edu/repec/bocode/r/rtfinsert.sthlp
 fmwww.bc.edu/repec/bocode/r/rrlogit.zip
 fmwww.bc.edu/repec/bocode/r/repest.sthlp
+fmwww.bc.edu/repec/bocode/r/reliabci.pkg
 fmwww.bc.edu/repec/bocode/r/reghdfejl.sthlp
 fmwww.bc.edu/repec/bocode/r/reswage_ll.ado
 fmwww.bc.edu/repec/bocode/r/rbiprobit_margdec.ado
@@ -13578,6 +13593,7 @@ fmwww.bc.edu/repec/bocode/r/rcm.sthlp
 fmwww.bc.edu/repec/bocode/r/raschcvt.pkg
 fmwww.bc.edu/repec/bocode/r/recocl.pkg
 fmwww.bc.edu/repec/bocode/r/recast2.pkg
+fmwww.bc.edu/repec/bocode/r/roisim.ado
 fmwww.bc.edu/repec/bocode/r/rdmse.sthlp
 fmwww.bc.edu/repec/bocode/r/rndgam.hlp
 fmwww.bc.edu/repec/bocode/r/robit9.sthlp
@@ -13884,6 +13900,7 @@ fmwww.bc.edu/repec/bocode/r/regxfe.ado
 fmwww.bc.edu/repec/bocode/r/rmvnormal.sthlp
 fmwww.bc.edu/repec/bocode/r/rcl_functions_elasticities.do
 fmwww.bc.edu/repec/bocode/r/roblpr6.ado
+fmwww.bc.edu/repec/bocode/r/reliabci_simulation_report.pdf
 fmwww.bc.edu/repec/bocode/r/reproot.dlg
 fmwww.bc.edu/repec/bocode/r/rcl_functions.do
 fmwww.bc.edu/repec/bocode/r/randomize.sthlp
@@ -14039,6 +14056,7 @@ fmwww.bc.edu/repec/bocode/r/reset2.sthlp
 fmwww.bc.edu/repec/bocode/r/reghdfe_old_p.ado
 fmwww.bc.edu/repec/bocode/r/rvlrplot.html
 fmwww.bc.edu/repec/bocode/r/rsource.html
+fmwww.bc.edu/repec/bocode/r/reliabci.sthlp
 fmwww.bc.edu/repec/bocode/r/runmplus.pkg
 fmwww.bc.edu/repec/bocode/r/regsensitivity_bounds.sthlp
 fmwww.bc.edu/repec/bocode/r/read_parameterestimates_general.sthlp
@@ -17502,6 +17520,7 @@ fmwww.bc.edu/repec/bocode/i/iscoisei.hlp
 fmwww.bc.edu/repec/bocode/i/iquantile.html
 fmwww.bc.edu/repec/bocode/i/integrate_aq.sthlp
 fmwww.bc.edu/repec/bocode/i/invcdf.pkg
+fmwww.bc.edu/repec/bocode/i/isrd3_selfcontrol.dta
 fmwww.bc.edu/repec/bocode/i/intreg2.pkg
 fmwww.bc.edu/repec/bocode/i/itercenter.sthlp
 fmwww.bc.edu/repec/bocode/i/iscotrei.ado
@@ -17710,6 +17729,7 @@ fmwww.bc.edu/repec/bocode/s/scm.ado
 fmwww.bc.edu/repec/bocode/s/scheme-cleanplots.scheme
 fmwww.bc.edu/repec/bocode/s/sealevel.dta
 fmwww.bc.edu/repec/bocode/s/sriinei.pkg
+fmwww.bc.edu/repec/bocode/s/scheme-pypolish.scheme
 fmwww.bc.edu/repec/bocode/s/spmstarh4.ado
 fmwww.bc.edu/repec/bocode/s/stpm2_standsurv.sthlp
 fmwww.bc.edu/repec/bocode/s/ssm.hlp
@@ -27421,6 +27441,7 @@ fmwww.bc.edu/repec/bocode/x/xtvar2.ado
 fmwww.bc.edu/repec/bocode/x/xdiffar.sthlp
 fmwww.bc.edu/repec/bocode/x/xtbreak.pkg
 fmwww.bc.edu/repec/bocode/x/xtfeis.ado
+fmwww.bc.edu/repec/bocode/x/xtatlas_synthetic.do
 fmwww.bc.edu/repec/bocode/x/xqcoint_robust.sthlp
 fmwww.bc.edu/repec/bocode/x/xfepout.notpkg
 fmwww.bc.edu/repec/bocode/x/xtbcfe_p.ado
@@ -27444,6 +27465,7 @@ fmwww.bc.edu/repec/bocode/x/xttestpanel_vif.sthlp
 fmwww.bc.edu/repec/bocode/x/xtcce.pkg
 fmwww.bc.edu/repec/bocode/x/xtkumblienharddata.dta
 fmwww.bc.edu/repec/bocode/x/xtdolshmdata.dta
+fmwww.bc.edu/repec/bocode/x/xtatlas_bos.do
 fmwww.bc.edu/repec/bocode/x/xml_tab.ado
 fmwww.bc.edu/repec/bocode/x/xtqregark.sthlp
 fmwww.bc.edu/repec/bocode/x/xtcaec.sthlp
@@ -27633,6 +27655,7 @@ fmwww.bc.edu/repec/bocode/x/xls2dta_old_syntax.sthlp
 fmwww.bc.edu/repec/bocode/x/xthpool.sthlp
 fmwww.bc.edu/repec/bocode/x/xtable.sthlp
 fmwww.bc.edu/repec/bocode/x/xtpsse.pkg
+fmwww.bc.edu/repec/bocode/x/xtatlas.sthlp
 fmwww.bc.edu/repec/bocode/x/xtcse2.pkg
 fmwww.bc.edu/repec/bocode/x/xtrantreat.sthlp
 fmwww.bc.edu/repec/bocode/x/xtpanelcoint.pkg
@@ -27803,6 +27826,7 @@ fmwww.bc.edu/repec/bocode/x/xhdfe.macos-universal.plugin
 fmwww.bc.edu/repec/bocode/x/xtie2.ado
 fmwww.bc.edu/repec/bocode/x/xtrobreg.sthlp
 fmwww.bc.edu/repec/bocode/x/xtmvardlurt_multivariate_estat.sthlp
+fmwww.bc.edu/repec/bocode/x/xtatlas.pkg
 fmwww.bc.edu/repec/bocode/x/xtcd.html
 fmwww.bc.edu/repec/bocode/x/xthst_examples.do
 fmwww.bc.edu/repec/bocode/x/xtdpdml.ado
@@ -28382,6 +28406,7 @@ fmwww.bc.edu/repec/bocode/x/xlcor.pkg
 fmwww.bc.edu/repec/bocode/x/xtpstr_p.ado
 fmwww.bc.edu/repec/bocode/x/xtivreg2.pkg
 fmwww.bc.edu/repec/bocode/x/xtpvarcoint.pkg
+fmwww.bc.edu/repec/bocode/x/XTATLAS_BOS_FULL_REPORT_v0_7_4.do
 fmwww.bc.edu/repec/bocode/x/xpredict.sthlp
 fmwww.bc.edu/repec/bocode/x/xtfeqiv_methods.sthlp
 fmwww.bc.edu/repec/bocode/x/xtavplot.pkg
@@ -28553,6 +28578,7 @@ fmwww.bc.edu/repec/bocode/x/xvmctab.ihlp
 fmwww.bc.edu/repec/bocode/x/xt2treatments_create_test_data.do
 fmwww.bc.edu/repec/bocode/x/xtcce.ado
 fmwww.bc.edu/repec/bocode/x/xb2pi.hlp
+fmwww.bc.edu/repec/bocode/x/xtatlas.ado
 fmwww.bc.edu/repec/bocode/x/xtfmb.hlp
 fmwww.bc.edu/repec/bocode/x/xtpqgmm.sthlp
 fmwww.bc.edu/repec/bocode/x/xsvmat.sthlp
@@ -28684,6 +28710,7 @@ fmwww.bc.edu/repec/bocode/x/xgroup.ado
 fmwww.bc.edu/repec/bocode/x/xthkrcoint.ado
 fmwww.bc.edu/repec/bocode/x/xrewide.ado
 fmwww.bc.edu/repec/bocode/x/xtnonlincoint_example.do
+fmwww.bc.edu/repec/bocode/x/xtatlas_mc_500.do
 fmwww.bc.edu/repec/bocode/x/xtpdcause_example.do
 fmwww.bc.edu/repec/bocode/x/xtpanelcoint.sthlp
 fmwww.bc.edu/repec/bocode/x/xt2treatments.sthlp
